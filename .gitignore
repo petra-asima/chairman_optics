@@ -2,13 +2,16 @@
 core/db_cred.php
 core/paystack_keys.php
 core/sms_keys.php
+core/mail_keys.php
 
 # Logs
 error/*.log
 
-# Private patient files
+# Private patient files and business receipts
 uploads/prescriptions/*
 uploads/exam_attachments/*
+uploads/expense_receipts/*
 !uploads/prescriptions/.gitkeep
 !uploads/exam_attachments/.gitkeep
+!uploads/expense_receipts/.gitkeep
 !uploads/.htaccess
