@@ -163,6 +163,15 @@ class ProductController
         return ['products' => $products, 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
+    /**
+     * A few shop products for the chatbot, e.g. ['brand' => 3] or ['q' => 'aviator'].
+     * The filters are cleaned the same way as on the shop page.
+     */
+    public function findShopProducts(array $filters, int $limit, string $sort = 'newest'): array
+    {
+        return $this->product->getShopProducts($this->cleanShopFilters($filters), $sort, $limit, 0);
+    }
+
     /** @return array|false  a product customers may see, or false */
     public function getShopProduct(int $productId)
     {
@@ -182,6 +191,19 @@ class ProductController
     public function getShopBrands(): array
     {
         return $this->product->getShopBrands();
+    }
+
+    /** Services with prices, for the public Services page. */
+    public function getServices(): array
+    {
+        return $this->product->getServices();
+    }
+
+    /** The newest products in the shop, for the home page. */
+    public function getNewestProducts(int $count): array
+    {
+        $filters = $this->cleanShopFilters([]);
+        return $this->product->getShopProducts($filters, 'newest', $count, 0);
     }
 
     public function getShopColours(): array
@@ -417,7 +439,7 @@ class ProductController
             $this->product->adjustStock($newId, $opening, 'Restock', $staffId, 'Opening stock');
         }
 
-        return ['success' => true, 'message' => 'Product "' . $row['product_title'] . '" added.'];
+        return ['success' => true, 'product_id' => $newId, 'message' => 'Product "' . $row['product_title'] . '" added.'];
     }
 
     /**
@@ -659,7 +681,7 @@ class ProductController
      *               ['path' => null] when no file was chosen,
      *               or ['error' => message]
      */
-    private function saveImage(array $file): array
+    public function saveImage(array $file): array
     {
         $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
 
@@ -698,7 +720,7 @@ class ProductController
     }
 
     /** Remove an old product image file, if there is one. */
-    private function deleteImage(?string $path): void
+    public function deleteImage(?string $path): void
     {
         // Only ever delete files inside images/products/
         if ($path === null || strpos($path, self::IMAGE_FOLDER) !== 0) {

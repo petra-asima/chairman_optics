@@ -38,10 +38,17 @@ class CartClass extends Database
             'SELECT ct.cart_id, ct.qty, ct.added_at,
                     p.product_id, p.product_title, p.product_price, p.product_image,
                     p.product_colour, p.product_stock, p.is_active, p.is_service,
-                    b.brand_name
+                    p.needs_lenses, b.brand_name,
+                    ct.lens_type_id, ct.lens_coating_id, ct.prescription_id, ct.custom_spec, ct.custom_price,
+                    lt.lens_name AS lens_type,    lt.lens_price AS lens_type_price, lt.is_active AS lens_type_active,
+                    lc.lens_name AS lens_coating, lc.lens_price AS coating_price,   lc.is_active AS coating_active,
+                    rx.source AS rx_source, rx.created_at AS rx_date, rx.is_verified AS rx_verified
              FROM co_cart ct
              JOIN co_products p ON p.product_id = ct.p_id
              LEFT JOIN co_brands b ON b.brand_id = p.product_brand
+             LEFT JOIN co_lens_options lt ON lt.lens_id = ct.lens_type_id
+             LEFT JOIN co_lens_options lc ON lc.lens_id = ct.lens_coating_id
+             LEFT JOIN co_prescriptions rx ON rx.prescription_id = ct.prescription_id
              WHERE ' . $where . '
              ORDER BY ct.added_at, ct.cart_id'
         );
@@ -67,8 +74,8 @@ class CartClass extends Database
 
     /**
      * The cart row for one product, if it is already in the cart.
-     * Only plain items (no lenses) are matched, so a frame bought with
-     * prescription lenses later is kept as its own line.
+     * Only plain items (no lenses, no custom design) are matched, so a
+     * frame bought with lenses or designed by the customer stays its own line.
      * @return array|false
      */
     public function findItem(array $owner, int $productId)
@@ -77,7 +84,7 @@ class CartClass extends Database
 
         $stmt = $this->conn->prepare(
             'SELECT ct.cart_id, ct.qty FROM co_cart ct
-             WHERE ' . $where . ' AND ct.p_id = ? AND ct.lens_type_id IS NULL'
+             WHERE ' . $where . ' AND ct.p_id = ? AND ct.lens_type_id IS NULL AND ct.custom_spec IS NULL'
         );
         $types   .= 'i';
         $params[] = $productId;
@@ -94,7 +101,7 @@ class CartClass extends Database
         [$where, $types, $params] = $this->ownerWhere($owner);
 
         $stmt = $this->conn->prepare(
-            'SELECT ct.cart_id, ct.qty, p.product_id, p.product_title, p.product_stock
+            'SELECT ct.cart_id, ct.qty, ct.lens_type_id, ct.custom_spec, p.product_id, p.product_title, p.product_stock
              FROM co_cart ct
              JOIN co_products p ON p.product_id = ct.p_id
              WHERE ' . $where . ' AND ct.cart_id = ?'
@@ -119,6 +126,62 @@ class CartClass extends Database
             return $ok;
         } catch (mysqli_sql_exception $ex) {
             log_error('addItem failed: ' . $ex->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Put a pair of prescription glasses in the cart: a frame with a lens
+     * type, an optional coating and the prescription to make them with.
+     * Each pair is its own line with a quantity of 1, because each pair is
+     * made for one prescription.
+     * Prices are not saved here; they are read live in getCart().
+     * @return int|false  the new cart_id
+     */
+    public function addLensItem(array $owner, int $productId, int $lensTypeId, ?int $coatingId, int $prescriptionId)
+    {
+        try {
+            $stmt = $this->conn->prepare(
+                'INSERT INTO co_cart (p_id, ip_add, c_id, qty, lens_type_id, lens_coating_id, prescription_id)
+                 VALUES (?, ?, ?, 1, ?, ?, ?)'
+            );
+            $stmt->bind_param('isiiii', $productId, $owner['guest_key'], $owner['customer_id'],
+                              $lensTypeId, $coatingId, $prescriptionId);
+            $stmt->execute();
+            $newId = $stmt->insert_id;
+            $stmt->close();
+            return $newId;
+        } catch (mysqli_sql_exception $ex) {
+            log_error('addLensItem failed: ' . $ex->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Put a "Design Your Glasses" design in the cart: the style's frame,
+     * the lenses (a lens type only with a prescription), the prescription
+     * (null for non-prescription lenses), the design as JSON and its extras.
+     * Each design is its own line with a quantity of 1.
+     * The extras are saved for reference only: the cart and checkout work
+     * the price out again from the database (CustomiserController::checkCartDesign).
+     * @return int|false  the new cart_id
+     */
+    public function addCustomItem(array $owner, int $productId, ?int $lensTypeId, ?int $coatingId,
+                                  ?int $prescriptionId, string $specJson, float $extras)
+    {
+        try {
+            $stmt = $this->conn->prepare(
+                'INSERT INTO co_cart (p_id, ip_add, c_id, qty, lens_type_id, lens_coating_id, prescription_id, custom_spec, custom_price)
+                 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)'
+            );
+            $stmt->bind_param('isiiiisd', $productId, $owner['guest_key'], $owner['customer_id'],
+                              $lensTypeId, $coatingId, $prescriptionId, $specJson, $extras);
+            $stmt->execute();
+            $newId = $stmt->insert_id;
+            $stmt->close();
+            return $newId;
+        } catch (mysqli_sql_exception $ex) {
+            log_error('addCustomItem failed: ' . $ex->getMessage());
             return false;
         }
     }
@@ -179,7 +242,7 @@ class CartClass extends Database
         try {
             $stmt = $this->conn->prepare(
                 'SELECT cart_id, p_id, qty FROM co_cart
-                 WHERE c_id IS NULL AND ip_add = ? AND lens_type_id IS NULL'
+                 WHERE c_id IS NULL AND ip_add = ? AND lens_type_id IS NULL AND custom_spec IS NULL'
             );
             $stmt->bind_param('s', $guestKey);
             $stmt->execute();

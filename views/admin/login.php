@@ -10,13 +10,13 @@ require __DIR__ . '/../layout/auth_header.php';
 <div class="auth-card auth-card-small">
     <div class="auth-banner">
         <a href="<?= url('index.php') ?>">
-            <img src="<?= url('images/logo.png') ?>" alt="Chairman Optics and Lens Centre - home" class="auth-banner-logo">
+            <img src="<?= url('images/logo.png') ?>" alt="<?= e(SITE_FULL_NAME) ?> - home" class="auth-banner-logo">
         </a>
         <h1>Staff Log In</h1>
     </div>
 
     <div class="auth-content">
-        <p class="auth-intro">For Chairman Optics staff only. Customers can <a href="<?= url('views/login.php') ?>">log in here</a>.</p>
+        <p class="auth-intro">For <?= e(SITE_NAME) ?> staff only. Customers can <a href="<?= url('views/login.php') ?>">log in here</a>.</p>
 
         <form action="<?= url('actions/staff_login_action.php') ?>" method="POST" id="staff-login-form" novalidate>
             <?= csrf_field() ?>

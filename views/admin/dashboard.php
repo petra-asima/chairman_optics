@@ -71,6 +71,27 @@ require __DIR__ . '/../layout/admin_header.php';
         </div>
     <?php endif; ?>
 
+    <?php if ($figures['rx_to_check'] !== null): ?>
+        <div class="stat-tile">
+            <p class="stat-label">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span> Prescriptions to check
+            </p>
+            <p class="stat-value"><?= $figures['rx_to_check'] ?></p>
+            <?php if ($figures['rx_to_check'] > 0): ?>
+                <p class="stat-note stat-warning">
+                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                    The lab is waiting on these
+                </p>
+            <?php else: ?>
+                <p class="stat-note stat-good">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                    All uploads are checked
+                </p>
+            <?php endif; ?>
+            <?= $linkIfReady('views/admin/prescriptions.php', 'Prescriptions') ?>
+        </div>
+    <?php endif; ?>
+
     <?php if ($figures['glasses'] !== null): ?>
         <div class="stat-tile">
             <p class="stat-label">
@@ -81,6 +102,28 @@ require __DIR__ . '/../layout/admin_header.php';
                 Pending, cutting or fitting &middot; <?= $figures['glasses']['ready'] ?> ready for collection
             </p>
             <?= $linkIfReady('views/admin/orders.php', 'Orders and Lab') ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($figures['messages'] !== null): ?>
+        <?php $toDo = $figures['messages']['waiting'] + $figures['messages']['failed']; ?>
+        <div class="stat-tile">
+            <p class="stat-label">
+                <span class="material-symbols-outlined" aria-hidden="true">forum</span> Messages to send
+            </p>
+            <p class="stat-value"><?= $toDo ?></p>
+            <?php if ($toDo > 0): ?>
+                <p class="stat-note stat-warning">
+                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                    <?= $figures['messages']['waiting'] ?> waiting &middot; <?= $figures['messages']['failed'] ?> failed
+                </p>
+            <?php else: ?>
+                <p class="stat-note stat-good">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                    Every message has gone out
+                </p>
+            <?php endif; ?>
+            <?= $linkIfReady('views/admin/notifications.php', 'Messages', 'views/admin/notifications.php' . ($figures['messages']['waiting'] > 0 ? '?status=Queued' : '')) ?>
         </div>
     <?php endif; ?>
 
@@ -189,19 +232,36 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <!-- ---------- One card for each section this role can use ---------- -->
 <h2 class="dashboard-heading">Your sections</h2>
-<div class="admin-cards">
-    <?php foreach ($menu as $item): ?>
-        <?php if ($item['page'] === 'views/admin/dashboard.php' || !staff_can($item['roles'])) continue; ?>
-        <div class="admin-card <?= $item['ready'] ? '' : 'admin-card-soon' ?>">
-            <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
-            <h3><?= e($item['label']) ?></h3>
+<?php
+// The same groups as the sidebar, so both menus look and read the same.
+// Each card is one big link (easier to click than a small button).
+$sectionGroups = [];
+foreach ($menu as $item) {
+    if ($item['page'] !== 'views/admin/dashboard.php' && staff_can($item['roles'])) {
+        $sectionGroups[$item['group']][] = $item;
+    }
+}
+?>
+<?php foreach ($sectionGroups as $groupName => $items): ?>
+    <?php if (count($sectionGroups) > 1): ?>
+        <h3 class="admin-card-group"><?= e($groupName) ?></h3>
+    <?php endif; ?>
+    <div class="admin-cards">
+        <?php foreach ($items as $item): ?>
             <?php if ($item['ready']): ?>
-                <a href="<?= url($item['page']) ?>" class="btn btn-primary btn-small">Open</a>
+                <a href="<?= url($item['page']) ?>" class="admin-card admin-card-link">
+                    <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
+                    <span class="admin-card-title"><?= e($item['label']) ?></span>
+                </a>
             <?php else: ?>
-                <p class="admin-card-note">Coming soon</p>
+                <div class="admin-card admin-card-soon">
+                    <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
+                    <span class="admin-card-title"><?= e($item['label']) ?></span>
+                    <p class="admin-card-note">Coming soon</p>
+                </div>
             <?php endif; ?>
-        </div>
-    <?php endforeach; ?>
-</div>
+        <?php endforeach; ?>
+    </div>
+<?php endforeach; ?>
 
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

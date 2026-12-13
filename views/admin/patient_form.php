@@ -110,6 +110,12 @@ require __DIR__ . '/../layout/admin_header.php';
                 <?= field_error($errors, 'occupation') ?>
             </div>
         </div>
+
+        <?php
+        $supportValues = $values;
+        $supportLegend = 'Support this patient needs at visits';
+        require __DIR__ . '/../layout/support_fields.php';
+        ?>
     </fieldset>
 
     <div class="admin-form-buttons">

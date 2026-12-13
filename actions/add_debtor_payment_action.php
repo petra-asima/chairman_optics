@@ -13,7 +13,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_staff(['Receptionist', 'Accountant']);
 
 $orderId  = (int) ($_POST['order_id'] ?? 0);
-$formPage = 'views/admin/record_payment.php?order_id=' . $orderId;
+
+// Return to Debtors or Payments, whichever the person came from.
+// Only these two pages are allowed, so the form cannot send people elsewhere.
+$from     = ($_POST['from'] ?? '') === 'debtors' ? 'debtors' : 'payments';
+$formPage = 'views/admin/record_payment.php?order_id=' . $orderId . '&from=' . $from;
 
 if (!csrf_valid()) {
     set_flash('error', 'Your session expired. Please try again.');
@@ -37,4 +41,4 @@ if (!$result['success']) {
 
 clear_old();
 set_flash('success', $result['message']);
-redirect('views/admin/payments.php');
+redirect($from === 'debtors' ? 'views/admin/debtors.php' : 'views/admin/payments.php');

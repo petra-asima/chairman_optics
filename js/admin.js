@@ -3,17 +3,8 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ---------- Ask before deleting ----------
-    // Any form with a data-confirm message asks "Are you sure?" first.
-    var confirmForms = document.querySelectorAll('form[data-confirm]');
-
-    confirmForms.forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (!window.confirm(form.dataset.confirm)) {
-                event.preventDefault();
-            }
-        });
-    });
+    // (Forms with data-confirm are now handled by js/ui.js, which shows a
+    // proper dialog on every page instead of the browser's plain box.)
 
     // ---------- Product form: preview the chosen image ----------
     var imageInput   = document.getElementById('product_image');

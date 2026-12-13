@@ -4,6 +4,8 @@
 require_once __DIR__ . '/../classes/PatientClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
+require_once __DIR__ . '/AppointmentController.php';
+
 class PatientController
 {
     // Patients on each page of the list
@@ -123,6 +125,10 @@ class PatientController
         if (strlen($data['occupation']) > 100) {
             $errors['occupation'] = 'The occupation can be up to 100 characters.';
         }
+        [, $supportError] = AppointmentController::supportFromForm($data);
+        if ($supportError !== '') {
+            $errors['support_other'] = $supportError;
+        }
 
         return $errors;
     }
@@ -146,6 +152,7 @@ class PatientController
             'patient_email'   => $email,
             'patient_address' => $data['patient_address'] !== '' ? $data['patient_address'] : null,
             'occupation'      => $data['occupation'] !== '' ? $data['occupation'] : null,
+            'access_needs'    => AppointmentController::supportFromForm($data)[0],
         ];
     }
 

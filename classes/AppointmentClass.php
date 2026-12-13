@@ -15,7 +15,9 @@ class AppointmentClass extends Database
     // name comes from the patient folder if linked, else from the online account.
     private const LIST_COLUMNS =
         "a.appointment_id, a.customer_id, a.patient_id, a.optometrist_id,
-         a.appointment_date, a.appointment_time, a.reason, a.booked_via,
+         a.appointment_date, a.appointment_time, a.reason, a.access_needs, a.booked_via,
+         a.visit_type, a.meeting_link,
+         pt.access_needs AS folder_needs,
          a.appointment_status, a.notes, a.created_at,
          pt.folder_no,
          COALESCE(CONCAT(pt.patient_fname, ' ', pt.patient_lname),
@@ -83,13 +85,19 @@ class AppointmentClass extends Database
             $stmt = $this->conn->prepare(
                 'INSERT INTO co_appointments
                     (customer_id, patient_id, optometrist_id, appointment_date, appointment_time,
-                     reason, booked_via, appointment_status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                     reason, access_needs, booked_via, appointment_status, visit_type, notify_email, notify_whatsapp)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
+            $access    = $a['access_needs'] ?? null;
+            $visitType = $a['visit_type'] ?? 'In person';
+            // How to send the confirmation and reminder (both, unless chosen otherwise)
+            $byEmail    = (int) ($a['notify_email'] ?? 1);
+            $byWhatsapp = (int) ($a['notify_whatsapp'] ?? 1);
             $stmt->bind_param(
-                'iiisssss',
+                'iiisssssssii',
                 $a['customer_id'], $a['patient_id'], $a['optometrist_id'], $a['appointment_date'],
-                $a['appointment_time'], $a['reason'], $a['booked_via'], $a['appointment_status']
+                $a['appointment_time'], $a['reason'], $access, $a['booked_via'], $a['appointment_status'], $visitType,
+                $byEmail, $byWhatsapp
             );
             $stmt->execute();
             $newId = $stmt->insert_id;
@@ -185,15 +193,15 @@ class AppointmentClass extends Database
 
     /** Save the front desk's changes: status, optometrist, patient folder, notes. */
     public function updateAppointment(int $appointmentId, string $status, ?int $optometristId,
-                                      ?int $patientId, ?string $notes): bool
+                                      ?int $patientId, ?string $notes, ?string $meetingLink = null): bool
     {
         try {
             $stmt = $this->conn->prepare(
                 'UPDATE co_appointments
-                 SET appointment_status = ?, optometrist_id = ?, patient_id = ?, notes = ?
+                 SET appointment_status = ?, optometrist_id = ?, patient_id = ?, notes = ?, meeting_link = ?
                  WHERE appointment_id = ?'
             );
-            $stmt->bind_param('siisi', $status, $optometristId, $patientId, $notes, $appointmentId);
+            $stmt->bind_param('siissi', $status, $optometristId, $patientId, $notes, $meetingLink, $appointmentId);
             $ok = $stmt->execute();
             $stmt->close();
             return $ok;

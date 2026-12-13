@@ -44,7 +44,52 @@ document.addEventListener('DOMContentLoaded', function () {
         closeAll(null);
     });
 
-    // The Escape key closes it too
+    // ---------- Keyboard use of the dropdowns (accessibility) ----------
+    //  Down arrow on a menu button : open it and go to the first link
+    //  Up / Down arrows in a menu  : move between its links
+    //  Escape                      : close it and go back to its button
+    //  Tab out of a menu           : close it
+    dropdowns.forEach(function (item) {
+        var toggle = item.querySelector('.dropdown-toggle');
+        var links  = function () { return Array.prototype.slice.call(item.querySelectorAll('.dropdown-menu a, .dropdown-menu button')); };
+
+        toggle.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                event.stopPropagation(); // handled here; the menu's own arrow keys must not move on again
+                closeAll(item);
+                item.classList.add('open');
+                toggle.setAttribute('aria-expanded', 'true');
+                if (links()[0]) { links()[0].focus(); }
+            }
+        });
+
+        item.addEventListener('keydown', function (event) {
+            var list  = links();
+            var index = list.indexOf(document.activeElement);
+            if (event.key === 'ArrowDown' && index > -1) {
+                event.preventDefault();
+                list[(index + 1) % list.length].focus();
+            } else if (event.key === 'ArrowUp' && index > -1) {
+                event.preventDefault();
+                list[(index - 1 + list.length) % list.length].focus();
+            } else if (event.key === 'Escape') {
+                item.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.focus();
+            }
+        });
+
+        // Leaving the menu with Tab closes it
+        item.addEventListener('focusout', function (event) {
+            if (!item.contains(event.relatedTarget)) {
+                item.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+
+    // The Escape key closes any open dropdown
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
             closeAll(null);

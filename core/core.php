@@ -30,16 +30,25 @@ date_default_timezone_set('Africa/Accra');
 
 define('BASE_URL', $isLocal ? '/chairmanoptics/' : '/~petra.asima/e_com_final_project/');
 
-// Business details used across the site
-define('SITE_NAME', 'Chairman Optics');
-define('SITE_PHONE', '[Phone number]');
-define('SITE_EMAIL', '[Email address]');
-define('SITE_ADDRESS', 'Meduma-Abass Junction, off Maa Se Road, Kumasi');
+// The full address of the live site, for links inside emails. A link in an
+// email needs the whole address, and the reminder script (cron) has no
+// web address of its own to work it out from.
+define('LIVE_SITE_URL', 'http://169.239.251.102:442/~petra.asima/e_com_final_project/');
 
 // Options for the gender dropdown on the registration form
 const GENDERS = ['Female', 'Male', 'Prefer not to say'];
 
 require_once __DIR__ . '/db_class.php';
+
+// Business details used across the site. They are edited by the Admin on
+// Business Settings (views/admin/settings.php) and kept in co_settings;
+// see core/settings.php. Kept as constants so every page can use them.
+require_once __DIR__ . '/settings.php';
+define('SITE_NAME', setting('business_name'));
+define('SITE_FULL_NAME', setting('business_full_name'));
+define('SITE_PHONE', setting('phone'));
+define('SITE_EMAIL', setting('email'));
+define('SITE_ADDRESS', setting('address'));
 
 // ---------------------------------------------------------------
 // Helpers
@@ -96,6 +105,20 @@ function appointment_status_badge(string $status): string
         'No-show'   => 'badge-muted',
     ];
     return $classes[$status] ?? 'badge-muted';
+}
+
+// A full link to a page, e.g. for an email: http://host/.../views/track_order.php
+// On the live site (and in the cron reminder script) it always uses
+// LIVE_SITE_URL, because the Host header comes from the browser and could be
+// faked to put someone else's address into our emails. Only on localhost is
+// the visited address used, so links work while testing.
+function site_link(string $path): string
+{
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    if (preg_match('/^localhost(:\d+)?$/', $host)) {
+        return 'http://' . $host . BASE_URL . ltrim($path, '/');
+    }
+    return LIVE_SITE_URL . ltrim($path, '/');
 }
 
 // Write a timestamped line to error/error.log

@@ -38,6 +38,8 @@ class DashboardController
             'glasses'      => null,
             'low_stock'    => null,
             'best_sellers' => null,
+            'rx_to_check'  => null,
+            'messages'     => null,
         ];
 
         // Money: Receptionist and Accountant (and the Admin)
@@ -56,9 +58,22 @@ class DashboardController
             $figures['patients'] = $patients;
         }
 
+        // Uploaded prescriptions the lab is waiting on: Optometrist
+        if (staff_can(['Optometrist'])) {
+            require_once __DIR__ . '/../classes/PrescriptionClass.php';
+            $figures['rx_to_check'] = (new PrescriptionClass())->countUploadsToCheck();
+        }
+
         // Lab: Receptionist and Lab Technician
         if (staff_can(['Receptionist', 'Lab Technician'])) {
             $figures['glasses'] = $this->dashboard->getGlassesInProgress();
+        }
+
+        // Messages waiting to be sent by hand, or failed: Receptionist
+        if (staff_can(['Receptionist'])) {
+            require_once __DIR__ . '/../classes/NotificationClass.php';
+            $counts = (new NotificationClass())->countByStatus();
+            $figures['messages'] = ['waiting' => $counts['Queued'], 'failed' => $counts['Failed']];
         }
 
         // Stock: Receptionist (same list as the Stock page)

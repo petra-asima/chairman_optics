@@ -170,6 +170,14 @@ require __DIR__ . '/layout/header.php';
                 <?= $result['total'] ?> product<?= $result['total'] === 1 ? '' : 's' ?>
             </h2>
 
+            <?php require_once __DIR__ . '/../controllers/ShopFeatureController.php'; ?>
+            <?php if (ShopFeatureController::compareCount() > 0): ?>
+                <a href="<?= url('views/compare.php') ?>" class="btn btn-outline-site btn-small-site">
+                    <span class="material-symbols-outlined" aria-hidden="true">compare_arrows</span>
+                    Compare (<?= ShopFeatureController::compareCount() ?>)
+                </a>
+            <?php endif; ?>
+
             <!-- Sorting is a separate small form so it works without JavaScript too -->
             <form method="GET" action="<?= url('views/all_products.php') ?>" class="shop-sort">
                 <?php foreach (['q', 'cat', 'brand', 'colour', 'gender', 'min', 'max'] as $key): ?>
@@ -183,7 +191,7 @@ require __DIR__ . '/layout/header.php';
                         <option value="<?= e($value) ?>" <?= $filters['sort'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <noscript><button type="submit" class="btn btn-light">Sort</button></noscript>
+                <noscript><button type="submit" class="btn btn-outline-site">Sort</button></noscript>
             </form>
         </div>
 

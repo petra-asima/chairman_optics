@@ -71,6 +71,7 @@ require __DIR__ . '/../layout/admin_header.php';
                         <th scope="col">Reference</th>
                         <th scope="col">Received by</th>
                         <th scope="col" class="num">Amount</th>
+                        <th scope="col">PDF</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -90,6 +91,11 @@ require __DIR__ . '/../layout/admin_header.php';
                             <td><small><?= e($p['pay_reference'] ?? '') ?></small></td>
                             <td><?= $p['received_by_name'] ? e($p['received_by_name']) : '<span class="muted">Online (Paystack)</span>' ?></td>
                             <td class="num"><?= money($p['amt']) ?></td>
+                            <td>
+                                <a href="<?= url('actions/download_invoice_action.php?order=' . (int) $p['order_id'] . '&receipt=' . (int) $p['pay_id']) ?>" target="_blank" rel="noopener" class="admin-link-small">Receipt</a>
+                                &middot;
+                                <a href="<?= url('actions/download_invoice_action.php?order=' . (int) $p['order_id']) ?>" target="_blank" rel="noopener" class="admin-link-small">Invoice</a>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

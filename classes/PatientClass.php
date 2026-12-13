@@ -173,14 +173,15 @@ class PatientClass extends Database
             $stmt = $this->conn->prepare(
                 'INSERT INTO co_patients
                     (folder_no, customer_id, patient_fname, patient_lname, patient_gender, date_of_birth,
-                     patient_contact, patient_email, patient_address, occupation, registered_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                     patient_contact, patient_email, patient_address, occupation, access_needs, registered_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
+            $access = $p['access_needs'] ?? null;
             $stmt->bind_param(
-                'sissssssssi',
+                'sisssssssssi',
                 $tempFolder, $p['customer_id'], $p['patient_fname'], $p['patient_lname'], $p['patient_gender'],
                 $p['date_of_birth'], $p['patient_contact'], $p['patient_email'], $p['patient_address'],
-                $p['occupation'], $p['registered_by']
+                $p['occupation'], $access, $p['registered_by']
             );
             $stmt->execute();
             $patientId = $stmt->insert_id;
@@ -209,14 +210,15 @@ class PatientClass extends Database
                 'UPDATE co_patients
                  SET customer_id = ?, patient_fname = ?, patient_lname = ?, patient_gender = ?,
                      date_of_birth = ?, patient_contact = ?, patient_email = ?, patient_address = ?,
-                     occupation = ?
+                     occupation = ?, access_needs = ?
                  WHERE patient_id = ?'
             );
+            $access = $p['access_needs'] ?? null;
             $stmt->bind_param(
-                'issssssssi',
+                'isssssssssi',
                 $p['customer_id'], $p['patient_fname'], $p['patient_lname'], $p['patient_gender'],
                 $p['date_of_birth'], $p['patient_contact'], $p['patient_email'], $p['patient_address'],
-                $p['occupation'], $patientId
+                $p['occupation'], $access, $patientId
             );
             $ok = $stmt->execute();
             $stmt->close();

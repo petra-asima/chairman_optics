@@ -32,6 +32,9 @@ $gridProducts = $gridProducts ?? [];
                         <p class="product-card-colour"><?= e($item['product_colour']) ?></p>
                     <?php endif; ?>
                     <p class="product-card-price"><?= money($item['product_price']) ?></p>
+                    <?php if ((int) ($item['review_count'] ?? 0) > 0): ?>
+                        <?php $starValue = $item['avg_rating']; $starCount = $item['review_count']; require __DIR__ . '/stars.php'; ?>
+                    <?php endif; ?>
                     <?php if ((int) $item['needs_lenses'] === 1): ?>
                         <p class="product-card-note">
                             <span class="material-symbols-outlined" aria-hidden="true">visibility</span>

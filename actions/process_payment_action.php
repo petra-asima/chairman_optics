@@ -10,10 +10,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('views/checkout.php');
 }
 
-// Only logged-in customers can pay (Paystack needs their email, and the
-// order must belong to an account)
-require_login();
-
 if (!csrf_valid()) {
     set_flash('error', 'Your session expired. Please try again.');
     redirect('views/checkout.php');
@@ -25,21 +21,41 @@ $data = [
     'notes'            => trim($_POST['notes'] ?? ''),
 ];
 
-$customer = [
-    'customer_id'    => (int) $_SESSION['customer_id'],
-    'customer_email' => $_SESSION['customer_email'],
-];
+$controller = new OrderController();
+
+if (is_logged_in()) {
+    $customer = [
+        'customer_id'    => (int) $_SESSION['customer_id'],
+        'customer_email' => $_SESSION['customer_email'],
+    ];
+} else {
+    // A guest (ready-made items only): a name, an email (for the receipt and
+    // invoice, and Paystack needs it) and a phone (to track the order and be
+    // reached about it)
+    [$guest, $guestErrors] = $controller->validateGuest($_POST);
+    if (!empty($guestErrors)) {
+        $_SESSION['form_errors'] = $guestErrors;
+        set_old($data + $guest);
+        redirect('views/checkout.php');
+    }
+    $owner    = cart_owner();
+    $customer = [
+        'customer_id'    => null,
+        'customer_email' => $guest['guest_email'],
+        'guest'          => $guest,
+        'guest_key'      => $owner['guest_key'],
+    ];
+}
 
 // The full address Paystack sends the customer back to after paying
 $scheme      = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $callbackUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . url('actions/payment_success.php');
 
-$controller = new OrderController();
 $result = $controller->startCheckout($customer, $data, $callbackUrl);
 
 if (!$result['success']) {
     $_SESSION['form_errors'] = $result['errors'];
-    set_old($data);
+    set_old($data + ($customer['guest'] ?? []));
     redirect('views/checkout.php');
 }
 

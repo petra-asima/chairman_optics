@@ -3,6 +3,9 @@
 // Works for guests and logged-in customers (see cart_owner() in core.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
+require_once __DIR__ . '/../controllers/PrescriptionController.php';
+require_once __DIR__ . '/../controllers/CustomiserController.php';
+require_once __DIR__ . '/../controllers/OrderController.php';
 
 $controller = new CartController();
 $cart       = $controller->getCartSummary(cart_owner());
@@ -34,6 +37,7 @@ require __DIR__ . '/layout/header.php';
             <p><a href="<?= url('views/all_products.php') ?>" class="btn btn-primary">Go to the Shop</a></p>
         </div>
     <?php else: ?>
+        <?php $checkoutStep = 1; require __DIR__ . '/layout/checkout_steps.php'; ?>
         <div class="cart-layout">
 
             <!-- ---------- The items ---------- -->
@@ -42,7 +46,11 @@ require __DIR__ . '/layout/header.php';
                     <?php $link = url('views/single_product.php?id=' . (int) $item['product_id']); ?>
                     <li class="cart-item <?= $item['available'] ? '' : 'cart-item-unavailable' ?>">
                         <a href="<?= $link ?>" class="cart-item-image" tabindex="-1" aria-hidden="true">
-                            <?php if ($item['product_image']): ?>
+                            <?php if ($item['is_custom'] && $item['design']): ?>
+                                <!-- A custom design: a drawing of it instead of the frame's photo -->
+                                <?php $frameDrawing = CustomiserController::drawing($item['design']); $frameSvgSize = 'small'; $frameSvgDecorative = true;
+                                      require __DIR__ . '/layout/frame_svg.php'; $frameSvgDecorative = false; ?>
+                            <?php elseif ($item['product_image']): ?>
                                 <img src="<?= url($item['product_image']) ?>" alt="">
                             <?php else: ?>
                                 <span class="material-symbols-outlined product-no-image">eyeglasses</span>
@@ -55,9 +63,33 @@ require __DIR__ . '/layout/header.php';
                             <?php endif; ?>
                             <h2 class="cart-item-title"><a href="<?= $link ?>"><?= e($item['product_title']) ?></a></h2>
                             <p class="cart-item-meta">
-                                <?= money($item['product_price']) ?> each
+                                <?php $isPair = $item['has_lenses'] || $item['is_custom']; /* a pair: the frame's price, then lenses below */ ?>
+                                <?= $isPair ? 'Frame ' : '' ?><?= money($item['product_price']) ?><?= $isPair ? '' : ' each' ?>
                                 <?= $item['product_colour'] ? '&middot; ' . e($item['product_colour']) : '' ?>
                             </p>
+                            <?php if ($item['is_custom'] && $item['design']): ?>
+                                <!-- A "Design Your Glasses" design: every choice, and the extras at today's prices -->
+                                <p class="cart-item-meta design-summary">
+                                    <span class="material-symbols-outlined" aria-hidden="true">design_services</span>
+                                    Your design: <?= e(CustomiserController::summary($item['design'], $item['lens_type'], $item['lens_coating'])) ?>
+                                    <?php if ($item['available'] && $item['problem'] === ''): ?>
+                                        <br><small>Lenses <?= money($item['lens_price']) ?> &middot; Design extras <?= money($item['custom_price']) ?></small>
+                                    <?php endif; ?>
+                                    <?php if ($item['rx_source'] !== null): ?>
+                                        <br><small><?= e(PrescriptionController::describe($item)) ?></small>
+                                    <?php endif; ?>
+                                </p>
+                            <?php elseif ($item['has_lenses'] && $item['lens_type'] !== null): ?>
+                                <!-- A pair of prescription glasses: the lenses and the prescription -->
+                                <p class="cart-item-meta cart-item-lenses">
+                                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                    <?= e($item['lens_type']) ?> lenses<?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?>
+                                    (<?= money($item['lens_price']) ?>)
+                                    <?php if ($item['rx_source'] !== null): ?>
+                                        <br><small><?= e(PrescriptionController::describe($item)) ?></small>
+                                    <?php endif; ?>
+                                </p>
+                            <?php endif; ?>
 
                             <?php if ($item['problem'] !== ''): ?>
                                 <p class="cart-item-problem">
@@ -68,7 +100,9 @@ require __DIR__ . '/layout/header.php';
                         </div>
 
                         <div class="cart-item-actions">
-                            <?php if ($item['available']): ?>
+                            <?php if ($item['available'] && ($item['has_lenses'] || $item['is_custom'])): ?>
+                                <p class="cart-item-meta">1 pair</p>
+                            <?php elseif ($item['available']): ?>
                                 <!-- Change the quantity (js/cart.js saves it as soon as it changes) -->
                                 <form action="<?= url('actions/update_qty_action.php') ?>" method="POST" class="cart-qty-form">
                                     <?= csrf_field() ?>
@@ -79,7 +113,7 @@ require __DIR__ . '/layout/header.php';
                                     <input type="number" id="qty-<?= (int) $item['cart_id'] ?>" name="qty"
                                            value="<?= (int) $item['qty'] ?>" min="1" max="<?= (int) $item['max_qty'] ?>"
                                            class="qty-input js-qty">
-                                    <button type="submit" class="btn btn-light btn-update">Update</button>
+                                    <button type="submit" class="btn btn-outline-site btn-update">Update</button>
                                 </form>
                             <?php endif; ?>
 
@@ -122,7 +156,7 @@ require __DIR__ . '/layout/header.php';
                     <button type="button" class="btn btn-primary btn-block" disabled>Checkout</button>
                 <?php else: ?>
                     <a href="<?= url('views/checkout.php') ?>" class="btn btn-primary btn-block">
-                        <?= is_logged_in() ? 'Checkout' : 'Log In to Checkout' ?>
+                        <?= is_logged_in() || OrderController::guestCanBuy($cart) ? 'Checkout' : 'Log In to Checkout' ?>
                     </a>
                 <?php endif; ?>
 

@@ -16,7 +16,7 @@ if (!AppointmentController::isValidDate($date)) {
     }
 }
 $minDate = date('Y-m-d');
-$maxDate = date('Y-m-d', strtotime('+' . AppointmentController::BOOK_AHEAD_DAYS . ' days'));
+$maxDate = date('Y-m-d', strtotime('+' . AppointmentController::bookAheadDays() . ' days'));
 
 $inRange   = $date >= $minDate && $date <= $maxDate;
 $freeSlots = $inRange ? $controller->getFreeSlots($date, true) : [];
@@ -42,7 +42,7 @@ require __DIR__ . '/layout/header.php';
             <p>We use your account details to confirm your appointment and contact you if anything changes.</p>
             <p>
                 <a href="<?= url('views/login.php') ?>" class="btn btn-primary">Log In</a>
-                <a href="<?= url('views/register.php') ?>" class="btn btn-light">Create an Account</a>
+                <a href="<?= url('views/register.php') ?>" class="btn btn-outline-site">Create an Account</a>
             </p>
         </div>
     <?php else: ?>
@@ -54,11 +54,9 @@ require __DIR__ . '/layout/header.php';
                 <label for="date" class="visually-hidden">Date</label>
                 <input type="date" id="date" name="date" value="<?= e($date) ?>"
                        min="<?= $minDate ?>" max="<?= $maxDate ?>" class="js-auto-submit booking-date">
-                <noscript><button type="submit" class="btn btn-light">Show times</button></noscript>
-                <p class="field-hint">
-                    Open <?= e(AppointmentController::OPEN_TIME) ?> to <?= e(AppointmentController::CLOSE_TIME) ?>,
-                    Monday to Saturday. [Opening hours to be confirmed with the owner]
-                </p>
+                <noscript><button type="submit" class="btn btn-outline-site">Show times</button></noscript>
+                <?php [$openText, $closedText] = AppointmentController::openingHours(); ?>
+                <p class="field-hint"><?= e($openText) ?>. <?= e($closedText) ?>.</p>
             </form>
 
             <!-- Step 2: choose a time and book -->
@@ -69,7 +67,7 @@ require __DIR__ . '/layout/header.php';
                 <h2><span class="step-number">2</span> Choose a time on <?= e(date('l j F', strtotime($date))) ?></h2>
 
                 <?php if (!$inRange): ?>
-                    <p class="booking-none">Please choose a date within the next <?= AppointmentController::BOOK_AHEAD_DAYS ?> days.</p>
+                    <p class="booking-none">Please choose a date within the next <?= AppointmentController::bookAheadDays() ?> days.</p>
                 <?php elseif (!AppointmentController::isOpenDay($date)): ?>
                     <p class="booking-none">The clinic is closed on this day. Please choose another date.</p>
                 <?php elseif (empty($freeSlots)): ?>
@@ -85,11 +83,26 @@ require __DIR__ . '/layout/header.php';
                         <?php endforeach; ?>
                     </fieldset>
 
+                    <?php
+                    $visitSelected = $_SESSION['old']['visit_type'] ?? 'In person';
+                    require __DIR__ . '/layout/visit_type_fields.php';
+                    ?>
+
                     <div class="form-group">
                         <label for="reason">Reason for your visit (optional)</label>
                         <input type="text" id="reason" name="reason" maxlength="255" value="<?= old('reason') ?>"
                                placeholder="e.g. blurred vision, new glasses, routine check">
                     </div>
+
+                    <?php
+                    $supportValues = $_SESSION['old'] ?? [];
+                    $supportLegend = 'Do you need any support at your visit?';
+                    require __DIR__ . '/layout/support_fields.php';
+
+                    // Email, WhatsApp or both for the confirmation and reminder
+                    $notifyValues = $_SESSION['old'] ?? null;
+                    require __DIR__ . '/layout/notify_fields.php';
+                    ?>
 
                     <button type="submit" class="btn btn-primary">
                         Book Appointment

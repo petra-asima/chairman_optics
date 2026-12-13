@@ -14,7 +14,7 @@ require __DIR__ . '/layout/header.php';
         <p>Your cart has been kept, so you can try again.</p>
         <p>
             <a href="<?= url('views/checkout.php') ?>" class="btn btn-primary">Try Again</a>
-            <a href="<?= url('views/cart.php') ?>" class="btn btn-light">Back to Cart</a>
+            <a href="<?= url('views/cart.php') ?>" class="btn btn-outline-site">Back to Cart</a>
         </p>
         <p class="field-hint">Need help? Call us on <?= e(SITE_PHONE) ?> or visit us at <?= e(SITE_ADDRESS) ?>.</p>
     </div>

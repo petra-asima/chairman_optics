@@ -18,7 +18,10 @@ require __DIR__ . '/../layout/header.php';
     </div>
 </section>
 
-<div class="container booking-page">
+<div class="container account-layout">
+    <?php require __DIR__ . '/../layout/account_nav.php'; ?>
+
+    <div class="account-main">
     <p><a href="<?= url('views/book_appointment.php') ?>" class="btn btn-primary">Book an Eye Exam</a></p>
 
     <?php if (empty($appointments)): ?>
@@ -41,13 +44,33 @@ require __DIR__ . '/../layout/header.php';
                             <strong><?= e(date('g:i a', strtotime($a['appointment_time']))) ?></strong>
                             <span class="badge <?= appointment_status_badge($a['appointment_status']) ?>"><?= e($a['appointment_status']) ?></span>
                         </p>
+                        <?php if ($a['visit_type'] === 'Online'): ?>
+                            <p class="my-appointment-reason">
+                                <span class="material-symbols-outlined" aria-hidden="true">videocam</span>
+                                Online video consultation.
+                                <?php if (AppointmentController::canJoinNow($a)): ?>
+                                    <a href="<?= e($a['meeting_link']) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-small-site">Join video call</a>
+                                <?php elseif ($a['meeting_link'] && in_array($a['appointment_status'], ['Booked', 'Confirmed'], true)): ?>
+                                    The "Join video call" button appears here 15 minutes before the start.
+                                <?php elseif (in_array($a['appointment_status'], ['Booked', 'Confirmed'], true)): ?>
+                                    We will video call you on WhatsApp at this time. Please keep your phone close.
+                                <?php endif; ?>
+                            </p>
+                        <?php endif; ?>
                         <?php if ($a['reason']): ?>
                             <p class="my-appointment-reason"><?= e($a['reason']) ?></p>
+                        <?php endif; ?>
+                        <?php if ($a['access_needs']): ?>
+                            <p class="my-appointment-reason">
+                                <span class="material-symbols-outlined" aria-hidden="true">accessible</span>
+                                You asked for: <?= e(str_replace('; ', ' · ', $a['access_needs'])) ?>
+                            </p>
                         <?php endif; ?>
                     </div>
                     <?php if (AppointmentController::customerCanCancel($a)): ?>
                         <form action="<?= url('actions/cancel_appointment_action.php') ?>" method="POST"
-                              onsubmit="return confirm('Cancel this appointment?');">
+                              data-confirm="Cancel your <?= $a['visit_type'] === 'Online' ? 'online consultation' : 'eye exam' ?> on <?= e(date('l j F', strtotime($a['appointment_date']))) ?> at <?= e(date('g:i a', strtotime($a['appointment_time']))) ?>? The time will be given to someone else."
+                              data-confirm-yes="Cancel Appointment" data-danger="1">
                             <?= csrf_field() ?>
                             <input type="hidden" name="appointment_id" value="<?= (int) $a['appointment_id'] ?>">
                             <button type="submit" class="cart-remove">
@@ -59,6 +82,7 @@ require __DIR__ . '/../layout/header.php';
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
+    </div>
 </div>
 
 <?php require __DIR__ . '/../layout/footer.php'; ?>

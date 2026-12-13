@@ -51,6 +51,22 @@ if (!$result['success']) {
     redirect($formPage);
 }
 
+// Extra photos (shown as a gallery on the product page)
+if ($result['success']) {
+    require_once __DIR__ . '/../controllers/ShopFeatureController.php';
+    require_once __DIR__ . '/../controllers/ExamController.php';
+    $photoError = (new ShopFeatureController())->updateExtraPhotos(
+        $productId,
+        ExamController::listUploads($_FILES['extra_images'] ?? []),
+        array_map('intval', (array) ($_POST['remove_images'] ?? [])),
+        $controller
+    );
+    if ($photoError !== '') {
+        set_flash('error', 'The product was saved, but: ' . $photoError);
+        redirect('views/admin/product_form.php?id=' . $productId);
+    }
+}
+
 clear_old();
 set_flash('success', $result['message']);
 redirect('views/admin/product.php');

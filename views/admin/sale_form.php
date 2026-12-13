@@ -160,7 +160,7 @@ require __DIR__ . '/../layout/admin_header.php';
                 <tfoot>
                     <tr>
                         <th scope="row" colspan="5" class="num">Total (preview)</th>
-                        <td class="num"><strong class="js-sale-total">GH₵ 0.00</strong></td>
+                        <td class="num" aria-live="polite"><strong class="js-sale-total">GH₵ 0.00</strong></td>
                     </tr>
                 </tfoot>
             </table>

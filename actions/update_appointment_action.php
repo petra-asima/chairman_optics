@@ -22,6 +22,7 @@ $data = [
     'optometrist_id'     => $_POST['optometrist_id'] ?? '0',
     'folder_no'          => $_POST['folder_no'] ?? '',
     'notes'              => trim($_POST['notes'] ?? ''),
+    'meeting_link'       => trim((string) ($_POST['meeting_link'] ?? '')),
 ];
 
 $controller = new AppointmentController();

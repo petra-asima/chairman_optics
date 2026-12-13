@@ -3,6 +3,7 @@
 // exam, prescription and order, newest first.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/PatientController.php';
+require_once __DIR__ . '/../../controllers/AppointmentController.php';
 require_staff(['Receptionist', 'Optometrist']);
 
 $controller = new PatientController();
@@ -81,6 +82,10 @@ require __DIR__ . '/../layout/admin_header.php';
         <section class="admin-panel">
             <p class="folder-badge"><?= e($patient['folder_no']) ?></p>
             <h2 class="patient-name"><?= e($name) ?></h2>
+            <?php
+            $supportList = AppointmentController::combinedSupport($patient['access_needs'] ?? null, null);
+            require __DIR__ . '/../layout/support_badge.php';
+            ?>
 
             <dl class="order-facts">
                 <dt>Gender</dt>

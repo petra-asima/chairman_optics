@@ -25,6 +25,8 @@ $data = [
     'patient_email'   => trim($_POST['patient_email'] ?? ''),
     'patient_address' => trim($_POST['patient_address'] ?? ''),
     'occupation'      => trim($_POST['occupation'] ?? ''),
+    'support_needs'   => (array) ($_POST['support_needs'] ?? []),
+    'support_other'   => (string) ($_POST['support_other'] ?? ''),
 ];
 
 $controller = new PatientController();

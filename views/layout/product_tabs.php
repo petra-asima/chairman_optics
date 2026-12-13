@@ -7,6 +7,7 @@ $productTabs = [
     'category.php'     => ['label' => 'Categories',   'icon' => 'category'],
     'stock.php'        => ['label' => 'Stock',        'icon' => 'warehouse'],
     'lens_options.php' => ['label' => 'Lens Options', 'icon' => 'eyeglasses'],
+    'product_insights.php' => ['label' => 'Insights', 'icon' => 'insights'],
 ];
 
 // The add/edit form belongs under the Products tab

@@ -1,0 +1,13 @@
+# Search engines may read the public pages, but not the staff area,
+# the actions, private uploads or the code folders.
+User-agent: *
+Disallow: /~petra.asima/e_com_final_project/views/admin/
+Disallow: /~petra.asima/e_com_final_project/views/account/
+Disallow: /~petra.asima/e_com_final_project/actions/
+Disallow: /~petra.asima/e_com_final_project/uploads/
+Disallow: /~petra.asima/e_com_final_project/core/
+Disallow: /~petra.asima/e_com_final_project/classes/
+Disallow: /~petra.asima/e_com_final_project/controllers/
+Disallow: /~petra.asima/e_com_final_project/cron/
+
+Sitemap: http://169.239.251.102:442/~petra.asima/e_com_final_project/sitemap.php

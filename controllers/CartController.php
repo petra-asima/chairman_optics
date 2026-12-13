@@ -1,16 +1,19 @@
 <?php
 // Controller: the rules for the shopping cart.
 //  - only products that are in the shop and in stock can be added
-//  - a quantity can never be more than the stock, or more than MAX_QTY
+//  - a quantity can never be more than the stock, or more than maxQty()
 //  - every change is checked against the owner (see cart_owner() in core.php)
 require_once __DIR__ . '/../classes/CartClass.php';
 require_once __DIR__ . '/../classes/ProductClass.php';
 
 class CartController
 {
-    // Most of one product a customer can buy online in one order.
-    // Bigger orders are best handled in the shop. [Confirm with the owner.]
-    public const MAX_QTY = 10;
+    // Most of one product a customer can buy online in one order. Bigger
+    // orders are best handled in the shop. Set on Business Settings > Shop and orders.
+    public static function maxQty(): int
+    {
+        return setting_int('max_qty_online');
+    }
 
     private $cart;
     private $product;
@@ -28,9 +31,9 @@ class CartController
     }
 
     /** The most of a product a customer may have in the cart right now. */
-    private function maxQty(int $stock): int
+    private function maxForStock(int $stock): int
     {
-        return max(0, min($stock, self::MAX_QTY));
+        return max(0, min($stock, self::maxQty()));
     }
 
     /**
@@ -50,12 +53,12 @@ class CartController
             return ['success' => false, 'message' => 'Sorry, ' . $product['product_title'] . ' is out of stock.'];
         }
 
-        $qty = filter_var($qtyText, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::MAX_QTY]]);
+        $qty = filter_var($qtyText, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::maxQty()]]);
         if ($qty === false) {
-            return ['success' => false, 'message' => 'Please choose a quantity from 1 to ' . self::MAX_QTY . '.'];
+            return ['success' => false, 'message' => 'Please choose a quantity from 1 to ' . self::maxQty() . '.'];
         }
 
-        $max      = $this->maxQty($stock);
+        $max      = $this->maxForStock($stock);
         $existing = $this->cart->findItem($owner, $productId);
 
         if ($existing) {
@@ -102,8 +105,16 @@ class CartController
         if ($qty === 0) {
             return $this->removeItem($owner, $cartId);
         }
+        // A pair of prescription glasses is made for one prescription, so it stays at 1
+        if ($item['lens_type_id'] !== null && $qty !== 1) {
+            return ['success' => false, 'message' => 'Prescription glasses are one pair per line. To order another pair, add it from the product page.'];
+        }
+        // So does a custom design: each pair is made to its own design
+        if ($item['custom_spec'] !== null && $qty !== 1) {
+            return ['success' => false, 'message' => 'Each custom design is one pair. To order another pair, design it again.'];
+        }
 
-        $max = $this->maxQty((int) $item['product_stock']);
+        $max = $this->maxForStock((int) $item['product_stock']);
         if ($max === 0) {
             return ['success' => false, 'message' => $item['product_title'] . ' is out of stock. Please remove it from your cart.'];
         }
@@ -135,7 +146,12 @@ class CartController
      * Everything the cart page needs. Each line gets:
      *   available  - false if the product was hidden or sold out after it was added
      *   max_qty    - the most the customer can choose
-     *   line_total - price x quantity (0 when not available)
+     *   has_lenses - true for a pair of prescription glasses
+     *   is_custom  - true for a "Design Your Glasses" design
+     *   lens_price - lens type + coating, per pair, at today's prices
+     *   custom_price - a design's extras, worked out again from the database
+     *   design     - a design with today's names and prices (null if not custom)
+     *   line_total - (price + lens price + extras) x quantity (0 when not available)
      *   problem    - a message to show on the line, or ''
      * Lines that are not available are left out of the subtotal.
      * @return array items, subtotal, item_count, has_problems
@@ -143,6 +159,14 @@ class CartController
     public function getCartSummary(array $owner): array
     {
         $items = $this->hasCart($owner) ? $this->cart->getCart($owner) : [];
+
+        // The same frame can be on two lines (on its own, and with lenses),
+        // so the stock check adds up every line for each product
+        $wantedByProduct = [];
+        foreach ($items as $item) {
+            $id = (int) $item['product_id'];
+            $wantedByProduct[$id] = ($wantedByProduct[$id] ?? 0) + (int) $item['qty'];
+        }
 
         $subtotal    = 0.0;
         $itemCount   = 0;
@@ -153,7 +177,12 @@ class CartController
             $qty   = (int) $item['qty'];
 
             $item['available']  = (int) $item['is_active'] === 1 && (int) $item['is_service'] === 0 && $stock > 0;
-            $item['max_qty']    = $this->maxQty($stock);
+            $item['max_qty']    = $this->maxForStock($stock);
+            $item['has_lenses'] = $item['lens_type_id'] !== null;
+            $item['is_custom']  = $item['custom_spec'] !== null;
+            $item['lens_price'] = 0.0;
+            $item['custom_price'] = 0.0;   // never the saved value: worked out again below
+            $item['design']     = null;
             $item['line_total'] = 0.0;
             $item['problem']    = '';
 
@@ -164,12 +193,40 @@ class CartController
                 $hasProblems = true;
                 continue;
             }
+
+            if ($item['has_lenses']) {
+                $item['lens_price'] = (float) $item['lens_type_price'] + (float) ($item['coating_price'] ?? 0);
+                $item['problem']    = $this->lensProblem($item);
+                if ($item['problem'] !== '') {
+                    $hasProblems = true;
+                    continue;
+                }
+            }
+
+            // A custom design: check every choice and work out its price
+            // again from the database (never trust the saved price)
+            if ($item['is_custom']) {
+                $check = $this->customiser()->checkCartDesign($item);
+                $item['design'] = $check['spec'];
+                if ($check['problem'] !== '') {
+                    $item['problem'] = $check['problem'];
+                    $hasProblems = true;
+                    continue;
+                }
+                $item['custom_price'] = $check['extras'];
+                $item['lens_price']  += $check['coating_price'];   // a coating on non-prescription lenses
+            }
+
             if ($qty > $item['max_qty']) {
                 $item['problem'] = 'Only ' . $item['max_qty'] . ' available. Please lower the quantity.';
                 $hasProblems = true;
+            } elseif ($wantedByProduct[(int) $item['product_id']] > $stock) {
+                $item['problem'] = 'Your cart has ' . $wantedByProduct[(int) $item['product_id']] . ' of this frame on different lines, but only '
+                                 . $stock . ' ' . ($stock === 1 ? 'is' : 'are') . ' in stock. Please remove one.';
+                $hasProblems = true;
             }
 
-            $item['line_total'] = (float) $item['product_price'] * $qty;
+            $item['line_total'] = ((float) $item['product_price'] + $item['lens_price'] + $item['custom_price']) * $qty;
             $subtotal  += $item['line_total'];
             $itemCount += $qty;
         }
@@ -181,6 +238,41 @@ class CartController
             'item_count'   => $itemCount,
             'has_problems' => $hasProblems,
         ];
+    }
+
+    /**
+     * Is a pair of prescription glasses still something we can make?
+     * The lens options or the frame may have changed since it was added.
+     * @return string  a message for the cart line, or '' when all is fine
+     */
+    private function lensProblem(array $item): string
+    {
+        if ((int) $item['needs_lenses'] !== 1) {
+            return 'This frame can no longer take prescription lenses. Please remove it.';
+        }
+        // Staff switch lens options off rather than delete them (the Lens
+        // Options page has no delete), so "no longer offered" means is_active = 0
+        if ($item['lens_type'] === null || (int) $item['lens_type_active'] !== 1) {
+            return 'The lens type you chose is no longer offered. Please remove this pair and choose again.';
+        }
+        if ($item['lens_coating_id'] !== null && ($item['lens_coating'] === null || (int) $item['coating_active'] !== 1)) {
+            return 'The coating you chose is no longer offered. Please remove this pair and choose again.';
+        }
+        if ($item['prescription_id'] === null || $item['rx_source'] === null) {
+            return 'The prescription for this pair is missing. Please remove it and add it again.';
+        }
+        return '';
+    }
+
+    /** The customiser, loaded only when the cart has a custom design. */
+    private function customiser(): CustomiserController
+    {
+        static $customiser = null;
+        if ($customiser === null) {
+            require_once __DIR__ . '/CustomiserController.php';
+            $customiser = new CustomiserController();
+        }
+        return $customiser;
     }
 
     /** Number of items for the header badge (0 for a guest with no cart). */

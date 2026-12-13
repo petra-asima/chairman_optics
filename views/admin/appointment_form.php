@@ -98,11 +98,27 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
         </div>
 
+        <?php
+        $visitSelected = $old['visit_type'] ?? 'In person';
+        require __DIR__ . '/../layout/visit_type_fields.php';
+        ?>
+
         <div class="form-group">
             <label for="reason">Reason for the visit</label>
             <input type="text" id="reason" name="reason" value="<?= e($old['reason'] ?? '') ?>" maxlength="255">
             <?= field_error($errors, 'reason') ?>
         </div>
+
+        <?php
+        $supportValues = $old ?? [];
+        $supportLegend = 'Support needed at this visit (as well as anything in the patient folder)';
+        require __DIR__ . '/../layout/support_fields.php';
+
+        // Email, WhatsApp or both for the patient's confirmation and reminder
+        $notifyValues   = $old ?: null;
+        $notifyForStaff = true;
+        require __DIR__ . '/../layout/notify_fields.php';
+        ?>
 
         <button type="submit" class="btn btn-primary" <?= empty($freeSlots) ? 'disabled' : '' ?>>Book Appointment</button>
     </form>

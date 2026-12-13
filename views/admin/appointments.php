@@ -101,9 +101,28 @@ require __DIR__ . '/../layout/admin_header.php';
                         <?= e($a['booked_via']) ?>
                         <?= $a['reason'] ? ' &middot; ' . e($a['reason']) : '' ?>
                     </p>
+                    <?php if ($a['visit_type'] === 'Online'): ?>
+                        <!-- Online consultation: how staff reach the patient -->
+                        <p class="appt-online">
+                            <span class="badge badge-info"><span class="material-symbols-outlined" aria-hidden="true">videocam</span> Online consultation</span>
+                            <?php if ($a['meeting_link']): ?>
+                                <a href="<?= e($a['meeting_link']) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-small">Open video link</a>
+                            <?php endif; ?>
+                            <?php if (AppointmentController::whatsappCallLink($a['person_contact']) !== ''): ?>
+                                <a href="<?= e(AppointmentController::whatsappCallLink($a['person_contact'])) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-small">
+                                    <span class="material-symbols-outlined" aria-hidden="true">chat</span> WhatsApp video call
+                                </a>
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
                     <?php if ($a['notes']): ?>
                         <p class="appt-meta"><em><?= e($a['notes']) ?></em></p>
                     <?php endif; ?>
+                    <?php
+                    // Needs from the patient folder and from this booking together
+                    $supportList = AppointmentController::combinedSupport($a['folder_needs'], $a['access_needs']);
+                    require __DIR__ . '/../layout/support_badge.php';
+                    ?>
                 </div>
 
                 <?php if ($isFinal): ?>
@@ -146,6 +165,14 @@ require __DIR__ . '/../layout/admin_header.php';
                             <span class="appt-label">Notes</span>
                             <input type="text" name="notes" value="<?= e($a['notes'] ?? '') ?>" maxlength="255">
                         </label>
+
+                        <?php if ($a['visit_type'] === 'Online'): ?>
+                            <label class="appt-notes">
+                                <span class="appt-label">Video link (optional)</span>
+                                <input type="url" name="meeting_link" value="<?= e($a['meeting_link'] ?? '') ?>" maxlength="255"
+                                       placeholder="https://meet.google.com/...">
+                            </label>
+                        <?php endif; ?>
 
                         <button type="submit" class="btn btn-primary btn-small">Save</button>
 

@@ -210,6 +210,23 @@ class ExamController
             $errors['diagnosis'] = 'Diagnosis and notes can be up to 2000 characters each.';
         }
 
+        [$rxErrors, $prescription] = $this->validateRefraction($data);
+        return [array_merge($errors, $rxErrors), $prescription];
+    }
+
+    /**
+     * Check the refraction boxes (SPH, CYL, Axis, Add for each eye, PD and
+     * notes) and turn them into prescription values.
+     * Used by the exam form, and by the optometrist when checking a
+     * prescription a customer uploaded (PrescriptionController), so both
+     * follow exactly the same rules.
+     * @param array $data  re_sphere ... le_add, pd, rx_notes (trimmed text)
+     * @return array [errors, prescription values or null when no power was entered]
+     */
+    public function validateRefraction(array $data): array
+    {
+        $errors = [];
+
         [$reErrors, $re] = $this->checkEye($data, 're');
         [$leErrors, $le] = $this->checkEye($data, 'le');
         $errors = array_merge($errors, $reErrors, $leErrors);

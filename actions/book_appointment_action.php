@@ -23,13 +23,21 @@ $data = [
     'appointment_date' => $date,
     'appointment_time' => $_POST['appointment_time'] ?? '',
     'reason'           => trim($_POST['reason'] ?? ''),
+    'support_needs'    => (array) ($_POST['support_needs'] ?? []),
+    'support_other'    => (string) ($_POST['support_other'] ?? ''),
+    'visit_type'       => (string) ($_POST['visit_type'] ?? 'In person'),
+    // Email and/or WhatsApp for the confirmation (unticked boxes send nothing)
+    'notify_shown'     => (string) ($_POST['notify_shown'] ?? ''),
+    'notify_email'     => (string) ($_POST['notify_email'] ?? ''),
+    'notify_whatsapp'  => (string) ($_POST['notify_whatsapp'] ?? ''),
 ];
 
 $controller = new AppointmentController();
 $result = $controller->bookOnline((int) $_SESSION['customer_id'], $data);
 
 if (!$result['success']) {
-    set_old(['reason' => $data['reason']]);
+    set_old(['reason' => $data['reason'], 'support_needs' => $data['support_needs'], 'support_other' => $data['support_other'], 'visit_type' => $data['visit_type'],
+             'notify_shown' => $data['notify_shown'], 'notify_email' => $data['notify_email'], 'notify_whatsapp' => $data['notify_whatsapp']]);
     set_flash('error', $result['message']);
     redirect($formPage);
 }

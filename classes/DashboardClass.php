@@ -105,7 +105,7 @@ class DashboardClass extends Database
              FROM co_orders o
              WHERE EXISTS (
                  SELECT 1 FROM co_orderdetails d
-                 WHERE d.order_id = o.order_id AND d.lens_type_id IS NOT NULL
+                 WHERE d.order_id = o.order_id AND (d.lens_type_id IS NOT NULL OR d.custom_spec IS NOT NULL)
              )"
         );
         $row = $result->fetch_assoc();
@@ -122,7 +122,7 @@ class DashboardClass extends Database
         $stmt = $this->conn->prepare(
             "SELECT p.product_id, p.product_title,
                     SUM(d.qty) AS qty_sold,
-                    SUM(d.qty * (d.unit_price + d.lens_price)) AS revenue
+                    SUM(d.qty * (d.unit_price + d.lens_price + COALESCE(d.custom_price, 0))) AS revenue
              FROM co_orderdetails d
              JOIN co_orders o   ON o.order_id = d.order_id
              JOIN co_products p ON p.product_id = d.product_id

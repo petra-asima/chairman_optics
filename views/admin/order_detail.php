@@ -1,8 +1,10 @@
 <?php
 // One order for staff: items, payments, the status timeline, and the
-// buttons to move it along (Pending > Cutting > Fitting > Ready > Delivered).
+// buttons to move it along. Glasses with lenses: Pending > Cutting > Fitting >
+// Ready > Delivered. Ready-made items: Pending > Ready > Delivered.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
+require_once __DIR__ . '/../../controllers/CustomiserController.php';
 require_staff(['Receptionist', 'Lab Technician']);
 
 $controller = new OrderController();
@@ -42,16 +44,66 @@ require __DIR__ . '/../layout/admin_header.php';
                     </thead>
                     <tbody>
                         <?php foreach ($order['items'] as $item): ?>
-                            <?php $each = (float) $item['unit_price'] + (float) $item['lens_price']; ?>
+                            <?php $each = OrderController::eachPrice($item); ?>
                             <tr>
                                 <td>
                                     <strong><?= e($item['product_title']) ?></strong>
                                     <?php if ($item['lens_type']): ?>
                                         <br><small>Lenses: <?= e($item['lens_type']) ?><?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?>
                                         (<?= money($item['lens_price']) ?>)</small>
+                                    <?php elseif ($item['custom_spec'] && $item['lens_coating']): ?>
+                                        <br><small>Non-prescription lenses + <?= e($item['lens_coating']) ?> (<?= money($item['lens_price']) ?>)</small>
                                     <?php endif; ?>
-                                    <?php if ($item['prescription_id']): ?>
-                                        <br><small class="muted">Prescription #<?= (int) $item['prescription_id'] ?></small>
+                                    <?php if ($design = CustomiserController::decodeSpec($item['custom_spec'])): ?>
+                                        <!-- A "Design Your Glasses" design: everything the lab needs to make it -->
+                                        <div class="design-box">
+                                            <p class="design-box-title">
+                                                <span class="material-symbols-outlined" aria-hidden="true">design_services</span>
+                                                Custom design <span class="muted">(extras <?= money($item['custom_price']) ?>)</span>
+                                            </p>
+                                            <div class="design-box-body">
+                                                <?php $frameDrawing = CustomiserController::drawing($design); $frameSvgSize = 'normal';
+                                                      require __DIR__ . '/../layout/frame_svg.php'; ?>
+                                                <dl class="design-list">
+                                                    <dt>Style</dt><dd><?= e($design['style'] ?? '-') ?></dd>
+                                                    <?php foreach (['frame_colour' => 'Frame colour', 'temple_colour' => 'Arm colour', 'size' => 'Size', 'tint' => 'Lens tint'] as $key => $label): ?>
+                                                        <dt><?= $label ?></dt>
+                                                        <dd>
+                                                            <?php if (!empty($design[$key])): ?>
+                                                                <?= e($design[$key]['label']) ?>
+                                                                <?php if (!empty($design[$key]['value'])): ?><span class="muted">(<?= e($design[$key]['value']) ?>)</span><?php endif; ?>
+                                                            <?php else: ?>
+                                                                None
+                                                            <?php endif; ?>
+                                                        </dd>
+                                                    <?php endforeach; ?>
+                                                    <dt>Lenses</dt>
+                                                    <dd><?= $item['lens_type'] ? e($item['lens_type']) . ' (prescription)' : 'Non-prescription' ?><?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?></dd>
+                                                    <dt>Engraving</dt>
+                                                    <dd><?= !empty($design['engraving']['text']) ? '<strong class="design-engraving">' . e($design['engraving']['text']) . '</strong> (on the arm)' : 'None' ?></dd>
+                                                </dl>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+                                    <?php if ($item['prescription_id'] && $item['rx_source'] === 'Upload' && (int) $item['rx_verified'] !== 1): ?>
+                                        <!-- Uploaded by the customer and not checked yet: the lab must wait -->
+                                        <p class="status-warning rx-waiting">
+                                            <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+                                            Uploaded prescription #<?= (int) $item['prescription_id'] ?> is waiting for the optometrist to check it.
+                                            <?php if (staff_can(['Optometrist'])): ?>
+                                                <a href="<?= url('views/admin/prescription_check.php?id=' . (int) $item['prescription_id']) ?>">Check it now</a>
+                                            <?php endif; ?>
+                                        </p>
+                                    <?php elseif ($item['prescription_id']): ?>
+                                        <div class="rx-in-order">
+                                            <small class="muted">
+                                                Prescription #<?= (int) $item['prescription_id'] ?>:
+                                                <?= $item['rx_source'] === 'Exam' ? 'eye exam' : 'uploaded, checked by the optometrist' ?>,
+                                                <?= e(date('d M Y', strtotime($item['rx_date']))) ?>
+                                            </small>
+                                            <?php $rxTable = $item; require __DIR__ . '/../layout/rx_table.php'; ?>
+                                            <?php if ($item['rx_notes']): ?><p class="muted"><small><?= e($item['rx_notes']) ?></small></p><?php endif; ?>
+                                        </div>
                                     <?php endif; ?>
                                 </td>
                                 <td class="num"><?= (int) $item['qty'] ?></td>
@@ -108,7 +160,13 @@ require __DIR__ . '/../layout/admin_header.php';
                                             <?= e($pay['pay_status']) ?>
                                         </span>
                                     </td>
-                                    <td class="num"><?= money($pay['amt']) ?></td>
+                                    <td class="num">
+                                        <?= money($pay['amt']) ?>
+                                        <?php if ($pay['pay_status'] === 'Success' && staff_can(['Receptionist', 'Accountant'])): ?>
+                                            <br><a href="<?= url('actions/download_invoice_action.php?order=' . (int) $order['order_id'] . '&receipt=' . (int) $pay['pay_id']) ?>"
+                                                   target="_blank" rel="noopener" class="admin-link-small">Receipt</a>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -174,10 +232,15 @@ require __DIR__ . '/../layout/admin_header.php';
                     <?php endif; ?>
                 </dd>
             </dl>
-            <?php if ($balance > 0 && $order['order_status'] !== 'Cancelled' && staff_can(['Receptionist', 'Accountant'])): ?>
+            <?php if (staff_can(['Receptionist', 'Accountant'])): ?>
                 <p class="patient-actions">
-                    <a href="<?= url('views/admin/record_payment.php?order_id=' . (int) $order['order_id']) ?>" class="btn btn-primary btn-small">
-                        <span class="material-symbols-outlined" aria-hidden="true">payments</span> Record Payment
+                    <?php if ($balance > 0 && $order['order_status'] !== 'Cancelled'): ?>
+                        <a href="<?= url('views/admin/record_payment.php?order_id=' . (int) $order['order_id']) ?>" class="btn btn-primary btn-small">
+                            <span class="material-symbols-outlined" aria-hidden="true">payments</span> Record Payment
+                        </a>
+                    <?php endif; ?>
+                    <a href="<?= url('actions/download_invoice_action.php?order=' . (int) $order['order_id']) ?>" class="btn btn-outline btn-small" target="_blank" rel="noopener">
+                        <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span> Invoice PDF
                     </a>
                 </p>
             <?php endif; ?>
@@ -191,8 +254,12 @@ require __DIR__ . '/../layout/admin_header.php';
                 <p class="admin-empty">
                     <?php if ($order['order_status'] === 'Delivered' || $order['order_status'] === 'Cancelled'): ?>
                         This order is finished (<?= e($order['order_status']) ?>).
+                    <?php elseif (OrderController::uncheckedPrescriptions($order) > 0): ?>
+                        The lab cannot start until the optometrist has checked the uploaded prescription.
                     <?php else: ?>
-                        Nothing for the lab to do. The front desk will hand this order over.
+                        <?= OrderController::needsLab($order)
+                            ? 'Nothing for the lab to do now. The front desk will hand this order over.'
+                            : 'This order has no lenses to make, so it does not go to the lab. The front desk prepares and hands it over.' ?>
                     <?php endif; ?>
                 </p>
             <?php else: ?>
@@ -222,6 +289,13 @@ require __DIR__ . '/../layout/admin_header.php';
                             <?php endforeach; ?>
                         </div>
                     </form>
+                <?php endif; ?>
+
+                <?php if (empty($forward) && OrderController::uncheckedPrescriptions($order) > 0): ?>
+                    <p class="status-warning">
+                        <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+                        Waiting for the optometrist to check the uploaded prescription. If it cannot be read, call the customer.
+                    </p>
                 <?php endif; ?>
 
                 <?php if ($canCancel): ?>

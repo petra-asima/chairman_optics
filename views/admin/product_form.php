@@ -217,6 +217,29 @@ require __DIR__ . '/../layout/product_tabs.php';
                 <?= field_error($errors, 'product_image') ?>
             </div>
         </div>
+
+        <!-- Extra photos: shown as a gallery on the product page -->
+        <?php
+        require_once __DIR__ . '/../../controllers/ShopFeatureController.php';
+        $extraImages = $isEdit ? (new ShopFeatureController())->getProductImages((int) $product['product_id']) : [];
+        ?>
+        <div class="form-group extra-photos">
+            <label for="extra_images">More photos (optional)</label>
+            <?php if (!empty($extraImages)): ?>
+                <ul class="extra-photo-list">
+                    <?php foreach ($extraImages as $img): ?>
+                        <li>
+                            <img src="<?= url($img['image_path']) ?>" alt="Extra photo">
+                            <label class="check-label">
+                                <input type="checkbox" name="remove_images[]" value="<?= (int) $img['image_id'] ?>"> Remove
+                            </label>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+            <input type="file" id="extra_images" name="extra_images[]" accept="image/jpeg,image/png,image/webp" multiple>
+            <p class="field-hint">Other angles, e.g. the side and the inside of the frame. Up to <?= ShopFeatureController::EXTRA_PHOTOS ?> photos, 2 MB each.</p>
+        </div>
     </fieldset>
 
     <div class="admin-form-buttons">

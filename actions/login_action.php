@@ -57,5 +57,15 @@ if ($guestCart['guest_key'] !== null) {
 set_flash('success', 'Welcome back, ' . $result['customer_fname'] . '.'
                    . ($movedItems > 0 ? ' The items you added before logging in are in your cart.' : ''));
 
+// A page that sent them here to log in (e.g. ordering prescription glasses)
+// saves where to come back to. It is set by our own code, never read from
+// the address bar, and must be one of our views, so it cannot send the
+// customer to another website.
+$afterLogin = $_SESSION['after_login'] ?? '';
+unset($_SESSION['after_login']);
+if (!preg_match('#^views/[a-z_/]+\.php(\?id=\d+)?$#', $afterLogin)) {
+    $afterLogin = '';
+}
+
 // If they were shopping, take them back to their cart
-redirect($movedItems > 0 ? 'views/cart.php' : 'index.php');
+redirect($movedItems > 0 ? 'views/cart.php' : ($afterLogin !== '' ? $afterLogin : 'index.php'));

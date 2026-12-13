@@ -28,7 +28,7 @@ $listUrl = function (array $changes = []) use ($filters): string {
 };
 
 // The tabs: All, In the lab, then one per status
-$labCount = ($counts['Pending'] ?? 0) + ($counts['Cutting'] ?? 0) + ($counts['Fitting'] ?? 0);
+$labCount = $controller->countInLab();   // only orders with lenses to make
 $tabs = ['' => ['All', array_sum($counts)], 'lab' => ['In the lab', $labCount]];
 foreach (OrderController::ORDER_STATUSES as $status) {
     $tabs[$status] = [$status, $counts[$status] ?? 0];

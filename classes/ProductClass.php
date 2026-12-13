@@ -601,6 +601,8 @@ class ProductClass extends Database
 
         $sql = 'SELECT p.product_id, p.product_title, p.product_price, p.product_image,
                        p.product_colour, p.product_stock, p.needs_lenses,
+                       (SELECT ROUND(AVG(r.rating), 1) FROM co_reviews r WHERE r.product_id = p.product_id AND r.review_status = \'Approved\') AS avg_rating,
+                       (SELECT COUNT(*) FROM co_reviews r WHERE r.product_id = p.product_id AND r.review_status = \'Approved\') AS review_count,
                        c.cat_name, b.brand_name
                 FROM co_products p
                 JOIN co_categories c ON c.cat_id = p.product_cat
@@ -669,6 +671,8 @@ class ProductClass extends Database
         $stmt = $this->conn->prepare(
             'SELECT p.product_id, p.product_title, p.product_price, p.product_image,
                     p.product_colour, p.product_stock, p.needs_lenses,
+                       (SELECT ROUND(AVG(r.rating), 1) FROM co_reviews r WHERE r.product_id = p.product_id AND r.review_status = \'Approved\') AS avg_rating,
+                       (SELECT COUNT(*) FROM co_reviews r WHERE r.product_id = p.product_id AND r.review_status = \'Approved\') AS review_count,
                     c.cat_name, b.brand_name
              FROM co_products p
              JOIN co_categories c ON c.cat_id = p.product_cat
@@ -730,6 +734,18 @@ class ProductClass extends Database
              JOIN co_categories c ON c.cat_id = p.product_cat
              WHERE p.is_active = 1
              ORDER BY c.cat_name, p.product_title'
+        );
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    /** The clinic's services and their prices (e.g. the eye exam fee), for the Services page. */
+    public function getServices(): array
+    {
+        $result = $this->conn->query(
+            'SELECT product_id, product_title, product_price, product_desc
+             FROM co_products
+             WHERE is_service = 1 AND is_active = 1
+             ORDER BY product_price, product_title'
         );
         return $result->fetch_all(MYSQLI_ASSOC);
     }

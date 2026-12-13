@@ -16,10 +16,11 @@ $pageTitle = $pageTitle ?? SITE_NAME;
     <link rel="icon" type="image/png" href="<?= url('images/favicon.png') ?>">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
     <link rel="stylesheet" href="<?= url('css/style.css') ?>">
+    <?php require __DIR__ . '/display_head.php'; ?>
 </head>
 <body>
 
-<main class="auth-page">
+<main class="auth-page" id="main-content">
     <a href="<?= url('index.php') ?>" class="back-link">
     <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
     Back to home
@@ -27,7 +28,5 @@ $pageTitle = $pageTitle ?? SITE_NAME;
 
     <?php
     // One-time success or error message from the last action
-    $flash = get_flash();
-    if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> auth-alert" role="alert"><?= e($flash['message']) ?></div>
-    <?php endif; ?>
+    require __DIR__ . '/flash_toast.php';
+    ?>

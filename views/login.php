@@ -10,7 +10,7 @@ require __DIR__ . '/layout/auth_header.php';
 <div class="auth-card auth-card-small">
     <div class="auth-banner">
         <a href="<?= url('index.php') ?>">
-            <img src="<?= url('images/logo.png') ?>" alt="Chairman Optics and Lens Centre - home" class="auth-banner-logo">
+            <img src="<?= url('images/logo.png') ?>" alt="<?= e(SITE_FULL_NAME) ?> - home" class="auth-banner-logo">
         </a>
         <h1>Log In</h1>
     </div>

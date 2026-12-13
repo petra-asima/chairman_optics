@@ -17,11 +17,15 @@ $balance = round((float) $order['order_total'] - (float) $order['amount_paid'], 
 $errors  = get_form_errors();
 $old     = $_SESSION['old'] ?? [];
 
+// Go back to the page the person came from (only these two are allowed)
+$from     = ($_GET['from'] ?? '') === 'debtors' ? 'debtors' : 'payments';
+$backPage = $from === 'debtors' ? 'views/admin/debtors.php' : 'views/admin/payments.php';
+
 $pageTitle = 'Record Payment';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
 
-<p><a href="<?= url('views/admin/payments.php') ?>" class="admin-link-small">&larr; Back to payments</a></p>
+<p><a href="<?= url($backPage) ?>" class="admin-link-small">&larr; Back to <?= $from ?></a></p>
 
 <?php if (isset($errors['form'])): ?>
     <div class="alert alert-error" role="alert"><?= e($errors['form']) ?></div>
@@ -56,6 +60,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <form action="<?= url('actions/add_debtor_payment_action.php') ?>" method="POST" novalidate>
                 <?= csrf_field() ?>
                 <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
+                <input type="hidden" name="from" value="<?= $from ?>">
 
                 <div class="form-group">
                     <label for="amount">Amount received (GH₵) <span class="required">*</span></label>

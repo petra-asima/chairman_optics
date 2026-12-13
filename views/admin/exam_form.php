@@ -45,6 +45,12 @@ require __DIR__ . '/../layout/admin_header.php';
     <section class="admin-panel exam-patient">
         <p class="folder-badge"><?= e($patient['folder_no']) ?></p>
         <h2 class="patient-name"><?= e($patient['patient_fname'] . ' ' . $patient['patient_lname']) ?></h2>
+        <?php
+        // Support this patient needs (folder + this booking), e.g. large print or extra time
+        require_once __DIR__ . '/../../controllers/AppointmentController.php';
+        $supportList = AppointmentController::combinedSupport($patient['access_needs'] ?? null, $appointment['access_needs'] ?? null);
+        require __DIR__ . '/../layout/support_badge.php';
+        ?>
         <p class="muted">
             <?= e($patient['patient_gender']) ?><?= $age !== null ? ', ' . $age . ' years' : '' ?>
             <?= $patient['occupation'] ? ' &middot; ' . e($patient['occupation']) : '' ?>
