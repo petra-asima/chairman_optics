@@ -4,16 +4,11 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/NotificationController.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/notifications.php');
-}
+require_post('views/admin/notifications.php');
 
 require_staff(['Receptionist']);
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/admin/notifications.php?status=Queued');
-}
+require_csrf('views/admin/notifications.php?status=Queued');
 
 $result = (new NotificationController())->markSentByHand(
     (int) ($_POST['notification_id'] ?? 0), (int) $_SESSION['staff_id'], $_SESSION['staff_name']

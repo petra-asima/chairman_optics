@@ -1,10 +1,14 @@
 <?php
 // Controller: checks staff input, then asks the models to do the work.
 require_once __DIR__ . '/../classes/StaffClass.php';
+require_once __DIR__ . '/../classes/CustomerClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
 class StaffController
 {
+    // Everybody logs in on one page, so one email can only be one account
+    private const CUSTOMER_EMAIL_ERROR = 'A customer account already uses this email. Use a different one.';
+
     private $staff;
     private $audit;
 
@@ -15,33 +19,28 @@ class StaffController
     }
 
     /**
-     * Check a staff login.
+     * Check a staff login. Called by AuthController, which tries the
+     * customer accounts next and records failed logins.
      * @return array  ['success' => true, 'staff' => row]
-     *                or ['success' => false, 'message' => text]
+     *                or ['success' => false, 'blocked' => bool, 'staff_id' => int|null, 'message' => text]
+     *                (blocked: the password was right but the account is disabled)
      */
     public function login(string $email, string $pass): array
     {
-        if ($email === '' || $pass === '') {
-            return ['success' => false, 'message' => 'Enter your email and password.'];
-        }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return ['success' => false, 'message' => 'Enter a valid email address.'];
-        }
-
         $row = $this->staff->getStaffByEmail($email);
 
         // Same message whether the email or the password is wrong,
         // so nobody can find out which staff emails exist.
         if (!$row || !password_verify($pass, $row['staff_pass'])) {
-            $this->audit->log($row ? (int) $row['staff_id'] : null, 'LOGIN_FAILED',
-                              'Failed staff login for ' . $email);
-            return ['success' => false, 'message' => 'Incorrect email or password.'];
+            return ['success' => false, 'blocked' => false, 'staff_id' => $row ? (int) $row['staff_id'] : null,
+                    'message' => 'Incorrect email or password.'];
         }
 
         // Only checked after the password is right, for the same reason
         if ((int) $row['is_active'] !== 1) {
             $this->audit->log((int) $row['staff_id'], 'LOGIN_BLOCKED', 'Disabled account tried to log in');
-            return ['success' => false, 'message' => 'This account has been disabled. Please contact the Admin.'];
+            return ['success' => false, 'blocked' => true, 'staff_id' => (int) $row['staff_id'],
+                    'message' => 'This account has been disabled. Please contact the Admin.'];
         }
 
         $this->staff->updateLastLogin((int) $row['staff_id']);
@@ -114,7 +113,7 @@ class StaffController
         }
 
         if ($isNew) {
-            $passError = $this->checkPassword($data['staff_pass'], $data['confirm_pass']);
+            $passError = $this->checkPassword($data['staff_pass'], $data['confirm_pass'], $data['staff_email']);
             if ($passError !== '') {
                 $errors['staff_pass'] = $passError;
             }
@@ -135,6 +134,9 @@ class StaffController
         }
         if ($this->staff->emailExists($data['staff_email'])) {
             return ['success' => false, 'errors' => ['staff_email' => 'Another staff account already uses this email.']];
+        }
+        if ((new CustomerClass())->emailExists($data['staff_email'])) {
+            return ['success' => false, 'errors' => ['staff_email' => self::CUSTOMER_EMAIL_ERROR]];
         }
 
         // Save phone numbers the same way as customers: 024... becomes +23324...
@@ -169,6 +171,10 @@ class StaffController
         }
         if ($this->staff->emailExists($data['staff_email'], $staffId)) {
             return ['success' => false, 'errors' => ['staff_email' => 'Another staff account already uses this email.']];
+        }
+        if ($data['staff_email'] !== strtolower($old['staff_email'])
+            && (new CustomerClass())->emailExists($data['staff_email'])) {
+            return ['success' => false, 'errors' => ['staff_email' => self::CUSTOMER_EMAIL_ERROR]];
         }
 
         // Safety rule (see the top of this section)
@@ -236,7 +242,7 @@ class StaffController
             return ['success' => false, 'errors' => ['form' => 'That staff account no longer exists.']];
         }
 
-        $passError = $this->checkPassword($pass, $confirm);
+        $passError = $this->checkPassword($pass, $confirm, $old['staff_email']);
         if ($passError !== '') {
             return ['success' => false, 'errors' => ['new_pass' => $passError]];
         }
@@ -255,10 +261,11 @@ class StaffController
     // =================================================================
 
     /** Same password rule as customer accounts. @return string  an error message, or '' */
-    private function checkPassword(string $pass, string $confirm): string
+    private function checkPassword(string $pass, string $confirm, string $email): string
     {
-        if (strlen($pass) < 8 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/[0-9]/', $pass)) {
-            return 'Use at least 8 characters with at least one letter and one number.';
+        $problem = password_problem($pass, $email);
+        if ($problem !== '') {
+            return $problem;
         }
         if ($pass !== $confirm) {
             return 'The passwords do not match.';

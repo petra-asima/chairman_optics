@@ -41,15 +41,14 @@ $hereAttr = fn(array $pages): string => $navHere($pages) ? ' is-current" aria-cu
     <meta property="og:image" content="<?= e($metaImage) ?>">
     <meta property="og:url" content="<?= e($metaUrl) ?>">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-    <link rel="icon" type="image/png" href="<?= url('images/favicon.png') ?>">
-    <link rel="stylesheet" href="<?= url('css/style.css') ?>">
+    <?php require __DIR__ . '/styles.php'; ?>
+    <?php if (!empty($isClinicHome)): ?>
+        <link rel="stylesheet" href="<?= url('css/home.css') ?>">
+        <script defer src="<?= url('js/home.js') ?>"></script>
+    <?php endif; ?>
     <?php require __DIR__ . '/display_head.php'; ?>
 </head>
-<body>
+<body<?= !empty($isClinicHome) ? ' id="home-top" class="clinic-home"' : '' ?>>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- Accessibility strip: display options are the first thing on every page.
@@ -85,35 +84,27 @@ $hereAttr = fn(array $pages): string => $navHere($pages) ? ' is-current" aria-cu
                 <ul class="nav-list">
                     <li><a href="<?= url('index.php') ?>" class="nav-link<?= $hereAttr(['index.php']) ?>">Home</a></li>
 
-                    <li class="dropdown">
-                        <button type="button" class="nav-link dropdown-toggle<?= $navHere(['services.php']) ? ' is-current' : '' ?>" aria-expanded="false">
-                            Services <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a href="<?= url('views/services.php#eye-exams') ?>">Eye Examinations</a></li>
-                            <li><a href="<?= url('views/services.php#glasses') ?>">Prescription Glasses</a></li>
-                            <li><a href="<?= url('views/services.php#lenses') ?>">Lenses and Coatings</a></li>
-                            <li><a href="<?= url('views/services.php#children') ?>">Children's Eye Care</a></li>
-                            <li><a href="<?= url('views/services.php#repairs') ?>">Frame Repairs</a></li>
-                        </ul>
-                    </li>
+                    <li><a href="<?= url('views/services.php') ?>" class="nav-link<?= $hereAttr(['services.php']) ?>">Services</a></li>
+
+                    <?php if (setting_pairs('team') !== []): ?>
+                        <li class="dropdown">
+                            <button type="button" class="nav-link dropdown-toggle<?= $navHere(['about.php']) ? ' is-current' : '' ?>" aria-expanded="false">
+                                About Us <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a href="<?= url('views/about.php') ?>">Overview</a></li>
+                                <li><a href="<?= url('views/about.php#team') ?>">Our Team</a></li>
+                            </ul>
+                        </li>
+                    <?php else: ?>
+                        <li><a href="<?= url('views/about.php') ?>" class="nav-link<?= $hereAttr(['about.php']) ?>">About Us</a></li>
+                    <?php endif; ?>
 
                     <li class="dropdown">
-                        <button type="button" class="nav-link dropdown-toggle<?= $navHere(['about.php']) ? ' is-current' : '' ?>" aria-expanded="false">
-                            About Us <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a href="<?= url('views/about.php') ?>">Our Story</a></li>
-                            <li><a href="<?= url('views/about.php#team') ?>">Our Team</a></li>
-                        </ul>
-                    </li>
-
-                    <li class="dropdown">
-                        <button type="button" class="nav-link dropdown-toggle<?= $navHere(['book_appointment.php', 'prescription_order.php', 'track_order.php']) ? ' is-current' : '' ?>" aria-expanded="false">
+                        <button type="button" class="nav-link dropdown-toggle<?= $navHere(['prescription_order.php', 'track_order.php']) ? ' is-current' : '' ?>" aria-expanded="false">
                             Pages <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a href="<?= url('views/book_appointment.php') ?>">Book an Appointment</a></li>
                             <li><a href="<?= url('views/prescription_order.php') ?>">Order with Prescription</a></li>
                             <li><a href="<?= url('views/track_order.php') ?>">Track Your Order</a></li>
                             <li><a href="<?= url('index.php#faq') ?>">FAQ</a></li>
@@ -124,16 +115,14 @@ $hereAttr = fn(array $pages): string => $navHere($pages) ? ' is-current" aria-cu
                     </li>
 
                     <li class="dropdown">
-                        <button type="button" class="nav-link dropdown-toggle<?= $navHere(['all_products.php', 'single_product.php', 'cart.php', 'checkout.php']) ? ' is-current' : '' ?>" aria-expanded="false">
+                        <button type="button" class="nav-link dropdown-toggle<?= $navHere(['all_products.php', 'frame_gallery.php', 'single_product.php', 'cart.php', 'checkout.php']) ? ' is-current' : '' ?>" aria-expanded="false">
                             Shop <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                         </button>
                         <ul class="dropdown-menu">
                             <li><a href="<?= url('views/all_products.php') ?>">All Products</a></li>
-                            <li><a href="<?= url('views/customise_frame.php') ?>">Design Your Glasses</a></li>
                             <?php foreach ($menuCategories as $menuCat): ?>
                                 <li><a href="<?= url('views/all_products.php?cat=' . (int) $menuCat['cat_id']) ?>"><?= e($menuCat['cat_name']) ?></a></li>
                             <?php endforeach; ?>
-                            <li><a href="<?= url('views/cart.php') ?>">My Cart</a></li>
                         </ul>
                     </li>
 
@@ -164,7 +153,6 @@ $hereAttr = fn(array $pages): string => $navHere($pages) ? ' is-current" aria-cu
                                 <li><a href="<?= url('views/account/my_account.php') ?>">My Account</a></li>
                                 <li><a href="<?= url('views/account/order_history.php') ?>">My Orders</a></li>
                                 <li><a href="<?= url('views/account/my_appointments.php') ?>">My Appointments</a></li>
-                                <li><a href="<?= url('views/track_order.php') ?>">Track an Order</a></li>
                                 <li>
                                     <!-- A form, not a link, so another website cannot log people out -->
                                     <form action="<?= url('logout.php') ?>" method="POST" class="menu-form">
@@ -174,13 +162,18 @@ $hereAttr = fn(array $pages): string => $navHere($pages) ? ' is-current" aria-cu
                                 </li>
                             </ul>
                         </div>
+                    <?php elseif (is_staff_logged_in()): ?>
+                        <a href="<?= url('views/admin/dashboard.php') ?>" class="nav-link account-link">
+                            <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+                            Dashboard
+                        </a>
                     <?php else: ?>
                         <a href="<?= url('views/login.php') ?>" class="nav-link account-link">
                             <span class="material-symbols-outlined" aria-hidden="true">person</span>
                             Log In
                         </a>
                     <?php endif; ?>
-                    <a href="<?= url('views/book_appointment.php') ?>" class="btn btn-primary">Book an Eye Exam</a>
+                    <a href="<?= url('views/book_appointment.php') ?>" class="btn btn-primary"<?= $navHere(['book_appointment.php']) ? ' aria-current="page"' : '' ?>>Book an Eye Exam</a>
                 </div>
             </nav>
         </div>

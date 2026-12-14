@@ -16,14 +16,14 @@ $errors = $errors ?? [];
             <input type="radio" name="visit_type" value="In person" <?= $visitSelected !== 'Online' ? 'checked' : '' ?>>
             <span>
                 <strong><span class="material-symbols-outlined" aria-hidden="true">storefront</span> In person at the clinic</strong>
-                <small>A full eye examination at <?= e(SITE_ADDRESS) ?>.</small>
+                <small><?= e(SITE_ADDRESS) ?></small>
             </span>
         </label>
         <label class="choice-card">
             <input type="radio" name="visit_type" value="Online" <?= $visitSelected === 'Online' ? 'checked' : '' ?>>
             <span>
                 <strong><span class="material-symbols-outlined" aria-hidden="true">videocam</span> Online video consultation</strong>
-                <small><?= e(setting('online_consult_note')) ?> We video call you on WhatsApp, or send a link to join.</small>
+                <small><?= e(setting('online_consult_note')) ?> By WhatsApp or a video link.</small>
             </span>
         </label>
         <?= field_error($errors, 'visit_type') ?>

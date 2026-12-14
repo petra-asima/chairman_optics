@@ -3,9 +3,6 @@
 // The story, photo and team are written by the owner on Business Settings >
 // Website content. A part that has not been filled in is simply not shown.
 require_once __DIR__ . '/../core/core.php';
-require_once __DIR__ . '/../controllers/AppointmentController.php';
-
-[$openText, $closedText] = AppointmentController::openingHours();
 $story = setting('about_story');
 $photo = setting('about_photo');
 $team  = setting_pairs('team');
@@ -17,7 +14,6 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1>About Us</h1>
-        <p>An eye clinic, optical shop and lens lab under one roof in Kumasi.</p>
     </div>
 </section>
 
@@ -44,19 +40,19 @@ require __DIR__ . '/layout/header.php';
         <h2>Everything in one place</h2>
         <ul class="service-cards service-cards-3">
             <li class="service-card">
-                <span class="material-symbols-outlined service-icon" aria-hidden="true">visibility</span>
+                <img class="about-offer-photo" src="<?= url('images/site/optics-clinic-vision-test.jpg') ?>" alt="" width="638" height="480" loading="lazy" decoding="async">
                 <h3>The clinic</h3>
-                <p>Eye examinations by our optometrist, with your results kept in your own patient folder.</p>
+                <p>Eye exams by our optometrist.</p>
             </li>
             <li class="service-card">
-                <span class="material-symbols-outlined service-icon" aria-hidden="true">storefront</span>
+                <img class="about-offer-photo" src="<?= url('images/site/optics-eyewear-display.jpg') ?>" alt="" width="452" height="678" loading="lazy" decoding="async">
                 <h3>The shop</h3>
-                <p>Frames, sunglasses, contact lenses and eye care products, in the shop and online.</p>
+                <p>Frames, sunglasses and contact lenses.</p>
             </li>
             <li class="service-card">
-                <span class="material-symbols-outlined service-icon" aria-hidden="true">precision_manufacturing</span>
+                <img class="about-offer-photo" src="<?= url('images/site/optics-lens-coatings.jpg') ?>" alt="" width="599" height="333" loading="lazy" decoding="async">
                 <h3>The lab</h3>
-                <p>Lenses are cut and fitted to your prescription here, and you can track each step online.</p>
+                <p>Lenses cut and fitted on site.</p>
             </li>
         </ul>
     </section>
@@ -79,14 +75,7 @@ require __DIR__ . '/layout/header.php';
     <section class="about-visit">
         <div>
             <h2>Visit us</h2>
-            <dl class="home-card-facts">
-                <dt><span class="material-symbols-outlined" aria-hidden="true">location_on</span> Address</dt>
-                <dd><?= e(SITE_ADDRESS) ?><br><a href="<?= e(map_link()) ?>" target="_blank" rel="noopener">Open in Google Maps</a></dd>
-                <dt><span class="material-symbols-outlined" aria-hidden="true">schedule</span> Opening hours</dt>
-                <dd><?= e($openText) ?><br><span class="muted"><?= e($closedText) ?></span></dd>
-                <dt><span class="material-symbols-outlined" aria-hidden="true">call</span> Phone</dt>
-                <dd><?= e(SITE_PHONE) ?></dd>
-            </dl>
+            <a href="<?= e(map_link()) ?>" target="_blank" rel="noopener">Open in Google Maps</a>
         </div>
         <p>
             <a href="<?= url('views/book_appointment.php') ?>" class="btn btn-primary">Book an Eye Exam</a>

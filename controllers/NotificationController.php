@@ -288,13 +288,6 @@ class NotificationController
         return 'sms:+' . sms_number($n['recipient']) . '?body=' . rawurlencode($n['message']);
     }
 
-    /** A mailto: link for an email (not used on the Messages page: emails are automatic). */
-    public static function mailtoLink(array $n): string
-    {
-        $subject = self::SUBJECTS[$n['notif_type']] ?? self::SUBJECTS['general'];
-        return 'mailto:' . rawurlencode($n['recipient']) . '?subject=' . rawurlencode($subject) . '&body=' . rawurlencode($n['message']);
-    }
-
     // =================================================================
     // Helpers
     // =================================================================

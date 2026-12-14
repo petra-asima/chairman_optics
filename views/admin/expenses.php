@@ -88,7 +88,7 @@ require __DIR__ . '/../layout/admin_header.php';
             <form method="GET" action="" class="admin-filters">
                 <input type="hidden" name="month" value="<?= e($view['month']) ?>">
                 <label for="category" class="visually-hidden">Category</label>
-                <select id="category" name="category" onchange="this.form.submit()">
+                <select id="category" name="category" data-auto-submit>
                     <option value="">All categories</option>
                     <?php foreach (AccountingController::expenseCategories() as $cat): ?>
                         <option value="<?= e($cat) ?>" <?= $view['category'] === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>

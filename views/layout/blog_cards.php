@@ -3,14 +3,22 @@
 // Set $blogPosts (rows from BlogController::getPublishedPosts) first.
 ?>
 <ul class="blog-cards">
-    <?php foreach ($blogPosts as $post): ?>
+    <?php foreach ($blogPosts as $entry): ?>
+        <?php $cover = BlogController::coverPath($entry); ?>
         <li>
-            <a href="<?= url('views/blog.php?id=' . (int) $post['post_id']) ?>" class="blog-card">
-                <span class="material-symbols-outlined blog-card-icon" aria-hidden="true">article</span>
-                <p class="blog-card-date"><?= e(date('j F Y', strtotime($post['published_at']))) ?></p>
-                <h3><?= e($post['post_title']) ?></h3>
-                <p><?= e($post['post_summary']) ?></p>
-                <span class="service-more">Read article <span aria-hidden="true">&rarr;</span></span>
+            <a href="<?= url('views/blog.php?id=' . (int) $entry['post_id']) ?>" class="blog-card">
+                <?php if ($cover): ?>
+                    <img class="blog-card-cover" src="<?= url($cover) ?>" alt="" loading="lazy" decoding="async">
+                <?php else: ?>
+                    <span class="material-symbols-outlined blog-card-icon" aria-hidden="true">article</span>
+                <?php endif; ?>
+                <div class="blog-card-content">
+                    <p class="blog-meta">
+                        <time datetime="<?= e(date('Y-m-d', strtotime($entry['published_at']))) ?>"><?= e(date('j F Y', strtotime($entry['published_at']))) ?></time>
+                        <span><?= BlogController::readingMinutes($entry['post_body']) ?> min read</span>
+                    </p>
+                    <h3><?= e($entry['post_title']) ?></h3>
+                </div>
             </a>
         </li>
     <?php endforeach; ?>

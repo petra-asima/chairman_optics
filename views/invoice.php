@@ -9,7 +9,6 @@
 //   $pdfAsString (optional) true to get the PDF back in $pdfString instead of
 //              showing it, e.g. to attach it to the order confirmation email
 require_once __DIR__ . '/../core/chairman_pdf.php';
-require_once __DIR__ . '/../controllers/CustomiserController.php';
 
 // =====================================================================
 // Build the document
@@ -48,9 +47,9 @@ if ($document === 'invoice') {
     $pdf->SetY(88);
     $pdf->tableHead([['Description', 100, 'L'], ['Qty', 15, 'C'], ['Unit price', 32, 'R'], ['Amount', 33, 'R']]);
     foreach ($order['items'] as $item) {
-        // Frame or product + lenses + any custom design extras, as paid
-        $each = (float) $item['unit_price'] + (float) $item['lens_price'] + (float) ($item['custom_price'] ?? 0);
-        $pdf->Cell(100, 7, $pdf->fit($item['product_title'], 98), 'B');
+        // Frame or product + lenses, as paid
+        $each = (float) $item['unit_price'] + (float) $item['lens_price'];
+        $pdf->Cell(100, 7, $pdf->fit($item['product_title'] . ($item['colour_name'] ? ', ' . $item['colour_name'] : ''), 98), 'B');
         $pdf->Cell(15, 7, (string) (int) $item['qty'], 'B', 0, 'C');
         $pdf->Cell(32, 7, pdf_money($each), 'B', 0, 'R');
         $pdf->Cell(33, 7, pdf_money($each * (int) $item['qty']), 'B', 1, 'R');
@@ -63,18 +62,6 @@ if ($document === 'invoice') {
             $pdf->SetFont('Helvetica', 'I', 8);
             $pdf->SetTextColor(...ChairmanPdf::GREY);
             $pdf->Cell(180, 5, $pdf->fit($lens, 178), 'B', 1);
-            $pdf->SetFont('Helvetica', '', 9);
-            $pdf->SetTextColor(30, 30, 30);
-        }
-
-        // A custom design: every choice, written out (FPDF cannot print "·", so "/" is used)
-        $design = CustomiserController::decodeSpec($item['custom_spec'] ?? null);
-        if ($design !== null) {
-            $line = 'Design: ' . CustomiserController::summary($design, $item['lens_type'], $item['lens_coating'], ' / ')
-                  . ((float) $item['custom_price'] > 0 ? ' (design extras ' . pdf_money($item['custom_price']) . ' per pair)' : '');
-            $pdf->SetFont('Helvetica', 'I', 8);
-            $pdf->SetTextColor(...ChairmanPdf::GREY);
-            $pdf->MultiCell(180, 4.5, pdf_text($line), 'B');
             $pdf->SetFont('Helvetica', '', 9);
             $pdf->SetTextColor(30, 30, 30);
         }

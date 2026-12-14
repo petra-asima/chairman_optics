@@ -8,14 +8,9 @@ require_once __DIR__ . '/../controllers/CustomerController.php';
 $productId = (int) ($_POST['product_id'] ?? 0);
 $page      = 'views/single_product.php?id=' . $productId . '#reviews';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/all_products.php');
-}
+require_post('views/all_products.php');
 require_login();
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($page);
-}
+require_csrf($page);
 
 $me = (new CustomerController())->getCustomerById((int) $_SESSION['customer_id']);
 $result = (new ShopFeatureController())->addReview(

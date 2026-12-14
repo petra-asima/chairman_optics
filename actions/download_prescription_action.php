@@ -25,6 +25,7 @@ header('Content-Length: ' . filesize($file['full_path']));
 header('Content-Disposition: inline; filename="' . $file['file_name'] . '"');
 // Stop the browser guessing a different type (e.g. treating it as a web page)
 header('X-Content-Type-Options: nosniff');
+header_remove('Content-Security-Policy'); // page rules; they stop some browsers showing a PDF
 // Medical files must not be kept in shared caches
 header('Cache-Control: private, no-store');
 

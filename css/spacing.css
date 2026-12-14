@@ -1,0 +1,462 @@
+/* =====================================================================
+   CUSTOMER PAGES: SIZES AND SPACING
+   One calm scale for every customer page, on laptops and phones. Kept at
+   the end so it wins over the older, larger sizes above. Staff pages
+   (body.admin-body) are not changed. Home page only: css/home.css.
+   ===================================================================== */
+
+/* ---------- Page headings ---------- */
+body:not(.admin-body) .shop-banner {
+    padding: 22px 0 20px;
+}
+
+body:not(.admin-body) :is(.shop-banner, .services-banner, .blog-masthead, .account-head) h1 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+}
+
+body:not(.admin-body) .blog-article h1 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+}
+
+body:not(.admin-body):not(.clinic-home) :is(.section-head, .services-testimonials, .services-booking, .blog-feature, .related-products, .home-cta) h2 {
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+body:not(.admin-body) .section-head {
+    margin-bottom: 20px;
+}
+
+body:not(.admin-body) .section-head p:not(.clinic-kicker) {
+    font-size: 15px;
+}
+
+body:not(.admin-body):not(.clinic-home) .home-section {
+    padding: clamp(32px, 4.5vw, 56px) 0;
+}
+
+/* ---------- Product cards: same photo shape, aligned names and prices ---------- */
+
+/* Photos are still shown whole. Most are wide, so a wide box wastes less space. */
+body:not(.admin-body) .product-card-image {
+    aspect-ratio: 4 / 3;
+    background: #F4F8FB;
+}
+
+body:not(.admin-body) .product-card-image img {
+    padding: 0;
+    background: none;
+}
+
+body:not(.admin-body) .product-card-body {
+    padding: 11px 13px 13px;
+}
+
+body:not(.admin-body) .product-card .product-card-brand {
+    font-size: 11px;
+}
+
+/* Long names end in "..." so the cards line up */
+body:not(.admin-body) .product-card-title {
+    margin: 0;
+    overflow: hidden;
+    font-size: 14.5px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body:not(.admin-body) .product-card-price {
+    margin-top: 3px;
+    font-size: 16px;
+}
+
+body:not(.admin-body) .card-swatches {
+    gap: 6px;
+    margin-top: 8px;
+}
+
+body:not(.admin-body) .card-swatches .colour-dot {
+    width: 16px;
+    height: 16px;
+}
+
+/* Rows of four products fill the width (home page, You Might Also Like) */
+@media (min-width: 801px) {
+    .clinic-home .product-grid,
+    .related-products .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* ---------- Product page ---------- */
+body:not(.admin-body) .product-detail {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(20px, 3.5vw, 44px);
+}
+
+body:not(.admin-body) .product-detail-image {
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    background: #F4F8FB;
+}
+
+body:not(.admin-body) .product-detail-image img {
+    padding: 0;
+    background: none;
+}
+
+body:not(.admin-body) .breadcrumb ol {
+    margin-bottom: 14px;
+}
+
+body:not(.admin-body) .product-detail-info .pd-head h1 {
+    margin-bottom: 8px;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+}
+
+body:not(.admin-body) .pd-wish-button {
+    width: 44px;
+    height: 44px;
+}
+
+body:not(.admin-body) .pd-tags {
+    margin-bottom: 10px;
+}
+
+body:not(.admin-body) .pd-tag {
+    padding: 2px 11px;
+    font-size: 12.5px;
+}
+
+body:not(.admin-body) .product-detail-info .product-detail-price {
+    margin-bottom: 0;
+    font-size: 1.5rem;
+}
+
+body:not(.admin-body) .pd-option-row {
+    margin-top: 12px;
+}
+
+body:not(.admin-body) .pd-option-row .colour-picker legend {
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+body:not(.admin-body) .colour-option .colour-dot-large {
+    width: 30px;
+    height: 30px;
+}
+
+body:not(.admin-body) .pd-divider {
+    margin: 14px 0;
+}
+
+body:not(.admin-body) .pd-buy-buttons .btn,
+body:not(.admin-body) .pd-whatsapp {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+body:not(.admin-body) .product-actions {
+    margin: 14px 0 8px;
+}
+
+body:not(.admin-body) .share-buttons {
+    margin-bottom: 12px;
+}
+
+body:not(.admin-body) .product-help {
+    margin-top: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+body:not(.admin-body) .pd-tabs,
+body:not(.admin-body) .related-products {
+    margin-top: 36px;
+}
+
+body:not(.admin-body) .pd-tablist {
+    margin-bottom: 14px;
+}
+
+body:not(.admin-body) .pd-tab {
+    min-height: 40px;
+    padding: 7px 16px;
+    font-size: 15px;
+}
+
+body:not(.admin-body) .pd-panel {
+    padding: 22px 26px;
+}
+
+body:not(.admin-body) .pd-panel h2 {
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+body:not(.admin-body) .pd-features-heading {
+    margin: 18px 0 10px;
+    font-size: 1rem;
+}
+
+body:not(.admin-body) .related-head {
+    margin-bottom: 16px;
+}
+
+/* ---------- The chat note: only on the home page of a larger screen, so it
+   never covers prices and buttons. The round chat button is always there. ---------- */
+body:not(.clinic-home) .chatbot-teaser {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .chatbot .chatbot-teaser {
+        display: none;
+    }
+
+    body:not(.admin-body) .product-detail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The three tabs share one line */
+    body:not(.admin-body) .pd-tablist:not([hidden]) {
+        display: flex;
+        flex-wrap: nowrap;
+    }
+
+    body:not(.admin-body) .pd-tab {
+        flex: 1 1 auto;
+        padding: 7px 6px;
+        font-size: 13.5px;
+    }
+
+    body:not(.admin-body) .pd-panel {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 560px) {
+    .chatbot .chatbot-launcher {
+        width: 50px;
+        height: 50px;
+    }
+
+    /* A heading and its button share a line */
+    body:not(.admin-body) :is(.section-head-row, .related-head) {
+        flex-flow: row nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    body:not(.admin-body) :is(.section-head-row, .related-head) > .btn {
+        flex: none;
+        padding: 7px 14px;
+        font-size: 13px;
+    }
+
+    body:not(.admin-body) .product-card-body {
+        padding: 9px 10px 11px;
+    }
+
+    body:not(.admin-body) .product-card-title {
+        font-size: 13.5px;
+    }
+
+    body:not(.admin-body) .product-card-price {
+        font-size: 15px;
+    }
+
+    /* Stock sits beside the colour, and Add to Cart beside Buy Now */
+    body:not(.admin-body) .pd-option-row {
+        flex-direction: row;
+    }
+
+    body:not(.admin-body) .pd-buy-buttons:not(:has(.js-colour-link)) {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* Footer: the two lists of links side by side */
+    .site-footer {
+        padding-top: 28px;
+    }
+
+    .site-footer .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 16px;
+        font-size: 14.5px;
+    }
+
+    .footer-grid > :first-child,
+    .footer-grid > :last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- Services and About pages ---------- */
+body:not(.admin-body) .btn:not(.btn-small):not(.btn-small-site):not(.btn-block) {
+    padding: 9px 18px;
+    font-size: 14.5px;
+}
+
+body:not(.admin-body) .services-banner {
+    padding-block: clamp(20px, 3vw, 36px);
+}
+
+body:not(.admin-body) .services-page {
+    padding-block: clamp(24px, 4vw, 48px);
+}
+
+body:not(.admin-body) .services-booking {
+    padding-block: 26px;
+}
+
+body:not(.admin-body) .service-tile {
+    border-radius: 14px;
+}
+
+body:not(.admin-body) .service-tile-photo {
+    aspect-ratio: 16 / 9;
+    border-radius: 13px 13px 0 0;
+}
+
+body:not(.admin-body) .service-tile-photo::after {
+    content: none;
+}
+
+body:not(.admin-body) .service-tile-copy {
+    margin: 0;
+    padding: 12px 52px 14px 16px;
+}
+
+body:not(.admin-body) .service-tile-title {
+    font-size: 1.08rem;
+}
+
+body:not(.admin-body) .service-tile-arrow {
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: var(--light-blue);
+    font-size: 18px;
+}
+
+body:not(.admin-body) .about-visit .btn {
+    margin: 0 8px 8px 0;
+}
+
+@media (max-width: 560px) {
+    /* A small photo on the left and the words on the right */
+    body:not(.admin-body) .services-grid {
+        gap: 12px;
+    }
+
+    body:not(.admin-body) .service-tile-summary,
+    body:not(.admin-body) .about-offer .service-card {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    body:not(.admin-body) .service-tile-photo {
+        aspect-ratio: auto;
+        min-height: 96px;
+        border-radius: 13px 0 0 13px;
+    }
+
+    body:not(.admin-body) .service-tile-photo img {
+        position: absolute;
+        inset: 0;
+    }
+
+    body:not(.admin-body) .service-tile-copy {
+        align-self: center;
+        border-radius: 0 13px 13px 0;
+    }
+
+    /* Names use up to two lines, and every card keeps room for two */
+    body:not(.admin-body) .product-card-title {
+        display: -webkit-box;
+        min-height: 2.7em;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+    }
+
+    body:not(.admin-body) .product-card .product-card-brand {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body:not(.admin-body) .product-card-note {
+        font-size: 11.5px;
+        line-height: 1.3;
+    }
+
+    body:not(.admin-body) .faq-layout {
+        gap: 4px;
+    }
+}
+
+@media (max-width: 560px) {
+    body:not(.admin-body) .about-offer .service-card {
+        grid-template-rows: auto 1fr;
+    }
+
+    body:not(.admin-body) .about-offer-photo {
+        grid-row: 1 / span 2;
+        height: 0;
+        min-height: 100%;
+        aspect-ratio: auto;
+    }
+
+    body:not(.admin-body) .about-offer .service-card h3 {
+        margin: 12px 14px 2px;
+        font-size: 1rem;
+    }
+
+    body:not(.admin-body) .about-offer .service-card p {
+        margin: 0 14px 12px;
+        font-size: 13.5px;
+        line-height: 1.45;
+    }
+}
+
+/* Headings that stand alone, now that the intro lines are gone */
+body:not(.admin-body) .shop-banner h1:last-child,
+body:not(.admin-body) .blog-masthead h1,
+body:not(.admin-body) .service-tile-title {
+    margin-bottom: 0;
+}
+
+body:not(.admin-body) .blog-masthead {
+    padding-block: 22px 20px;
+}
+
+body:not(.admin-body) .service-tile-copy {
+    padding-block: 16px;
+    background: none;  /* white corners would cover the card's border */
+}
+
+@media (max-width: 720px) {
+    body:not(.admin-body) .rx-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body:not(.admin-body) .rx-steps li {
+        padding: 12px;
+        font-size: 14px;
+    }
+}

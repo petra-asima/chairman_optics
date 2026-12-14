@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS co_blog_posts (
     post_title   VARCHAR(150) NOT NULL,
     post_summary VARCHAR(300) NOT NULL,              -- shown on the Blog list and home page
     post_body    TEXT         NOT NULL,
+    post_image   VARCHAR(255) NULL,
     is_published TINYINT(1)   NOT NULL DEFAULT 0,
     author_id    INT          NULL,                  -- staff member who wrote it
     created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -12,12 +12,11 @@ $pageTitle = 'Delete Account';
 require __DIR__ . '/../layout/header.php';
 ?>
 
-<section class="shop-banner">
-    <div class="container">
-        <h1>Delete Account</h1>
-        <p>We are sorry to see you go.</p>
-    </div>
-</section>
+<?php
+$accountTitle = 'Delete Account';
+$accountIntro = '';
+require __DIR__ . '/../layout/account_header.php';
+?>
 
 <div class="container account-layout">
     <?php require __DIR__ . '/../layout/account_nav.php'; ?>
@@ -28,12 +27,12 @@ require __DIR__ . '/../layout/header.php';
                 <div class="alert alert-error" role="alert"><?= e($errors['form']) ?></div>
             <?php endif; ?>
 
-            <h2>What happens when you delete your account</h2>
+            <h2>Before you delete your account</h2>
             <ul class="delete-facts">
                 <li>You can no longer log in, and your cart is emptied.</li>
                 <li>Any upcoming appointments are cancelled.</li>
                 <li>Invoices and payments are kept for the shop's accounts, but are no longer linked to you.</li>
-                <li>This cannot be undone. You can always create a new account later.</li>
+                <li>This cannot be undone.</li>
             </ul>
 
             <?php if ($openOrders > 0): ?>

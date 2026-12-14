@@ -64,18 +64,16 @@ require __DIR__ . '/../layout/admin_header.php';
         </div>
         <p class="admin-count"><?= $result['total'] ?> exam(s)</p>
 
-        <?php if ($result['pages'] > 1): ?>
-            <nav class="pagination" aria-label="Pages">
-                <?php for ($i = 1; $i <= $result['pages']; $i++): ?>
-                    <?php if ($i === $result['page']): ?>
-                        <span class="current" aria-current="page"><?= $i ?></span>
-                    <?php else: ?>
-                        <?php $query = http_build_query(array_filter(['q' => $result['q'], 'page' => $i > 1 ? $i : null])); ?>
-                        <a href="<?= e(url('views/admin/exams.php') . ($query ? '?' . $query : '')) ?>"><?= $i ?></a>
-                    <?php endif; ?>
-                <?php endfor; ?>
-            </nav>
-        <?php endif; ?>
+        <?php
+        $paginationPage = $result['page'];
+        $paginationPages = $result['pages'];
+        $paginationLabel = 'Exams pages';
+        $paginationUrl = function (int $page) use ($result): string {
+            $query = http_build_query(array_filter(['q' => $result['q'], 'page' => $page > 1 ? $page : ''], fn($value) => $value !== ''));
+            return url('views/admin/exams.php') . ($query !== '' ? '?' . $query : '');
+        };
+        require __DIR__ . '/../layout/list_pagination.php';
+        ?>
     <?php endif; ?>
 </div>
 

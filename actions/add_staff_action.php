@@ -3,18 +3,12 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/StaffController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/staff_form.php');
-}
+require_post('views/admin/staff_form.php');
 
 // Only the Admin manages staff accounts
 require_staff(['Admin']);
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/admin/staff_form.php');
-}
+require_csrf('views/admin/staff_form.php');
 
 $data = [
     'staff_fname'   => trim($_POST['staff_fname'] ?? ''),

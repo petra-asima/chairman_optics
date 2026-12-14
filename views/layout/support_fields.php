@@ -18,7 +18,7 @@ $errors = $errors ?? [];
 ?>
 <fieldset class="support-fields">
     <legend><?= e($supportLegend ?? 'Do you need any support at your visit?') ?></legend>
-    <p class="field-hint">Optional. This helps us prepare before you arrive.</p>
+    <p class="field-hint">Optional.</p>
     <div class="support-options">
         <?php foreach (AppointmentController::SUPPORT_OPTIONS as $i => $option): ?>
             <label class="check-label">

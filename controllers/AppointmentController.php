@@ -127,7 +127,6 @@ class AppointmentController
         return 'https://wa.me/' . $digits;
     }
 
-    public const STATUSES  = ['Booked', 'Confirmed', 'Completed', 'Cancelled', 'No-show'];
     public const DESK_VIAS = ['Walk-in', 'Phone'];
 
     // Which status can follow which. Completed, Cancelled and No-show are final.

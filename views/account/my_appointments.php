@@ -11,12 +11,11 @@ $pageTitle = 'My Appointments';
 require __DIR__ . '/../layout/header.php';
 ?>
 
-<section class="shop-banner">
-    <div class="container">
-        <h1>My Appointments</h1>
-        <p>Your eye exam bookings with <?= e(SITE_NAME) ?>.</p>
-    </div>
-</section>
+<?php
+$accountTitle = 'My Appointments';
+$accountIntro = '';
+require __DIR__ . '/../layout/account_header.php';
+?>
 
 <div class="container account-layout">
     <?php require __DIR__ . '/../layout/account_nav.php'; ?>
@@ -28,7 +27,6 @@ require __DIR__ . '/../layout/header.php';
         <div class="shop-empty">
             <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
             <h2>No appointments yet</h2>
-            <p>Book an eye exam online in less than a minute.</p>
         </div>
     <?php else: ?>
         <ul class="my-appointments">

@@ -1,14 +1,12 @@
 <?php
 // Home page (loaded by index.php).
-// Appointment availability, products, and published content are loaded live.
+// Products and published content are loaded live.
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/BlogController.php';
 require_once __DIR__ . '/../controllers/PrescriptionController.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
-$nextSlot = (new AppointmentController())->nextFreeSlot();
-[$openText, $closedText] = AppointmentController::openingHours();
 $newest   = (new ProductController())->getNewestProducts(4);
 $posts    = (new BlogController())->getPublishedPosts(3);
 
@@ -20,12 +18,9 @@ $recent = $shopFeatures->getRecentlyViewed(4);
 
 $pageDescription = SITE_FULL_NAME . ': ' . setting('tagline') . ' Book an eye exam, order prescription glasses online and track your order.';
 $pageTitle = 'Eye Care and Glasses in Kumasi';
-$clinicPhoto = 'images/site/clinic-hero.jpg';
-$hasClinicPhoto = is_file(__DIR__ . '/../' . $clinicPhoto);
-$pageImage = $hasClinicPhoto ? $clinicPhoto : 'images/products/shop_bold_black_square.jpg';
-$heroImageAlt = $hasClinicPhoto
-    ? 'A person in a white coat looking through a microscope'
-    : 'Black square glasses with colourful eyewear cases';
+$isClinicHome = true;
+$pageImage = 'images/site/optics-hero-exam.jpg';
+$testimonials = setting_pairs('testimonials');
 require __DIR__ . '/layout/header.php';
 ?>
 
@@ -52,49 +47,67 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
 </script>
 
 <!-- ---------- Hero ---------- -->
-<section class="home-hero" aria-labelledby="home-hero-title">
-    <div class="container home-hero-grid">
-        <div class="home-hero-text">
-            <p class="home-hero-location"><span class="material-symbols-outlined" aria-hidden="true">location_on</span> Kumasi, Ghana</p>
-            <h1 id="home-hero-title">A closer look.<br><em>Clearer sight.</em></h1>
-            <p class="home-hero-lead">
-                Book an eye exam in Kumasi, find frames that fit, and have your prescription lenses fitted in our own lab.
-            </p>
-            <div class="home-hero-buttons">
-                <a href="<?= url('views/book_appointment.php') ?>" class="btn home-hero-book">Book an eye exam</a>
-                <a href="<?= url('views/all_products.php') ?>" class="btn home-hero-shop">Shop eyewear</a>
+<section class="clinic-hero" aria-labelledby="home-hero-title">
+    <img class="clinic-hero-photo" src="<?= url($pageImage) ?>" alt="An optometrist adjusting a phoropter during an eye exam" width="699" height="438" fetchpriority="high">
+    <div class="container clinic-hero-inner">
+        <div class="clinic-hero-copy">
+            <h1 id="home-hero-title">Clearer vision starts with <em>the right care.</em></h1>
+            <p class="clinic-hero-lead">Eye exams, frames and lenses, all in one place.</p>
+            <div class="clinic-actions">
+                <a href="<?= url('views/book_appointment.php') ?>" class="btn clinic-button">Book an eye exam <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>
+                <a href="<?= url('views/all_products.php') ?>" class="btn clinic-button-outline">Shop eyewear</a>
             </div>
-        </div>
-        <div class="home-hero-photo">
-            <img src="<?= url($pageImage) ?>" alt="<?= e($heroImageAlt) ?>" fetchpriority="high">
         </div>
     </div>
 </section>
 
-<aside class="home-visit" aria-label="Booking and clinic information">
-    <dl class="container home-visit-grid">
-        <div class="home-visit-item">
-            <dt><span class="material-symbols-outlined" aria-hidden="true">event_available</span> Next available eye exam</dt>
-            <dd>
-                <?php if ($nextSlot): ?>
-                    <?= e($nextSlot['date'] === date('Y-m-d') ? 'Today' : ($nextSlot['date'] === date('Y-m-d', strtotime('+1 day')) ? 'Tomorrow' : date('l j M', strtotime($nextSlot['date'])))) ?>,
-                    <?= e(date('g:i a', strtotime($nextSlot['time']))) ?>
-                    <a href="<?= url('views/book_appointment.php?date=' . $nextSlot['date']) ?>">Book this date</a>
-                <?php else: ?>
-                    <a href="tel:<?= e(preg_replace('/\s+/', '', SITE_PHONE)) ?>">Call us to book</a>
-                <?php endif; ?>
-            </dd>
+<section class="clinic-about home-section" aria-labelledby="clinic-about-title">
+    <div class="container clinic-about-grid">
+        <div class="clinic-about-copy" data-home-reveal>
+            <h2 id="clinic-about-title">Your eye clinic, optical shop and lens lab.</h2>
+            <a href="<?= url('views/about.php') ?>" class="btn clinic-button">Get to know us <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>
         </div>
-        <div class="home-visit-item">
-            <dt><span class="material-symbols-outlined" aria-hidden="true">schedule</span> Opening hours</dt>
-            <dd><?= e($openText) ?><span class="muted"><?= e($closedText) ?></span></dd>
+        <div class="clinic-about-media" data-home-reveal>
+            <img class="clinic-about-main" src="<?= url('images/site/optics-about-eyewear-portrait.jpg') ?>" alt="A woman adjusting her glasses in a black-and-white portrait" width="736" height="1008" loading="lazy" decoding="async">
+            <img class="clinic-about-inset" src="<?= url('images/site/home-microscope.jpg') ?>" alt="A masked man in a white coat looking through a microscope" width="560" height="745" loading="lazy" decoding="async">
         </div>
-        <div class="home-visit-item">
-            <dt><span class="material-symbols-outlined" aria-hidden="true">location_on</span> Visit our clinic</dt>
-            <dd><?= e(SITE_ADDRESS) ?><a href="<?= url('views/contact.php') ?>">Directions and contact</a></dd>
+    </div>
+</section>
+
+<?php require __DIR__ . '/layout/testimonials.php'; ?>
+
+<!-- ---------- Services ---------- -->
+<section class="home-section clinic-services" aria-labelledby="clinic-services-title">
+    <div class="container">
+        <div class="section-head clinic-center" data-home-reveal>
+            <h2 id="clinic-services-title">Eye care and eyewear for all ages</h2>
         </div>
-    </dl>
-</aside>
+        <ul class="clinic-service-grid">
+            <?php
+            $services = [
+                ['views/services.php#eye-exams', 'Eye examinations', 'optics-eye-exam.jpg', 'exam'],
+                ['views/services.php#glasses', 'Prescription glasses', 'optics-prescription-glasses.jpg', 'glasses'],
+                ['views/services.php#children', "Children's eye care", 'optics-child-eye-care.jpg', 'children'],
+                ['views/services.php#lenses', 'Lenses and coatings', 'optics-lens-coatings.jpg', 'lenses'],
+                ['views/services.php#repairs', 'Frame repairs', 'optics-frame-repair.jpg', 'repairs'],
+                ['views/all_products.php', 'Eyewear and supplies', 'optics-eyewear-display.jpg', 'eyewear'],
+            ];
+            foreach ($services as [$path, $title, $photo, $subject]): ?>
+                <li data-home-reveal>
+                    <a href="<?= url($path) ?>" class="clinic-service-card">
+                        <div class="clinic-service-media clinic-service-media-<?= e($subject) ?>">
+                            <img src="<?= url('images/site/' . $photo) ?>" alt="" loading="lazy" decoding="async">
+                        </div>
+                        <div class="clinic-service-copy">
+                            <h3><?= e($title) ?></h3>
+                            <span class="material-symbols-outlined clinic-service-arrow" aria-hidden="true">arrow_outward</span>
+                        </div>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</section>
 
 <!-- ---------- Newest products ---------- -->
 <?php if (!empty($newest)): ?>
@@ -103,7 +116,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
             <div class="section-head section-head-row">
                 <div>
                     <h2>New in the shop</h2>
-                    <p>The latest frames, sunglasses and eye care products.</p>
                 </div>
                 <a href="<?= url('views/all_products.php') ?>" class="btn btn-outline-site">Explore the shop</a>
             </div>
@@ -112,77 +124,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </section>
 <?php endif; ?>
 
-<!-- ---------- Services ---------- -->
-<section class="home-section home-services">
-    <div class="container">
-        <div class="section-head">
-            <h2>Eye care in Kumasi</h2>
-            <p>From the first eye exam to the finishing touches on your frames.</p>
-        </div>
-        <ul class="service-cards">
-            <?php
-            $services = [
-                ['eye-exams', 'visibility',        'Eye Examinations',     'A full check of your sight and eye health by our optometrist.'],
-                ['glasses',   'eyeglasses',        'Prescription Glasses', 'A choice of frames, made up with your prescription in our own lab.'],
-                ['lenses',    'lens_blur',         'Lenses and Coatings',  'Single vision, bifocal and progressive lenses, with optional coatings.'],
-                ['children',  'child_care',        "Children's Eye Care",  'Eye tests and glasses for children, with frames that fit.'],
-                ['repairs',   'build',             'Frame Repairs',        'Adjustments, new screws and nose pads, and other small repairs.'],
-            ];
-            foreach ($services as [$anchor, $icon, $title, $text]): ?>
-                <li>
-                    <a href="<?= url('views/services.php#' . $anchor) ?>" class="service-card">
-                        <span class="material-symbols-outlined service-icon" aria-hidden="true"><?= $icon ?></span>
-                        <h3><?= e($title) ?></h3>
-                        <p><?= e($text) ?></p>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
-</section>
-
-<!-- ---------- How ordering glasses online works ---------- -->
-<section class="home-section home-band">
-    <div class="container">
-        <div class="section-head">
-            <h2>Order prescription glasses online</h2>
-            <p>Already have a prescription? You don't have to come in twice.</p>
-        </div>
-        <ol class="rx-steps">
-            <li><span class="material-symbols-outlined" aria-hidden="true">eyeglasses</span><strong>1. Pick a frame</strong><span>From the frames that take prescription lenses.</span></li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">tune</span><strong>2. Choose your lenses</strong><span>Lens type and coating, with the price shown as you choose.</span></li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">upload_file</span><strong>3. Add your prescription</strong><span>From your eye exam with us, or upload a photo of it.</span></li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">verified</span><strong>4. We check and make them</strong><span>Our optometrist checks every upload before the lenses are cut. Track your order online.</span></li>
-        </ol>
-        <p class="section-cta"><a href="<?= url('views/prescription_order.php') ?>" class="btn btn-primary">Start Your Order</a></p>
-
-        <!-- Design Your Glasses: the frame customiser -->
-        <div class="design-cta">
-            <div class="design-cta-art" aria-hidden="true">
-                <?php
-                require_once __DIR__ . '/../controllers/CustomiserController.php';
-                $frameDrawing = CustomiserController::drawing([
-                    'svg_key' => 'cateye', 'style' => 'Cat-eye',
-                    'frame_colour' => ['value' => '#1F2F5C'], 'temple_colour' => ['value' => '#C9A227'],
-                    'tint' => ['value' => '#6B4A2B'], 'engraving' => ['text' => 'YOU'],
-                ]);
-                $frameSvgDecorative = true;
-                require __DIR__ . '/layout/frame_svg.php';
-                $frameSvgDecorative = false;
-                ?>
-            </div>
-            <div class="design-cta-text">
-                <h3>Design your own glasses</h3>
-                <p>Pick the shape, the frame and arm colours, your size, lenses and a tint, and add your name on the arm.
-                   See your design and the price change as you choose.</p>
-                <a href="<?= url('views/customise_frame.php') ?>" class="btn btn-primary">
-                    <span class="material-symbols-outlined" aria-hidden="true">design_services</span> Design Your Glasses
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- ---------- Recommended for you (logged-in customers with some history) ---------- -->
 <?php if (!empty($forYou)): ?>
     <section class="home-section home-band">
@@ -190,7 +131,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
             <div class="section-head section-head-row">
                 <div>
                     <h2>Recommended for you</h2>
-                    <p>Based on what you bought, saved and looked at.</p>
                 </div>
                 <a href="<?= url('views/account/wishlist.php') ?>" class="btn btn-outline-site">My Saved Items</a>
             </div>
@@ -205,79 +145,11 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
         <div class="container">
             <div class="section-head">
                 <h2>Recently viewed</h2>
-                <p>Pick up where you left off.</p>
             </div>
             <?php $gridProducts = $recent; require __DIR__ . '/layout/product_grid.php'; ?>
         </div>
     </section>
 <?php endif; ?>
-
-<!-- ---------- Testimonials: real comments entered on Business Settings, hidden until there are some ---------- -->
-<?php $testimonials = setting_pairs('testimonials'); ?>
-<?php if (!empty($testimonials)): ?>
-    <section class="home-section home-band" id="testimonials">
-        <div class="container">
-            <div class="section-head">
-                <h2>What our patients say</h2>
-            </div>
-            <ul class="testimonial-cards">
-                <?php foreach ($testimonials as [$comment, $name]): ?>
-                    <li class="testimonial-card">
-                        <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
-                        <p><?= e($comment) ?></p>
-                        <p class="testimonial-name"><?= e($name) ?></p>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    </section>
-<?php endif; ?>
-
-<!-- ---------- FAQ: every answer describes how this website really works ---------- -->
-<section class="home-section" id="faq">
-    <div class="container faq-layout">
-        <div class="section-head">
-            <h2>Questions people ask</h2>
-            <p>Can't find your answer? <a href="<?= url('views/contact.php') ?>">Send us a message</a> or call <?= e(SITE_PHONE) ?>.</p>
-        </div>
-        <div class="faq-list">
-            <details>
-                <summary>How do I book an eye exam?</summary>
-                <p>Click <a href="<?= url('views/book_appointment.php') ?>">Book an Eye Exam</a>, choose a day and a free time, and you're done. You'll get a confirmation, and a reminder the day before. Opening hours: <?= e($openText) ?> (<?= e(lcfirst($closedText)) ?>). You can also book by phone.</p>
-            </details>
-            <details>
-                <summary>Can I order glasses with a prescription from somewhere else?</summary>
-                <p>Yes. When you <a href="<?= url('views/prescription_order.php') ?>">order glasses online</a>, upload a clear photo or PDF of a prescription from the last <?= e(PrescriptionController::validPeriodText()) ?>. Our optometrist checks it before your lenses are made, and we'll call you if anything is unclear.</p>
-            </details>
-            <details>
-                <summary>How can I pay?</summary>
-                <p>Online orders are paid securely through Paystack by Mobile Money or card; we never see your card details. In the shop you can pay by <?= e(implode(', ', array_map('strtolower', OrderController::PAYMENT_METHODS))) ?>.</p>
-            </details>
-            <details>
-                <summary>How will I know when my glasses are ready?</summary>
-                <p>We send you a message as soon as they're ready. You can also follow every step (cutting, fitting, ready) on <a href="<?= url('views/track_order.php') ?>">Track Your Order</a> with your invoice number and phone number.</p>
-            </details>
-            <details>
-                <summary>How long do glasses take?</summary>
-                <p>
-                    <?= setting('glasses_turnaround') !== ''
-                        ? 'Glasses are usually ready in ' . e(setting('glasses_turnaround')) . '.'
-                        : 'It depends on the lenses you choose; we will tell you when you order.' ?>
-                    Lenses are cut and fitted in our own lab, so we can tell you exactly where your order is at any time.
-                </p>
-            </details>
-            <details>
-                <summary>Do you deliver?</summary>
-                <?php if (OrderController::deliveryOffered()): ?>
-                    <p>Yes. Choose delivery at checkout, or collect your order at the shop.
-                       <?= setting('delivery_info') !== '' ? e(setting('delivery_info')) : 'We will call you to arrange the delivery.' ?></p>
-                <?php else: ?>
-                    <p>Not at the moment. Online orders are collected at the shop, and we send you a message when yours is ready.</p>
-                <?php endif; ?>
-            </details>
-        </div>
-    </div>
-</section>
 
 <!-- ---------- Latest blog posts (only when some are published) ---------- -->
 <?php if (!empty($posts)): ?>
@@ -286,7 +158,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
             <div class="section-head section-head-row">
                 <div>
                     <h2>From our blog</h2>
-                    <p>Eye-health advice from our optometrist.</p>
                 </div>
                 <a href="<?= url('views/blog.php') ?>" class="btn btn-outline-site">All Articles</a>
             </div>
@@ -295,15 +166,107 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </section>
 <?php endif; ?>
 
-<!-- ---------- Closing call to action ---------- -->
-<section class="home-cta">
-    <div class="container home-cta-inner">
-        <div>
-            <h2>When did you last have your eyes checked?</h2>
-            <p>Regular eye exams catch problems early, often before you notice them.</p>
+<!-- ---------- How an eye care visit works ---------- -->
+<section class="home-section clinic-process" aria-labelledby="clinic-process-title">
+    <div class="container">
+        <div class="section-head clinic-center" data-home-reveal>
+            <h2 id="clinic-process-title">How it works</h2>
         </div>
-        <a href="<?= url('views/book_appointment.php') ?>" class="btn btn-light">Book an Eye Exam</a>
+        <ol class="clinic-process-steps" data-home-reveal>
+            <li>
+                <span class="material-symbols-outlined clinic-process-icon" aria-hidden="true">event_available</span>
+                <h3>Book a visit</h3>
+            </li>
+            <li>
+                <span class="material-symbols-outlined clinic-process-icon" aria-hidden="true">visibility</span>
+                <h3>Get your eyes checked</h3>
+            </li>
+            <li>
+                <span class="material-symbols-outlined clinic-process-icon" aria-hidden="true">eyeglasses</span>
+                <h3>Choose frames and lenses</h3>
+            </li>
+            <li>
+                <span class="material-symbols-outlined clinic-process-icon" aria-hidden="true">favorite</span>
+                <h3>Collect and get support</h3>
+            </li>
+        </ol>
+        <div class="clinic-actions clinic-process-actions">
+            <a href="<?= url('views/prescription_order.php') ?>" class="btn clinic-button">Order with a prescription</a>
+        </div>
     </div>
 </section>
+
+<!-- ---------- FAQ: every answer describes how this website really works ---------- -->
+<section class="home-section clinic-faq" id="faq" aria-labelledby="clinic-faq-title">
+    <div class="container faq-layout">
+        <div class="section-head" data-home-reveal>
+            <h2 id="clinic-faq-title">Common questions</h2>
+            <p><a href="<?= url('views/contact.php') ?>">Ask us something else</a></p>
+        </div>
+        <div class="js-tabs" data-home-reveal>
+            <div class="clinic-faq-tabs" role="tablist" aria-label="Question topics" hidden>
+                <button type="button" role="tab" id="clinic-faq-visit-tab" aria-controls="clinic-faq-visit" aria-selected="true">Appointments</button>
+                <button type="button" role="tab" id="clinic-faq-order-tab" aria-controls="clinic-faq-order" aria-selected="false" tabindex="-1">Glasses and orders</button>
+            </div>
+            <div class="faq-list clinic-faq-panel" id="clinic-faq-visit" role="tabpanel" aria-labelledby="clinic-faq-visit-tab">
+                <details name="clinic-faq-visit">
+                    <summary>How do I book an eye exam?</summary>
+                    <p>Pick a time on the <a href="<?= url('views/book_appointment.php') ?>">booking page</a>, or call us.</p>
+                </details>
+                <details name="clinic-faq-visit">
+                    <summary>Can I book an eye exam for my child?</summary>
+                    <p>Yes. <a href="<?= url('views/book_appointment.php') ?>">Book an eye exam</a> for them.</p>
+                </details>
+                <details name="clinic-faq-visit">
+                    <summary>Where is the clinic?</summary>
+                    <p><?= e(SITE_ADDRESS) ?>. <a href="<?= url('views/contact.php') ?>">Get directions</a>.</p>
+                </details>
+            </div>
+            <div class="faq-list clinic-faq-panel" id="clinic-faq-order" role="tabpanel" aria-labelledby="clinic-faq-order-tab">
+                <details name="clinic-faq-order">
+                    <summary>Can I order glasses with a prescription from somewhere else?</summary>
+                    <p>Yes. <a href="<?= url('views/prescription_order.php') ?>">Upload a photo or PDF</a> from the last <?= e(PrescriptionController::validPeriodText()) ?>. Our optometrist checks it first.</p>
+                </details>
+                <details name="clinic-faq-order">
+                    <summary>How can I pay?</summary>
+                    <p>Online: Mobile Money or card. In the shop: <?= e(implode(', ', array_map('strtolower', OrderController::PAYMENT_METHODS))) ?>.</p>
+                </details>
+                <details name="clinic-faq-order">
+                    <summary>How will I know when my glasses are ready?</summary>
+                    <p>We'll message you. You can also <a href="<?= url('views/track_order.php') ?>">track your order</a>.</p>
+                </details>
+                <details name="clinic-faq-order">
+                    <summary>How long do glasses take?</summary>
+                    <p><?= setting('glasses_turnaround') !== ''
+                            ? 'Glasses are usually ready in ' . e(setting('glasses_turnaround')) . '.'
+                            : 'It depends on your lenses. We will tell you when you order.' ?></p>
+                </details>
+                <details name="clinic-faq-order">
+                    <summary>Do you deliver?</summary>
+                    <?php if (OrderController::deliveryOffered()): ?>
+                        <p>Yes. Choose delivery at checkout, or collect your order at the shop.
+                            <?= setting('delivery_info') !== '' ? e(setting('delivery_info')) : 'We will call you to arrange the delivery.' ?></p>
+                    <?php else: ?>
+                        <p>Collect your order at the shop. We'll message you when it's ready.</p>
+                    <?php endif; ?>
+                </details>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ---------- Closing call to action ---------- -->
+<section class="home-cta">
+    <div class="container home-cta-inner" data-home-reveal>
+        <div>
+            <h2>Ready to book your eye exam?</h2>
+        </div>
+        <a href="<?= url('views/book_appointment.php') ?>" class="btn clinic-button">Book an eye exam <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>
+    </div>
+</section>
+
+<a class="clinic-top-link" href="#home-top" aria-label="Back to top" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+</a>
 
 <?php require __DIR__ . '/layout/footer.php'; ?>

@@ -11,8 +11,7 @@ class BlogClass extends Database
     /** Published posts, newest first. @param int $limit 0 = all */
     public function getPublishedPosts(int $limit = 0): array
     {
-        $sql = 'SELECT p.post_id, p.post_title, p.post_summary, p.published_at,
-                       s.staff_fname, s.staff_lname
+        $sql = 'SELECT p.*, s.staff_fname, s.staff_lname
                 FROM co_blog_posts p
                 LEFT JOIN co_staff s ON s.staff_id = p.author_id
                 WHERE p.is_published = 1

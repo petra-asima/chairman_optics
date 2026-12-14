@@ -1,69 +1,76 @@
 <?php
-// Handles the login form.
-// Reads $_POST, calls the controller, sets the session, redirects.
+// Handles the login form, for customers and for every staff role.
+// AuthController finds out who it is; this file starts the right session
+// and sends them to the right place: staff to the dashboard, customers to the shop.
 require_once __DIR__ . '/../core/core.php';
-require_once __DIR__ . '/../controllers/CustomerController.php';
+require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 
 // POST only
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+require_post('views/login.php');
+
+require_csrf('views/login.php');
+
+$email  = strtolower(trim($_POST['login_email'] ?? ''));
+$result = (new AuthController())->login($email, $_POST['login_pass'] ?? '');
+
+if (!$result['success']) {
+    set_flash('error', $result['message']);
+    set_old(['login_email' => $email]);
     redirect('views/login.php');
 }
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/login.php');
-}
-
-$email = strtolower(trim($_POST['customer_email'] ?? ''));
-$pass  = $_POST['customer_pass'] ?? '';
-
-// Server-side validation
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $pass === '') {
-    set_flash('error', 'Enter a valid email address and your password.');
-    set_old(['customer_email' => $email]);
-    redirect('views/login.php');
-}
-
-$ctrl   = new CustomerController();
-$result = $ctrl->login($email, $pass);
-
-if (isset($result['error'])) {
-    set_flash('error', $result['error']);
-    set_old(['customer_email' => $email]);
-    redirect('views/login.php');
-}
+$user = $result['user'];
 
 // Read the guest's cart code BEFORE they become logged in
 // (once logged in, cart_owner() returns their customer_id instead)
 $guestCart = cart_owner();
 
-// New session ID at login stops session fixation attacks
+// The page that sent them here to log in, if any (set by our own code)
+$afterLogin = $_SESSION['after_login'] ?? '';
+unset($_SESSION['after_login']);
+
+// New session ID at login stops session fixation attacks.
+// One person is logged in at a time: any earlier login is removed first.
 session_regenerate_id(true);
 clear_old();
+clear_staff_session();
+clear_customer_session();
+unset($_SESSION['csrf_token']); // a new form token too
 
-$_SESSION['customer_id']    = (int) $result['customer_id'];
-$_SESSION['customer_name']  = $result['customer_fname'];
-$_SESSION['customer_email'] = $result['customer_email'];
+// ---------- Staff: to the back office ----------
+if ($result['type'] === 'staff') {
+    $_SESSION['staff_id']          = (int) $user['staff_id'];
+    $_SESSION['staff_name']        = $user['staff_fname'] . ' ' . $user['staff_lname'];
+    $_SESSION['staff_role']        = $user['role_name'];
+    $_SESSION['staff_last_active'] = time();
+    $_SESSION['must_change_pass']  = ($_POST['login_pass'] ?? '') === STARTER_PASSWORD;
+    mark_login();
+
+    set_flash('success', 'Welcome, ' . $user['staff_fname'] . '. You are logged in as ' . $user['role_name'] . '.');
+    redirect('views/admin/dashboard.php');
+}
+
+// ---------- Customers: to the shop ----------
+$_SESSION['customer_id']    = (int) $user['customer_id'];
+$_SESSION['customer_name']  = $user['customer_fname'];
+$_SESSION['customer_email'] = $user['customer_email'];
+mark_login();
 
 // Anything the customer added to the cart as a guest moves into their account
 $movedItems = 0;
 if ($guestCart['guest_key'] !== null) {
     $cartController = new CartController();
-    $movedItems = $cartController->mergeGuestCart($guestCart['guest_key'], (int) $result['customer_id']);
+    $movedItems = $cartController->mergeGuestCart($guestCart['guest_key'], (int) $user['customer_id']);
     forget_guest_cart();
 }
 
-set_flash('success', 'Welcome back, ' . $result['customer_fname'] . '.'
+set_flash('success', 'Welcome back, ' . $user['customer_fname'] . '.'
                    . ($movedItems > 0 ? ' The items you added before logging in are in your cart.' : ''));
 
-// A page that sent them here to log in (e.g. ordering prescription glasses)
-// saves where to come back to. It is set by our own code, never read from
-// the address bar, and must be one of our views, so it cannot send the
+// The page to return to must be one of our views, so it cannot send the
 // customer to another website.
-$afterLogin = $_SESSION['after_login'] ?? '';
-unset($_SESSION['after_login']);
-if (!preg_match('#^views/[a-z_/]+\.php(\?id=\d+)?$#', $afterLogin)) {
+if (!preg_match('#^views/[a-z_/]+\.php(\?id=\d+(&colour=\d+)?)?$#', $afterLogin)) {
     $afterLogin = '';
 }
 

@@ -20,7 +20,8 @@ if (isset($_GET['id'])) {
     // Prescriptions are medical records, so the form needs an account.
     // After logging in, the customer comes straight back here.
     if (!is_logged_in()) {
-        $_SESSION['after_login'] = 'views/prescription_order.php?id=' . (int) $frame['product_id'];
+        $_SESSION['after_login'] = 'views/prescription_order.php?id=' . (int) $frame['product_id']
+                                 . (isset($_GET['colour']) ? '&colour=' . (int) $_GET['colour'] : '');
         set_flash('error', 'Please log in or create an account to order prescription glasses. We keep your prescription safely in your account.');
         redirect('views/login.php');
     }
@@ -33,7 +34,7 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1><?= $frame ? 'Choose your lenses' : 'Order Glasses with Your Prescription' ?></h1>
-        <p><?= $frame ? e($frame['product_title']) . ', made up with your prescription.' : 'Pick a frame, choose your lenses, and give us your prescription. We make them up in our own lab.' ?></p>
+        <?php if ($frame): ?><p><?= e($frame['product_title']) ?></p><?php endif; ?>
     </div>
 </section>
 
@@ -45,22 +46,18 @@ require __DIR__ . '/layout/header.php';
             <li>
                 <span class="material-symbols-outlined" aria-hidden="true">eyeglasses</span>
                 <strong>1. Pick a frame</strong>
-                <span>Choose one of the frames below.</span>
             </li>
             <li>
                 <span class="material-symbols-outlined" aria-hidden="true">tune</span>
                 <strong>2. Choose your lenses</strong>
-                <span>Single vision, bifocal or progressive, with a coating if you like.</span>
             </li>
             <li>
                 <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
                 <strong>3. Add your prescription</strong>
-                <span>Use one from your eye exam with us, or upload a photo of it.</span>
             </li>
             <li>
                 <span class="material-symbols-outlined" aria-hidden="true">verified</span>
                 <strong>4. We check and make them</strong>
-                <span>Our optometrist checks every uploaded prescription before the lenses are cut.</span>
             </li>
         </ol>
 
@@ -116,6 +113,18 @@ require __DIR__ . '/layout/header.php';
     $chosenCoating = (string) ($old['lens_coating_id'] ?? '0');
     $chosenRx      = (string) ($old['saved_rx_id'] ?? '');
     $rxChoice      = $old['rx_choice'] ?? (empty($prescriptions) ? 'upload' : 'saved');
+
+    // The frame colour: picked before (after an error), or in the link from
+    // the product page (?colour=N), or the first colour in stock
+    $inStockColours = array_values(array_filter($frame['colours'], fn($c) => (int) $c['in_stock'] === 1));
+    $chosenColour   = $inStockColours[0] ?? null;
+    $wantedColour   = (int) ($old['colour_id'] ?? $_GET['colour'] ?? 0);
+    foreach ($inStockColours as $c) {
+        if ((int) $c['colour_id'] === $wantedColour) {
+            $chosenColour = $c;
+        }
+    }
+    $framePhoto = ($chosenColour['image_path'] ?? null) ?: $frame['product_image'];
     ?>
     <div class="container cart-page">
         <p><a href="<?= url('views/prescription_order.php') ?>" class="cart-continue rx-back">&larr; Choose a different frame</a></p>
@@ -151,7 +160,7 @@ require __DIR__ . '/layout/header.php';
                         </label>
                     <?php endforeach; ?>
                     <?= field_error($errors, 'lens_type_id') ?>
-                    <p class="field-hint">Not sure? Single vision is for distance <em>or</em> reading. If your prescription has an "Add", ask us about bifocal or progressive.</p>
+                    <p class="field-hint">Not sure which one? Call us on <?= e(SITE_PHONE) ?>.</p>
                 </fieldset>
 
                 <!-- ---------- 2. Coating ---------- -->
@@ -189,7 +198,6 @@ require __DIR__ . '/layout/header.php';
                             <input type="radio" name="rx_choice" value="saved" class="js-rx-choice" <?= $rxChoice === 'saved' ? 'checked' : '' ?>>
                             <span>
                                 <strong>Use a prescription you already have with us</strong>
-                                <small>From an eye exam at <?= e(SITE_NAME) ?>, or one you uploaded before.</small>
                             </span>
                         </label>
                         <div class="form-group rx-option js-rx-saved">
@@ -218,7 +226,7 @@ require __DIR__ . '/layout/header.php';
                             <input type="file" id="prescription_file" name="prescription_file"
                                    accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
                             <?= field_error($errors, 'prescription_file') ?>
-                            <p class="field-hint">Make sure every number is easy to read, and that the date and the clinic's name are in the picture.</p>
+                            <p class="field-hint">Show every number, the date and the clinic's name.</p>
                         </div>
                         <div class="form-group">
                             <label for="rx_notes">Anything we should know? (optional)</label>
@@ -238,14 +246,26 @@ require __DIR__ . '/layout/header.php';
             <!-- ---------- Summary ---------- -->
             <aside class="cart-summary" aria-labelledby="summary-heading">
                 <div class="rx-frame">
-                    <?php if ($frame['product_image']): ?>
-                        <img src="<?= url($frame['product_image']) ?>" alt="">
+                    <?php if ($framePhoto): ?>
+                        <img src="<?= url($framePhoto) ?>" alt="" class="js-rx-frame-photo"
+                             data-default-src="<?= $frame['product_image'] ? e(url($frame['product_image'])) : '' ?>">
                     <?php else: ?>
                         <span class="material-symbols-outlined product-no-image" aria-hidden="true">eyeglasses</span>
                     <?php endif; ?>
                 </div>
                 <h2 id="summary-heading"><?= e($frame['product_title']) ?></h2>
-                <?php if ($frame['product_colour']): ?><p class="cart-item-meta"><?= e($frame['product_colour']) ?></p><?php endif; ?>
+                <?php if (!empty($frame['colours'])): ?>
+                    <?php
+                    $pickerColours  = $frame['colours'];
+                    $pickerChosenId = (int) $chosenColour['colour_id'];
+                    $pickerImage    = '.js-rx-frame-photo';
+                    $pickerTitle    = '';
+                    require __DIR__ . '/layout/colour_picker.php';
+                    ?>
+                    <?= field_error($errors, 'colour_id') ?>
+                <?php elseif ($frame['product_colour']): ?>
+                    <p class="cart-item-meta"><?= e($frame['product_colour']) ?></p>
+                <?php endif; ?>
 
                 <dl class="cart-totals">
                     <dt>Frame</dt>
@@ -262,7 +282,6 @@ require __DIR__ . '/layout/header.php';
                 </button>
                 <p class="field-hint checkout-secure">
                     You pay at checkout.<?= setting('glasses_turnaround') !== '' ? ' Glasses are usually ready in ' . e(setting('glasses_turnaround')) . '.' : '' ?>
-                    We send you a message when they are ready.
                 </p>
             </aside>
         </form>

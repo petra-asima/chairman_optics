@@ -4,17 +4,11 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/NotificationController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/notifications.php');
-}
+require_post('views/admin/notifications.php');
 
 require_staff(['Receptionist']);
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/admin/notifications.php');
-}
+require_csrf('views/admin/notifications.php');
 
 $totals = (new NotificationController())->sendReminders();
 

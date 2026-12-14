@@ -1,7 +1,6 @@
 <?php
 // The list of a customer's orders, used by My Account (recent orders)
 // and My Orders (all orders). Set $listOrders before including this file.
-require_once __DIR__ . '/../../controllers/CustomiserController.php';
 ?>
 <ul class="order-rows">
     <?php foreach ($listOrders as $o): ?>
@@ -14,14 +13,6 @@ require_once __DIR__ . '/../../controllers/CustomiserController.php';
                     <?= (int) $o['item_count'] ?> item<?= (int) $o['item_count'] === 1 ? '' : 's' ?> &middot;
                     <?= e($o['order_source'] === 'Online' ? 'Online' : 'In the shop') ?>
                 </p>
-                <?php if (!empty($o['first_design']) && ($design = CustomiserController::decodeSpec($o['first_design']))): ?>
-                    <!-- A custom design in this order (the lenses are shown on the tracking page) -->
-                    <p class="muted order-row-meta design-summary">
-                        <span class="material-symbols-outlined" aria-hidden="true">design_services</span>
-                        <?= e(CustomiserController::summary($design, null, null)) ?>
-                        <?= (int) $o['design_count'] > 1 ? ' (+' . ((int) $o['design_count'] - 1) . ' more)' : '' ?>
-                    </p>
-                <?php endif; ?>
             </div>
             <div class="order-row-money">
                 <span class="order-row-total"><?= money($o['order_total']) ?></span>

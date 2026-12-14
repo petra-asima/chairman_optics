@@ -3,7 +3,7 @@
 // who chose large text never sees the small text flash first.
 // (The full code that changes the choices is in js/ui.js.)
 ?>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function () {
     try {
         var d = JSON.parse(localStorage.getItem('co_display') || '{}');

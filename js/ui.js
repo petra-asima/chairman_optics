@@ -16,10 +16,37 @@
 //                        before the automatic logout, with "Stay logged in".
 //  7. Message notices  - the one-time "saved" / "error" message closes by
 //                        itself, pauses while you point at it, and has an X.
+//  11. Tabs           - the product page's "Specifications & Size",
+//                        "Description" and "Reviews" (arrow keys move).
 //
 // Everything still works without JavaScript; the server checks everything.
 
 document.addEventListener('DOMContentLoaded', function () {
+
+    // Keep wide tables keyboard-scrollable without adding tab stops to tables that fit.
+    const tableRegions = document.querySelectorAll('.table-wrap');
+    if ('ResizeObserver' in window && tableRegions.length) {
+        const observer = new ResizeObserver(entries => {
+            for (const entry of entries) {
+                const region = entry.target.closest('.table-wrap');
+                if (region.scrollWidth > region.clientWidth + 1) {
+                    region.tabIndex = 0;
+                    region.setAttribute('role', 'region');
+                    if (!region.hasAttribute('aria-label') && !region.hasAttribute('aria-labelledby')) {
+                        region.setAttribute('aria-label', 'Scrollable table');
+                    }
+                } else {
+                    region.removeAttribute('tabindex');
+                    region.removeAttribute('role');
+                }
+            }
+        });
+        for (const region of tableRegions) {
+            observer.observe(region);
+            const table = region.querySelector(':scope > table');
+            if (table) observer.observe(table);
+        }
+    }
 
     // =================================================================
     // 1. Confirm dialog
@@ -433,6 +460,114 @@ document.addEventListener('DOMContentLoaded', function () {
                     t.toggleAttribute('aria-current', t === thumb);
                 });
             });
+        });
+    });
+
+    // =================================================================
+    // 10. Colour picker (views/layout/colour_picker.php): picking a colour
+    //     shows its name, its photo (or the main photo if it has none),
+    //     and adds it to the "Add Prescription Lenses" link.
+    //     Without JavaScript the colour is still sent with the form.
+    // =================================================================
+    document.querySelectorAll('.js-colour-picker').forEach(function (picker) {
+        var nameText = picker.querySelector('.js-colour-name');
+        var photo    = picker.dataset.imageTarget ? document.querySelector(picker.dataset.imageTarget) : null;
+
+        picker.querySelectorAll('.colour-radio').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                if (!radio.checked) {
+                    return;
+                }
+                nameText.textContent = radio.dataset.name;
+
+                if (photo) {
+                    var src = radio.dataset.image || photo.dataset.defaultSrc;
+                    if (src) {
+                        photo.src = src;
+                    }
+                    if (picker.dataset.title) {
+                        photo.alt = picker.dataset.title + ' in ' + radio.dataset.name;
+                    }
+                }
+
+                document.querySelectorAll('.js-colour-link').forEach(function (link) {
+                    link.href = link.dataset.baseHref + '&colour=' + encodeURIComponent(radio.value);
+                });
+            });
+        });
+    });
+
+    // =================================================================
+    // 11. Tabs (product page). Without JavaScript the panels are simply
+    //     shown one after another. A link to a panel (#reviews, or a
+    //     review form sending you back to #reviews) opens that tab.
+    // =================================================================
+    document.querySelectorAll('.js-tabs').forEach(function (box) {
+        var list   = box.querySelector('[role="tablist"]');
+        var tabs   = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+        var panels = tabs.map(function (tab) { return document.getElementById(tab.getAttribute('aria-controls')); });
+
+        function show(index, moveFocus) {
+            tabs.forEach(function (tab, i) {
+                var on = i === index;
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                tab.tabIndex = on ? 0 : -1;
+                tab.classList.toggle('is-active', on);
+                panels[i].hidden = !on;
+            });
+            if (moveFocus) {
+                tabs[index].focus();
+            }
+        }
+
+        // Which panel holds this #link (the panel itself or something inside it)
+        function panelFor(hash) {
+            if (!hash || hash.length < 2) {
+                return -1;
+            }
+            for (var i = 0; i < panels.length; i++) {
+                try {
+                    if ('#' + panels[i].id === hash || panels[i].querySelector(hash)) {
+                        return i;
+                    }
+                } catch (error) {
+                    return -1;  // not a usable selector
+                }
+            }
+            return -1;
+        }
+
+        list.hidden = false;
+        box.classList.add('is-tabbed');
+
+        tabs.forEach(function (tab, index) {
+            tab.addEventListener('click', function () { show(index, false); });
+            tab.addEventListener('keydown', function (event) {
+                var next = null;
+                if (event.key === 'ArrowRight') { next = (index + 1) % tabs.length; }
+                if (event.key === 'ArrowLeft')  { next = (index - 1 + tabs.length) % tabs.length; }
+                if (event.key === 'Home')       { next = 0; }
+                if (event.key === 'End')        { next = tabs.length - 1; }
+                if (next !== null) {
+                    event.preventDefault();
+                    show(next, true);
+                }
+            });
+        });
+
+        var start = panelFor(window.location.hash);
+        show(start >= 0 ? start : 0, false);
+        if (start >= 0) {
+            box.scrollIntoView();
+        }
+
+        // Links on the page to a panel, e.g. the star rating to #reviews.
+        // The tab opens first, then the browser scrolls to it as usual.
+        document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+            var index = panelFor(link.getAttribute('href'));
+            if (index >= 0) {
+                link.addEventListener('click', function () { show(index, false); });
+            }
         });
     });
 });

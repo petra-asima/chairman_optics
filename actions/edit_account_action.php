@@ -3,17 +3,11 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/account/edit_account.php');
-}
+require_post('views/account/edit_account.php');
 
 require_login();
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/account/edit_account.php');
-}
+require_csrf('views/account/edit_account.php');
 
 $data = [
     'fname'        => trim($_POST['customer_fname'] ?? ''),

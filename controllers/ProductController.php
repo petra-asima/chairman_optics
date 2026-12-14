@@ -3,6 +3,7 @@
 // applies the business rules, then calls the ProductClass model.
 // Every change is written to the audit trail.
 require_once __DIR__ . '/../classes/ProductClass.php';
+require_once __DIR__ . '/../classes/ProductColourClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
 class ProductController
@@ -31,12 +32,33 @@ class ProductController
     // A price such as 250 or 250.50 (up to 99,999,999.99)
     private const PRICE_PATTERN = '/^\d{1,8}(\.\d{1,2})?$/';
 
+    // A swatch colour from the colour picker, e.g. #1F2F5C
+    private const HEX_PATTERN = '/^#[0-9A-Fa-f]{6}$/';
+
+    // Frame specifications (the "Specifications & Size" tab). All optional.
+    public const FRAME_SIZES     = ['Small', 'Medium', 'Large'];
+    public const FRAME_SHAPES    = ['Round', 'Oval', 'Square', 'Rectangle', 'Cat-eye', 'Aviator',
+                                    'Browline', 'Geometric', 'Rimless'];
+    public const FRAME_MATERIALS = ['Metal', 'Acetate', 'Plastic', 'TR90', 'Titanium', 'Metal and acetate'];
+
+    // Measurements in mm: label, the usual range shown to customers, and
+    // the smallest and largest number staff can enter
+    public const FRAME_MEASUREMENTS = [
+        'lens_width'    => ['label' => 'Lens Width',    'range' => '48-58 mm',   'min' => 30,  'max' => 80],
+        'bridge_width'  => ['label' => 'Bridge Width',  'range' => '14-24 mm',   'min' => 10,  'max' => 30],
+        'temple_length' => ['label' => 'Temple Length', 'range' => '135-150 mm', 'min' => 100, 'max' => 170],
+        'frame_width'   => ['label' => 'Frame Width',   'range' => '120-145 mm', 'min' => 90,  'max' => 170],
+        'lens_height'   => ['label' => 'Lens Height',   'range' => '38-52 mm',   'min' => 20,  'max' => 70],
+    ];
+
     private $product;
+    private $colours;
     private $audit;
 
     public function __construct()
     {
         $this->product = new ProductClass();
+        $this->colours = new ProductColourClass();
         $this->audit   = new AuditClass();
     }
 
@@ -57,6 +79,18 @@ class ProductController
     public function getProducts(string $search = '', int $catId = 0, bool $lowOnly = false): array
     {
         return $this->product->getProducts($search, $catId, $lowOnly);
+    }
+
+    public function getStaffProductPage(string $search, int $catId, bool $lowOnly, int $requestedPage): array
+    {
+        $pageSize = 15;
+        $total = $this->product->countProducts($search, $catId, $lowOnly);
+        $pages = max(1, (int) ceil($total / $pageSize));
+        $page = min(max(1, $requestedPage), $pages);
+        $offset = ($page - 1) * $pageSize;
+        $products = $this->product->getProducts($search, $catId, $lowOnly, $pageSize, $offset);
+
+        return ['products' => $products, 'total' => $total, 'page' => $page, 'pages' => $pages, 'offset' => $offset];
     }
 
     /** @return array|false */
@@ -209,6 +243,12 @@ class ProductController
     public function getShopColours(): array
     {
         return $this->product->getShopColours();
+    }
+
+    /** The colours of many products at once, for a grid of product cards. */
+    public function getColoursForProducts(array $productIds): array
+    {
+        return $this->colours->getColoursForProducts($productIds);
     }
 
     // =================================================================
@@ -418,7 +458,7 @@ class ProductController
         }
 
         // Save the image (if one was chosen) before the database row
-        $image = $this->saveImage($file);
+        $image = $this->chooseMainImage($file, $data['library_image'] ?? '');
         if (isset($image['error'])) {
             return ['success' => false, 'errors' => ['product_image' => $image['error']]];
         }
@@ -457,7 +497,7 @@ class ProductController
             return ['success' => false, 'errors' => $errors];
         }
 
-        $image = $this->saveImage($file);
+        $image = $this->chooseMainImage($file, $data['library_image'] ?? '');
         if (isset($image['error'])) {
             return ['success' => false, 'errors' => ['product_image' => $image['error']]];
         }
@@ -472,7 +512,7 @@ class ProductController
         }
 
         // The new image is saved, so the old file is no longer needed
-        if ($image['path'] !== null) {
+        if ($image['path'] !== null && $image['path'] !== $old['product_image']) {
             $this->deleteImage($old['product_image']);
         }
 
@@ -495,11 +535,17 @@ class ProductController
                                . 'Edit it and untick "Show in the shop" to hide it instead.'];
         }
 
+        // Its colours are deleted with it (ON DELETE CASCADE), so note their photos first
+        $colourImages = array_column($this->colours->getColours($productId), 'image_path');
+
         if (!$this->product->deleteProduct($productId)) {
             return ['success' => false, 'message' => "We couldn't delete the product. Please try again."];
         }
 
         $this->deleteImage($old['product_image']);
+        foreach ($colourImages as $path) {
+            $this->deleteImage($path);
+        }
         $this->audit->log($staffId, 'DELETE', 'Deleted product ' . $old['product_title'], 'co_products', $productId);
         return ['success' => true, 'message' => 'Product "' . $old['product_title'] . '" deleted.'];
     }
@@ -630,6 +676,162 @@ class ProductController
     }
 
     // =================================================================
+    // Colours: the colours a product comes in (customers pick one)
+    // Every method returns ['success' => bool, 'message' => text].
+    // =================================================================
+
+    public function getColours(int $productId): array
+    {
+        return $this->colours->getColours($productId);
+    }
+
+    /**
+     * Add a colour (colour_id 0) or save the changes to one.
+     * @param array $data  product_id, colour_id, colour_name, colour_hex, in_stock ('1' or '0'),
+     *                     remove_image ('1' or '0')
+     * @param array $file  $_FILES['colour_image'] (or an empty array)
+     */
+    public function saveColour(array $data, array $file, int $staffId): array
+    {
+        $productId = (int) $data['product_id'];
+        $colourId  = (int) $data['colour_id'];
+        $product   = $this->product->getProductById($productId);
+        if (!$product) {
+            return ['success' => false, 'message' => 'That product no longer exists.'];
+        }
+
+        $old = null;
+        if ($colourId > 0) {
+            $old = $this->colours->getColour($colourId);
+            if (!$old || (int) $old['product_id'] !== $productId) {
+                return ['success' => false, 'message' => 'That colour no longer exists.'];
+            }
+        }
+
+        $name = $data['colour_name'];
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 50) {
+            return ['success' => false, 'message' => 'Enter a colour name of 2 to 50 characters, e.g. Tortoise brown.'];
+        }
+        if (!preg_match(self::HEX_PATTERN, $data['colour_hex'])) {
+            return ['success' => false, 'message' => 'Please pick the swatch colour for ' . $name . '.'];
+        }
+        if ($this->colours->nameExists($productId, $name, $colourId)) {
+            return ['success' => false, 'message' => 'This product already has a colour called "' . $name . '".'];
+        }
+
+        $image = $this->saveImage($file);
+        if (isset($image['error'])) {
+            return ['success' => false, 'message' => $name . ': ' . $image['error']];
+        }
+
+        // A new photo replaces the old one; "Remove photo" clears it
+        $oldImage  = $old['image_path'] ?? null;
+        $imagePath = $image['path'] ?? ($data['remove_image'] === '1' ? null : $oldImage);
+        $hex       = strtoupper($data['colour_hex']);
+        $inStock   = $data['in_stock'] === '1' ? 1 : 0;
+
+        if ($old === null) {
+            $newId = $this->colours->addColour($productId, $name, $hex, $imagePath, $inStock);
+            if ($newId === false) {
+                $this->deleteImage($image['path']);
+                return ['success' => false, 'message' => "We couldn't add the colour. Please try again."];
+            }
+            $this->audit->log($staffId, 'CREATE', 'Added colour ' . $name . ' to ' . $product['product_title'],
+                              'co_product_colours', $newId);
+            return ['success' => true, 'message' => 'Colour "' . $name . '" added.'];
+        }
+
+        if (!$this->colours->updateColour($colourId, $name, $hex, $imagePath, $inStock)) {
+            $this->deleteImage($image['path']);
+            return ['success' => false, 'message' => "We couldn't save the colour. Please try again."];
+        }
+        if ($oldImage !== null && $oldImage !== $imagePath) {
+            $this->deleteImage($oldImage);
+        }
+        $this->audit->log($staffId, 'UPDATE', 'Updated colour ' . $name . ' of ' . $product['product_title']
+                          . ($inStock ? '' : ' (sold out)'), 'co_product_colours', $colourId);
+        return ['success' => true, 'message' => 'Colour "' . $name . '" saved.'];
+    }
+
+    /**
+     * Delete a colour. Past orders keep the colour's name; a cart that
+     * has it asks the customer to choose again.
+     */
+    public function deleteColour(int $productId, int $colourId, int $staffId): array
+    {
+        $old = $this->colours->getColour($colourId);
+        if (!$old || (int) $old['product_id'] !== $productId) {
+            return ['success' => false, 'message' => 'That colour no longer exists.'];
+        }
+        if (!$this->colours->deleteColour($colourId)) {
+            return ['success' => false, 'message' => "We couldn't delete the colour. Please try again."];
+        }
+        $this->deleteImage($old['image_path']);
+        $this->audit->log($staffId, 'DELETE', 'Deleted colour ' . $old['colour_name'] . ' of product #' . $productId,
+                          'co_product_colours', $colourId);
+        return ['success' => true, 'message' => 'Colour "' . $old['colour_name'] . '" deleted.'];
+    }
+
+    // =================================================================
+    // Frame specifications: size, shape, material and measurements
+    // =================================================================
+
+    /**
+     * Save the "Frame details" panel. Every field is optional; an empty
+     * field is saved as "not known" and left out of the product page.
+     * @param array $data  frame_size, frame_shape, frame_material, the
+     *                     FRAME_MEASUREMENTS keys, spring_hinges and
+     *                     polarized ('', '1' or '0')
+     */
+    public function saveSpecs(int $productId, array $data, int $staffId): array
+    {
+        $product = $this->product->getProductById($productId);
+        if (!$product) {
+            return ['success' => false, 'message' => 'That product no longer exists.'];
+        }
+
+        $specs = [];
+        $lists = [
+            'frame_size'     => self::FRAME_SIZES,
+            'frame_shape'    => self::FRAME_SHAPES,
+            'frame_material' => self::FRAME_MATERIALS,
+        ];
+        foreach ($lists as $key => $allowed) {
+            $value = (string) ($data[$key] ?? '');
+            if ($value !== '' && !in_array($value, $allowed, true)) {
+                return ['success' => false, 'message' => 'Please choose a frame ' . str_replace('frame_', '', $key) . ' from the list.'];
+            }
+            $specs[$key] = $value === '' ? null : $value;
+        }
+
+        foreach (self::FRAME_MEASUREMENTS as $key => $rule) {
+            $text = trim((string) ($data[$key] ?? ''));
+            if ($text === '') {
+                $specs[$key] = null;
+                continue;
+            }
+            $mm = $this->wholeNumber($text);
+            if ($mm === null || $mm < $rule['min'] || $mm > $rule['max']) {
+                return ['success' => false,
+                        'message' => $rule['label'] . ' must be a whole number of millimetres from ' . $rule['min'] . ' to ' . $rule['max'] . '.'];
+            }
+            $specs[$key] = $mm;
+        }
+
+        foreach (['spring_hinges', 'polarized'] as $key) {
+            $value = (string) ($data[$key] ?? '');
+            $specs[$key] = $value === '1' ? 1 : ($value === '0' ? 0 : null);
+        }
+
+        if (!$this->product->updateSpecs($productId, $specs)) {
+            return ['success' => false, 'message' => "We couldn't save the frame details. Please try again."];
+        }
+        $this->audit->log($staffId, 'UPDATE', 'Updated frame details of ' . $product['product_title'],
+                          'co_products', $productId);
+        return ['success' => true, 'message' => 'Frame details saved.'];
+    }
+
+    // =================================================================
     // Helpers used only inside this controller
     // =================================================================
 
@@ -675,12 +877,28 @@ class ProductController
         ];
     }
 
-    /**
-     * Check and save an uploaded product image.
-     * @return array ['path' => 'images/products/...'] on success,
-     *               ['path' => null] when no file was chosen,
-     *               or ['error' => message]
-     */
+    /** Original frame photos available to the gallery and product editor. */
+    public static function framePhotoNames(): array
+    {
+        $photos = glob(__DIR__ . '/../images/products/lens/frame_[0-9][0-9].jpg') ?: [];
+        return array_map('basename', $photos);
+    }
+
+    private function chooseMainImage(array $file, string $libraryImage): array
+    {
+        if ($libraryImage === '') {
+            return $this->saveImage($file);
+        }
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            return ['error' => 'Choose a library photo or upload a new one.'];
+        }
+        if (!in_array($libraryImage, self::framePhotoNames(), true)) {
+            return ['error' => 'That frame photo is unavailable. Choose another photo.'];
+        }
+        return ['path' => self::IMAGE_FOLDER . 'lens/' . $libraryImage];
+    }
+
+    /** @return array ['path' => ?string] on success, or ['error' => string] */
     public function saveImage(array $file): array
     {
         $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
@@ -722,8 +940,8 @@ class ProductController
     /** Remove an old product image file, if there is one. */
     public function deleteImage(?string $path): void
     {
-        // Only ever delete files inside images/products/
-        if ($path === null || strpos($path, self::IMAGE_FOLDER) !== 0) {
+        // Only uploaded product photos belong to an individual product.
+        if ($path === null || $path !== self::IMAGE_FOLDER . basename($path) || strpos(basename($path), 'prod_') !== 0) {
             return;
         }
         $fullPath = __DIR__ . '/../' . self::IMAGE_FOLDER . basename($path);

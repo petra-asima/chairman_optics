@@ -14,6 +14,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valid()) {
     exit;
 }
 
+if (form_limit_reached('chat', 120, 600)) {
+    http_response_code(429);
+    echo json_encode(['replies' => [['text' => 'You have sent a lot of messages. Please wait a few minutes.', 'links' => []]], 'options' => []]);
+    exit;
+}
+
 // A short question only (stops very long messages)
 $message = mb_substr(trim((string) ($_POST['message'] ?? '')), 0, 300);
 

@@ -3,18 +3,12 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/appointment_form.php');
-}
+require_post('views/admin/appointment_form.php');
 
 // Receptionists and Optometrists (and the Admin) manage appointments
 require_staff(['Receptionist', 'Optometrist']);
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/admin/appointment_form.php');
-}
+require_csrf('views/admin/appointment_form.php');
 
 $data = [
     'folder_no'        => trim($_POST['folder_no'] ?? ''),

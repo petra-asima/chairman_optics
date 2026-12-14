@@ -4,9 +4,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ChatbotController.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/chatbot.php');
-}
+require_post('views/admin/chatbot.php');
 
 require_staff(['Receptionist', 'Optometrist']);
 
@@ -14,10 +12,7 @@ $faqId      = (int) ($_POST['faq_id'] ?? 0);
 $questionId = (int) ($_POST['question_id'] ?? 0);
 $formPage   = 'views/admin/chatbot_form.php' . ($faqId > 0 ? '?id=' . $faqId : ($questionId > 0 ? '?question=' . $questionId : ''));
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($formPage);
-}
+require_csrf($formPage);
 
 $controller = new ChatbotController();
 $data   = $controller->cleanAnswerForm($_POST);

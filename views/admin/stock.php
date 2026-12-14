@@ -107,7 +107,7 @@ require __DIR__ . '/../layout/product_tabs.php';
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($lowStock as $item): ?>
+                        <?php foreach (array_slice($lowStock, 0, 5) as $item): ?>
                             <tr>
                                 <td>
                                     <?= e($item['product_title']) ?>
@@ -128,50 +128,54 @@ require __DIR__ . '/../layout/product_tabs.php';
                     </tbody>
                 </table>
             </div>
+            <?php if (count($lowStock) > 5): ?>
+                <p class="admin-count"><a href="<?= url('views/admin/product.php?low=1') ?>">View all <?= count($lowStock) ?> low-stock products</a></p>
+            <?php endif; ?>
         <?php endif; ?>
     </section>
 </div>
 
 <!-- ---------- Stock history ---------- -->
-<section class="admin-panel">
-    <h2>Recent stock changes</h2>
-
-    <?php if (empty($movements)): ?>
-        <p class="admin-empty">No stock changes recorded yet.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Product</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col" class="num">Change</th>
-                        <th scope="col">By</th>
-                        <th scope="col">Note</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($movements as $m): ?>
+<details class="admin-panel admin-disclosure">
+    <summary>Recent stock changes <span class="muted"><?= count($movements) ?> shown when expanded</span></summary>
+    <div class="admin-disclosure-content">
+        <?php if (empty($movements)): ?>
+            <p class="admin-empty">No stock changes recorded yet.</p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
                         <tr>
-                            <td><?= e(date('d M Y, g:i a', strtotime($m['created_at']))) ?></td>
-                            <td><?= e($m['product_title']) ?></td>
-                            <td><?= e($m['reason']) ?></td>
-                            <td class="num <?= (int) $m['change_qty'] < 0 ? 'text-danger' : 'text-success' ?>">
-                                <?= (int) $m['change_qty'] > 0 ? '+' : '' ?><?= (int) $m['change_qty'] ?>
-                            </td>
-                            <td>
-                                <?= $m['staff_fname'] ? e($m['staff_fname'] . ' ' . $m['staff_lname']) : '<span class="muted">Online sale</span>' ?>
-                            </td>
-                            <td><?= e($m['note'] ?? '') ?></td>
+                            <th scope="col">Date</th>
+                            <th scope="col">Product</th>
+                            <th scope="col">Reason</th>
+                            <th scope="col" class="num">Change</th>
+                            <th scope="col">By</th>
+                            <th scope="col">Note</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <p class="admin-count">Showing the latest <?= count($movements) ?> change(s).</p>
-    <?php endif; ?>
-</section>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($movements as $m): ?>
+                            <tr>
+                                <td><?= e(date('d M Y, g:i a', strtotime($m['created_at']))) ?></td>
+                                <td><?= e($m['product_title']) ?></td>
+                                <td><?= e($m['reason']) ?></td>
+                                <td class="num <?= (int) $m['change_qty'] < 0 ? 'text-danger' : 'text-success' ?>">
+                                    <?= (int) $m['change_qty'] > 0 ? '+' : '' ?><?= (int) $m['change_qty'] ?>
+                                </td>
+                                <td>
+                                    <?= $m['staff_fname'] ? e($m['staff_fname'] . ' ' . $m['staff_lname']) : '<span class="muted">Online sale</span>' ?>
+                                </td>
+                                <td><?= e($m['note'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <p class="admin-count">Showing the latest <?= count($movements) ?> change(s).</p>
+        <?php endif; ?>
+    </div>
+</details>
 
 <?php
 clear_old();

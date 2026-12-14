@@ -13,12 +13,11 @@ $pageTitle = 'Saved Items';
 require __DIR__ . '/../layout/header.php';
 ?>
 
-<section class="shop-banner">
-    <div class="container">
-        <h1>Saved Items</h1>
-        <p>Frames and products you saved for later.</p>
-    </div>
-</section>
+<?php
+$accountTitle = 'Saved Items';
+$accountIntro = '';
+require __DIR__ . '/../layout/account_header.php';
+?>
 
 <div class="container account-layout">
     <?php require __DIR__ . '/../layout/account_nav.php'; ?>
@@ -64,7 +63,6 @@ require __DIR__ . '/../layout/header.php';
         <?php if (!empty($suggest)): ?>
             <section class="related-products" aria-labelledby="suggest-heading">
                 <h2 id="suggest-heading">Recommended for you</h2>
-                <p class="muted">Based on what you bought, saved and looked at.</p>
                 <?php $gridProducts = $suggest; require __DIR__ . '/../layout/product_grid.php'; ?>
             </section>
         <?php endif; ?>

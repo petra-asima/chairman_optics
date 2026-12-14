@@ -6,15 +6,9 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/track_order.php');
-}
+require_post('views/track_order.php');
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/track_order.php');
-}
+require_csrf('views/track_order.php');
 
 $invoice = $_POST['invoice_no'] ?? '';
 $phone   = $_POST['phone'] ?? '';

@@ -109,8 +109,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (loginForm) {
         loginForm.addEventListener('submit', function (event) {
             var valid = true;
-            var email = document.getElementById('customer_email');
-            var pass  = document.getElementById('customer_pass');
+            var email = document.getElementById('login_email');
+            var pass  = document.getElementById('login_pass');
 
             [email, pass].forEach(clearError);
 

@@ -17,7 +17,7 @@ require __DIR__ . '/layout/auth_header.php';
     </div>
 
     <div class="auth-content">
-        <p class="auth-intro">Please fill in the fields below to create your account. Fields marked <span class="required">*</span> are required.</p>
+        <p class="auth-intro">Fields marked <span class="required">*</span> are required.</p>
 
         <?php if (isset($errors['form'])): ?>
             <div class="alert alert-error" role="alert"><?= e($errors['form']) ?></div>
@@ -70,7 +70,7 @@ require __DIR__ . '/layout/auth_header.php';
                 <input type="tel" id="customer_contact" name="customer_contact"
                        value="<?= old('customer_contact') ?>" placeholder="024 123 4567"
                        maxlength="20" autocomplete="tel" required>
-                <p class="field-hint">We send SMS updates about your orders and appointments to this number.</p>
+                <p class="field-hint">We send order and appointment updates here by SMS.</p>
                 <?= field_error($errors, 'contact') ?>
             </div>
 

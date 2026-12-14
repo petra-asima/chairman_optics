@@ -1,0 +1,1110 @@
+/* =====================================================================
+   PUBLIC PAGES: home, services, about, blog, contact
+   ===================================================================== */
+
+/* Outlined button for the customer site (the admin has its own .btn-outline) */
+.btn-outline-site {
+    background: transparent;
+    color: var(--blue);
+    border-color: var(--blue);
+}
+
+.btn-outline-site:hover {
+    background: var(--blue);
+    color: var(--white);
+}
+
+/* ---------- Home: hero ---------- */
+
+/* Icon + label, then the value underneath (About and Contact) */
+.home-card-facts {
+    margin: 20px 0 0;
+}
+
+.home-card-facts dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.home-card-facts dt .material-symbols-outlined {
+    font-size: 19px;
+    color: var(--blue);
+}
+
+.home-card-facts dd {
+    margin: 2px 0 14px 25px;
+}
+
+/* ---------- Home: sections ---------- */
+.home-section {
+    padding: 64px 0;
+}
+
+.home-band {
+    background: var(--light-blue);
+}
+
+.home-collection .section-head h2 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    letter-spacing: -0.035em;
+}
+
+.section-head {
+    max-width: 640px;
+    margin-bottom: 28px;
+}
+
+.section-head h2 {
+    font-size: 32px;
+}
+
+.section-head p {
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.section-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    max-width: none;
+}
+
+.home-band .rx-steps li {
+    border-color: #D6E7F0;
+}
+
+/* Service cards (home page and About) */
+.service-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    /* As many cards as fit (five on a wide screen); they wrap when the
+       window is narrower or the text is enlarged, so nothing overflows */
+    grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+    gap: 16px;
+}
+
+.service-cards-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.service-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 22px;
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+a.service-card:hover {
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.service-card h3 {
+    font-size: 19px;
+}
+
+.service-card p {
+    font-size: 15px;
+    color: var(--muted);
+    flex-grow: 1;
+}
+
+/* Testimonials */
+.testimonial-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.testimonial-card {
+    padding: 24px;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid #D6E7F0;
+}
+
+.testimonial-card .material-symbols-outlined {
+    font-size: 32px;
+    color: var(--cyan);
+}
+
+.testimonial-name {
+    margin: 0;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.clinic-testimonial-track {
+    --testimonial-gap: clamp(1rem, 2vw, 1.5rem);
+    grid-auto-columns: calc((100% - var(--testimonial-gap)) / 2);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: var(--testimonial-gap);
+    overflow-x: auto;
+    padding-block: .3rem .9rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--blue) var(--light-blue);
+}
+
+.clinic-testimonial-track .testimonial-card {
+    min-width: 0;
+    color: var(--navy);
+    scroll-snap-align: start;
+    overflow-wrap: anywhere;
+}
+
+.clinic-testimonial-track blockquote {
+    margin: .35rem 0 .9rem;
+    color: var(--text);
+}
+
+.clinic-testimonial-controls:not([hidden]) {
+    display: flex;
+    gap: .5rem;
+}
+
+.clinic-testimonial-controls button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--blue);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--navy);
+    cursor: pointer;
+}
+
+.clinic-testimonial-controls button:hover:enabled {
+    background: var(--cyan);
+}
+
+.clinic-testimonial-controls button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+/* FAQ: <details> opens and closes without JavaScript */
+.faq-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.faq-list details {
+    border-bottom: 1px solid #E5EDF3;
+    padding: 4px 0;
+}
+
+.faq-list summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+    display: none;
+}
+
+/* A plus sign that turns into a minus when the answer is open */
+.faq-list summary::after {
+    content: '+';
+    font-size: 22px;
+    line-height: 1;
+    color: var(--blue);
+}
+
+.faq-list details[open] summary::after {
+    content: '\2212';
+}
+
+.faq-list details p {
+    margin: 0 0 16px;
+}
+
+/* Closing band */
+.home-cta {
+    background: var(--blue);
+    color: var(--white);
+    padding: 44px 0;
+}
+
+.home-cta-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.home-cta h2 {
+    color: var(--white);
+    font-size: 28px;
+}
+
+.home-cta p {
+    margin: 0;
+    color: #DCEEF5;
+}
+
+/* ---------- Blog ---------- */
+.blog-masthead {
+    background: var(--light-blue);
+    padding-block: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.blog-masthead h1,
+.blog-article h1 {
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    letter-spacing: -.045em;
+    line-height: 1.06;
+    text-wrap: balance;
+}
+
+.blog-masthead p {
+    max-width: 53ch;
+    margin-bottom: 0;
+    color: var(--text);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.blog-index,
+.blog-article {
+    padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
+}
+
+.blog-feature,
+.blog-article-header {
+    display: grid;
+    border-radius: 22px;
+    overflow: hidden;
+}
+
+.blog-feature.has-cover,
+.blog-article-header.has-cover {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.blog-feature {
+    background: var(--navy);
+    color: var(--white);
+}
+
+.blog-feature-content,
+.blog-article-intro {
+    align-self: center;
+    padding: clamp(1.4rem, 4vw, 3.6rem);
+}
+
+.blog-feature h2 {
+    color: inherit;
+    font-size: clamp(1.8rem, 3.7vw, 3.2rem);
+    line-height: 1.12;
+    text-wrap: balance;
+}
+
+.blog-feature h2 a {
+    color: inherit;
+    text-underline-offset: .2em;
+}
+
+.blog-feature h2 a:hover {
+    color: var(--cyan);
+}
+
+.blog-feature .blog-meta {
+    margin-bottom: 0;
+    color: var(--pale-blue);
+}
+
+.blog-feature-cover,
+.blog-article-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.blog-more {
+    margin-top: clamp(2rem, 5vw, 3.75rem);
+}
+
+.blog-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.85rem, 2vw, 1.5rem);
+}
+
+.blog-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.blog-card:is(:hover, :focus-visible) {
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.blog-card-content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.blog-card-icon {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    aspect-ratio: 16 / 9;
+    background: var(--light-blue);
+    color: var(--blue);
+    font-size: 2rem;
+}
+
+.blog-card-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.blog-card-cover[src$="home-child-eyewear.webp"],
+.blog-article-cover[src$="home-child-eyewear.webp"],
+.blog-feature-cover[src$="home-child-eyewear.webp"] {
+    object-position: center 32%;
+}
+
+.blog-card-cover[src$="blog-ordering-glasses.jpg"],
+.blog-article-cover[src$="blog-ordering-glasses.jpg"],
+.blog-feature-cover[src$="blog-ordering-glasses.jpg"] {
+    object-position: center 62%;
+}
+
+.blog-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+    text-underline-offset: .2em;
+}
+
+.blog-article-header {
+    background: var(--light-blue);
+}
+
+.blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem .55rem;
+    color: var(--muted);
+    font-size: .83rem;
+}
+
+.blog-meta span::before {
+    margin-inline-end: .55rem;
+    content: "·";
+}
+
+.blog-lead,
+.blog-byline {
+    color: var(--text);
+}
+
+.blog-lead {
+    margin-bottom: 0;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
+}
+
+.blog-byline {
+    margin: .85rem 0 0;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.blog-reading-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 290px);
+    align-items: start;
+    justify-content: center;
+    gap: clamp(1.35rem, 6vw, 5rem);
+    max-width: 1020px;
+    margin: clamp(2rem, 6vw, 4rem) auto 0;
+}
+
+.blog-body {
+    max-width: 66ch;
+    font-size: clamp(1rem, 1.7vw, 1.15rem);
+    line-height: 1.78;
+    overflow-wrap: anywhere;
+}
+
+.blog-body p {
+    margin: 0 0 18px;
+}
+
+.blog-note {
+    padding: clamp(1.15rem, 3vw, 1.65rem);
+    background: var(--light-blue);
+    border: 1px solid var(--pale-blue);
+    border-radius: 16px;
+}
+
+.blog-note h2 {
+    font-size: 1.3rem;
+}
+
+.blog-note .btn {
+    white-space: normal;
+}
+
+.blog-related {
+    padding-block: clamp(2rem, 5vw, 4rem);
+    background: var(--light-blue);
+}
+
+@media (max-width: 820px) {
+    .blog-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .blog-feature.has-cover,
+    .blog-article-header.has-cover,
+    .blog-reading-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .blog-feature-cover,
+    .blog-article-cover {
+        height: auto;
+        max-height: 340px;
+    }
+}
+
+@media (max-width: 520px) {
+    .blog-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.blog-form textarea {
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+/* ---------- Services ---------- */
+.services-banner {
+    padding-block: clamp(2.5rem, 5.8vw, 5.25rem);
+    text-align: center;
+    background: var(--light-blue);
+    border-bottom: 1px solid var(--pale-blue);
+}
+
+.services-banner h1,
+.services-testimonials h2,
+.services-booking h2 {
+    margin: 0;
+    color: var(--navy);
+    letter-spacing: -.045em;
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+.services-banner h1 {
+    font-size: clamp(2.65rem, 6vw, 5rem);
+}
+
+.services-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    margin-top: 1rem;
+    color: var(--text);
+}
+
+.services-breadcrumb .material-symbols-outlined {
+    font-size: 1.15rem;
+}
+
+.services-page {
+    padding-block: clamp(2.5rem, 6.5vw, 6rem);
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.service-tile {
+    min-width: 0;
+    scroll-margin-top: 7rem;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--white);
+}
+
+.service-tile:focus-within,
+.service-tile:target {
+    border-color: var(--blue);
+}
+
+.service-tile-summary {
+    display: block;
+    list-style: none;
+    border-radius: inherit;
+    cursor: pointer;
+}
+
+.service-tile-summary::-webkit-details-marker {
+    display: none;
+}
+
+.service-tile-photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 21px 21px 0 0;
+    background: var(--pale-blue);
+}
+
+.service-tile-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#glasses .service-tile-photo img,
+#repairs .service-tile-photo img {
+    object-position: center 32%;
+}
+
+.service-tile-photo::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 44%, color-mix(in srgb, var(--cyan) 75%, transparent));
+    content: "";
+}
+
+.service-tile-copy {
+    position: relative;
+    display: block;
+    margin: -3rem .85rem 0;
+    padding: 1.75rem .6rem 1.2rem;
+    border-radius: 16px 16px 0 0;
+    background: var(--white);
+}
+
+.service-tile-title {
+    display: block;
+    margin-bottom: .35rem;
+    color: var(--navy);
+    font-family: Outfit, sans-serif;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.service-tile-arrow {
+    position: absolute;
+    inset-block-start: -1.8rem;
+    inset-inline-end: .8rem;
+    display: grid;
+    width: 3.25rem;
+    height: 3.25rem;
+    place-items: center;
+    overflow: hidden;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    background: var(--cyan);
+    color: var(--navy);
+    transition: transform .2s ease, background .2s ease, color .2s ease;
+}
+
+.service-tile-summary:hover .service-tile-arrow,
+.service-tile-summary:focus-visible .service-tile-arrow {
+    background: var(--blue);
+    color: var(--white);
+}
+
+.service-tile[open] .service-tile-arrow {
+    transform: rotate(135deg);
+}
+
+.service-tile-details {
+    margin-inline: 1.45rem;
+    padding-block: 1rem .35rem;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.service-tile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.service-prices {
+    max-width: 48rem;
+    margin: 2.5rem auto 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.services-testimonials {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    background: linear-gradient(155deg, var(--cyan), var(--light-blue));
+}
+
+.services-testimonials .testimonial-card {
+    padding: clamp(1.2rem, 3vw, 2.5rem);
+    border-radius: 20px;
+}
+
+.services-testimonials h2 {
+    font-size: clamp(2rem, 4.4vw, 3.5rem);
+}
+
+.services-booking {
+    padding-block: clamp(1.75rem, 4vw, 3.5rem);
+    background: var(--cyan);
+}
+
+.services-booking-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.services-booking h2 {
+    font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+}
+
+.services-booking .btn {
+    border-radius: 999px;
+}
+
+@media (max-width: 960px) {
+    .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .clinic-testimonial-track {
+        grid-auto-columns: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .services-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.tick-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.tick-list li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 6px;
+}
+
+.tick-list li::before {
+    content: '\2713';
+    position: absolute;
+    left: 4px;
+    color: var(--success);
+    font-weight: 700;
+}
+
+.price-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 24px;
+}
+
+.price-columns h3 {
+    font-size: 18px;
+}
+
+.price-list {
+    margin: 0 0 12px;
+}
+
+.price-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.price-list dt small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.price-list dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+}
+
+/* ---------- About ---------- */
+.about-page {
+    padding-top: 40px;
+    padding-bottom: 60px;
+}
+
+.about-page > section {
+    margin-bottom: 56px;
+}
+
+.about-story {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.team-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.team-card {
+    text-align: center;
+    padding: 24px;
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+}
+
+.team-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: var(--light-blue);
+    color: var(--cyan);
+}
+
+.team-photo .material-symbols-outlined {
+    font-size: 48px;
+}
+
+.team-card h3 {
+    margin-bottom: 2px;
+}
+
+.about-visit {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 28px;
+    background: var(--light-blue);
+    border-radius: var(--radius);
+}
+
+.about-visit .btn + .btn {
+    margin-left: 8px;
+}
+
+/* ---------- Contact ---------- */
+.contact-page {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 40px;
+    align-items: start;
+    padding-top: 36px;
+    padding-bottom: 60px;
+}
+
+.contact-form textarea,
+.contact-form select {
+    width: 100%;
+}
+
+.contact-hint {
+    margin: -12px 0 22px;  /* close to the phone and email boxes it explains, away from the next question */
+}
+
+/* The spam trap is moved off the screen, not just hidden, so robots still see it */
+.contact-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* ---------- Admin: Website Enquiries ---------- */
+.enquiry-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.enquiry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.enquiry-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.enquiry-from {
+    margin: 6px 0 10px;
+}
+
+.enquiry-text {
+    padding: 12px 14px;
+    background: #F8FAFC;
+    border-radius: 8px;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 1000px) {
+    .service-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .faq-layout,
+    .about-story,
+    .contact-page {
+        grid-template-columns: 1fr;
+    }
+
+    .testimonial-cards:not(.clinic-testimonial-track),
+    .service-cards-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .service-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .home-cta-inner,
+    .section-head-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-section {
+        padding: 44px 0;
+    }
+
+    .service-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .section-head h2 {
+        font-size: 26px;
+    }
+}
+
+/* Message boxes on the public site match the other fields */
+.contact-form textarea {
+    padding: 12px 14px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.contact-form textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(128, 199, 217, 0.45);
+}
+
+/* =====================================================================
+   BUSINESS SETTINGS (views/admin/settings.php) and the parts they fill in
+   ===================================================================== */
+
+.settings-form {
+    max-width: 760px;
+}
+
+.settings-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.settings-field input[type="number"],
+.settings-field input[type="time"] {
+    max-width: 180px;
+}
+
+.settings-days {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.settings-days legend {
+    width: 100%;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.settings-photo {
+    max-width: 260px;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.settings-last {
+    margin-top: 14px;
+}
+
+/* About page: the owner's photo, and the story on its own when there is no photo */
+.about-photo {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+.about-story-text-only {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+}
+
+.about-offer .service-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.about-offer-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center 40%;
+    background: var(--light-blue);
+}
+
+.about-offer .service-card h3 {
+    margin: 1rem 1.2rem .3rem;
+}
+
+.about-offer .service-card p {
+    margin: 0 1.2rem 1.25rem;
+}
+
+/* Social links in the footer */
+.footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: 1rem;
+}
+
+.footer-social a {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--cyan);
+}
+
+.footer-social a:hover {
+    background: var(--cyan);
+    color: var(--navy);
+}
+
+/* Time and web-address boxes look like every other field */
+input[type="time"],
+input[type="url"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--white);
+}
+
+.settings-days + .field-hint {
+    margin-bottom: 4px;
+}

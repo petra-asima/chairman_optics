@@ -4,10 +4,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AccountingController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/payments.php');
-}
+require_post('views/admin/payments.php');
 
 // The front desk and the Accountant (and the Admin) receive payments
 require_staff(['Receptionist', 'Accountant']);
@@ -19,10 +16,7 @@ $orderId  = (int) ($_POST['order_id'] ?? 0);
 $from     = ($_POST['from'] ?? '') === 'debtors' ? 'debtors' : 'payments';
 $formPage = 'views/admin/record_payment.php?order_id=' . $orderId . '&from=' . $from;
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($formPage);
-}
+require_csrf($formPage);
 
 $data = [
     'amount'    => trim($_POST['amount'] ?? ''),

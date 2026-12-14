@@ -11,18 +11,13 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?> | <?= e(SITE_NAME) ?> Staff</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="<?= url('images/favicon.png') ?>">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-    <link rel="stylesheet" href="<?= url('css/style.css') ?>">
+    <?php require __DIR__ . '/styles.php'; ?>
     <?php require __DIR__ . '/display_head.php'; ?>
 </head>
 <body class="admin-body"
       data-session-seconds="<?= STAFF_TIMEOUT_MINUTES * 60 ?>"
       data-keepalive-url="<?= url('actions/keep_alive_action.php') ?>"
-      data-login-url="<?= url('views/admin/login.php') ?>"
+      data-login-url="<?= url('views/login.php') ?>"
       data-csrf="<?= e(csrf_token()) ?>">
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -34,45 +29,48 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             <img src="<?= url('images/logo-white.png') ?>" alt="<?= e(SITE_NAME) ?> staff area">
         </a>
 
-        <nav aria-label="Staff menu" class="admin-nav-wrap">
-            <?php
-            // Group the items this role can see under their headings
-            // (Overview, Clinic, Money ...). Groups with nothing to show are skipped.
-            $groups = [];
-            foreach ($menu as $item) {
-                if (staff_can($item['roles'])) {
-                    $groups[$item['group']][] = $item;
+        <details class="admin-nav-disclosure" open>
+            <summary>Staff menu</summary>
+            <nav aria-label="Staff menu" class="admin-nav-wrap">
+                <?php
+                // Group the items this role can see under their headings
+                // (Overview, Clinic, Money ...). Groups with nothing to show are skipped.
+                $groups = [];
+                foreach ($menu as $item) {
+                    if (staff_can($item['roles'])) {
+                        $groups[$item['group']][] = $item;
+                    }
                 }
-            }
-            ?>
-            <?php foreach ($groups as $groupName => $items): ?>
-                <?php $groupId = 'nav-' . preg_replace('/[^a-z]+/', '-', strtolower($groupName)); ?>
-                <?php if (count($groups) > 1): ?>
-                    <p class="admin-nav-group" id="<?= $groupId ?>"><?= e($groupName) ?></p>
-                <?php endif; ?>
-                <ul class="admin-nav" <?= count($groups) > 1 ? 'aria-labelledby="' . $groupId . '"' : '' ?>>
-                    <?php foreach ($items as $item): ?>
-                        <?php $isCurrent = basename($item['page']) === $currentPage
-                                        || in_array($currentPage, $item['subpages'] ?? [], true); ?>
-                        <li>
-                            <?php if ($item['ready']): ?>
-                                <a href="<?= url($item['page']) ?>" class="<?= $isCurrent ? 'active' : '' ?>"
-                                   <?= $isCurrent ? 'aria-current="page"' : '' ?>>
-                                    <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
-                                    <?= e($item['label']) ?>
-                                </a>
-                            <?php else: ?>
-                                <span class="admin-nav-soon" title="Coming soon">
-                                    <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
-                                    <?= e($item['label']) ?>
-                                    <small>Soon</small>
-                                </span>
-                            <?php endif; ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endforeach; ?>
-        </nav>
+                ?>
+                <?php foreach ($groups as $groupName => $items): ?>
+                    <?php $groupId = 'nav-' . preg_replace('/[^a-z]+/', '-', strtolower($groupName)); ?>
+                    <?php if (count($groups) > 1): ?>
+                        <p class="admin-nav-group" id="<?= $groupId ?>"><?= e($groupName) ?></p>
+                    <?php endif; ?>
+                    <ul class="admin-nav" <?= count($groups) > 1 ? 'aria-labelledby="' . $groupId . '"' : '' ?>>
+                        <?php foreach ($items as $item): ?>
+                            <?php $isCurrent = basename($item['page']) === $currentPage
+                                            || in_array($currentPage, $item['subpages'] ?? [], true); ?>
+                            <li>
+                                <?php if ($item['ready']): ?>
+                                    <a href="<?= url($item['page']) ?>" class="<?= $isCurrent ? 'active' : '' ?>"
+                                       <?= $isCurrent ? 'aria-current="page"' : '' ?>>
+                                        <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
+                                        <?= e($item['label']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    <span class="admin-nav-soon" title="Coming soon">
+                                        <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
+                                        <?= e($item['label']) ?>
+                                        <small>Soon</small>
+                                    </span>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endforeach; ?>
+            </nav>
+        </details>
     </aside>
 
     <div class="admin-main">

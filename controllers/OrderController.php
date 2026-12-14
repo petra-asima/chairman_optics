@@ -107,13 +107,13 @@ class OrderController
 
     /**
      * Can this cart be bought without an account? Only ready-made items:
-     * prescription glasses and custom designs need an account, because
-     * they hold a prescription (a medical record) and are made to order.
+     * prescription glasses need an account, because they hold a
+     * prescription (a medical record) and are made to order.
      */
     public static function guestCanBuy(array $summary): bool
     {
         foreach ($summary['items'] as $item) {
-            if ($item['has_lenses'] || $item['is_custom']) {
+            if ($item['has_lenses']) {
                 return false;
             }
         }
@@ -154,7 +154,7 @@ class OrderController
             return ['success' => false, 'errors' => ['form' => 'Some items in your cart need attention. Please check your cart.']];
         }
         if ($isGuest && !self::guestCanBuy($summary)) {
-            return ['success' => false, 'errors' => ['form' => 'Prescription glasses and custom designs need an account. Please log in or create one to check out.']];
+            return ['success' => false, 'errors' => ['form' => 'Prescription glasses need an account. Please log in or create one to check out.']];
         }
 
         // A snapshot of exactly what is being bought, at today's prices
@@ -199,6 +199,17 @@ class OrderController
         // Already saved? (e.g. the page was refreshed) Then just show that order.
         $existing = $this->order->findOrderIdByReference($reference);
         if ($existing !== null) {
+            // Only for the person who paid: the reference in the address could be anybody's
+            $order   = $this->order->getOrderForStaff($existing);
+            $isOwner = $order && ($customer['customer_id'] !== null
+                ? (int) $order['customer_id'] === (int) $customer['customer_id']
+                : $order['customer_id'] === null
+                  && strtolower((string) $order['buyer_email']) === strtolower($customer['customer_email'])
+                  && ($checkout['reference'] ?? '') === $reference);
+            if (!$isOwner) {
+                log_error('Payment reference ' . $reference . ' was opened by someone it does not belong to.');
+                return ['success' => false, 'message' => 'That payment does not match your account.'];
+            }
             return ['success' => true, 'order_id' => $existing, 'message' => 'Your order has been placed.'];
         }
 
@@ -364,103 +375,38 @@ class OrderController
         }
 
         // Look-up tables by id, so each line can be checked against the real records
-        $products      = array_column($form['products'], null, 'product_id');
-        $lensTypes     = array_column($form['lens_types'], null, 'lens_id');
-        $coatings      = array_column($form['coatings'], null, 'lens_id');
-        $prescriptions = array_column($form['prescriptions'], null, 'prescription_id');
+        $records = [
+            'products'      => array_column($form['products'], null, 'product_id'),
+            'lens_types'    => array_column($form['lens_types'], null, 'lens_id'),
+            'coatings'      => array_column($form['coatings'], null, 'lens_id'),
+            'prescriptions' => array_column($form['prescriptions'], null, 'prescription_id'),
+        ];
 
         $items     = [];
         $total     = 0.0;
         $hasLenses = false;
 
         foreach ($data['lines'] as $n => $line) {
-            $productId = (int) $line['product_id'];
-            if ($productId === 0) {
+            if ((int) $line['product_id'] === 0) {
                 continue; // an empty line
             }
-            $label = 'Line ' . ($n + 1);
-
-            if (!isset($products[$productId])) {
-                $errors['line' . $n] = $label . ': choose a product from the list.';
+            [$item, $error] = $this->checkSaleLine($line, $records);
+            if ($error !== '') {
+                $errors['line' . $n] = 'Line ' . ($n + 1) . ': ' . $error;
                 continue;
             }
-            $product = $products[$productId];
-
-            $qty = filter_var($line['qty'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::SALE_MAX_QTY]]);
-            if ($qty === false) {
-                $errors['line' . $n] = $label . ': quantity must be 1 to ' . self::SALE_MAX_QTY . '.';
-                continue;
-            }
-            if ((int) $product['is_service'] === 0 && $qty > (int) $product['product_stock']) {
-                $errors['line' . $n] = $label . ': only ' . (int) $product['product_stock'] . ' of ' . $product['product_title'] . ' in stock.';
-                continue;
-            }
-
-            // Lenses: only for frames that can take them, only with a prescription
-            $lensTypeId = (int) $line['lens_type_id'];
-            $coatingId  = (int) $line['lens_coating_id'];
-            $rxId       = (int) $line['prescription_id'];
-            $lensPrice  = 0.0;
-
-            if ($lensTypeId > 0 || $coatingId > 0 || $rxId > 0) {
-                if ((int) $product['needs_lenses'] !== 1) {
-                    $errors['line' . $n] = $label . ': ' . $product['product_title'] . ' cannot take prescription lenses.';
-                    continue;
-                }
-                if (!isset($lensTypes[$lensTypeId])) {
-                    $errors['line' . $n] = $label . ': choose a lens type.';
-                    continue;
-                }
-                if ($coatingId > 0 && !isset($coatings[$coatingId])) {
-                    $errors['line' . $n] = $label . ': choose a coating from the list.';
-                    continue;
-                }
-                if (!isset($prescriptions[$rxId])) {
-                    $errors['line' . $n] = $label . ': choose one of this patient\'s prescriptions (enter their folder number first).';
-                    continue;
-                }
-                $lensPrice = (float) $lensTypes[$lensTypeId]['lens_price']
-                           + ($coatingId > 0 ? (float) $coatings[$coatingId]['lens_price'] : 0.0);
-                $hasLenses = true;
-            }
-
-            $items[] = [
-                'product_id'      => $productId,
-                'product_title'   => $product['product_title'],
-                'qty'             => $qty,
-                'unit_price'      => (float) $product['product_price'],
-                'is_service'      => (int) $product['is_service'],
-                'lens_type_id'    => $lensTypeId > 0 ? $lensTypeId : null,
-                'lens_coating_id' => $coatingId > 0 ? $coatingId : null,
-                'lens_price'      => $lensPrice,
-                'prescription_id' => $rxId > 0 ? $rxId : null,
-            ];
-            $total += ((float) $product['product_price'] + $lensPrice) * $qty;
+            $items[]   = $item;
+            $total    += ($item['unit_price'] + $item['lens_price']) * $item['qty'];
+            $hasLenses = $hasLenses || $item['lens_type_id'] !== null;
         }
 
         if (empty($items) && empty($errors)) {
             $errors['form'] = 'Add at least one product to the sale.';
         }
 
-        // Payment now: all, part or nothing; never more than the total
         $total = round($total, 2);
-        $paid  = 0.0;
-        if ($data['amount_paid'] !== '') {
-            if (!preg_match(self::PRICE_PATTERN_SALE, $data['amount_paid'])) {
-                $errors['amount_paid'] = 'Enter the amount paid, for example 150 or 150.50.';
-            } else {
-                $paid = round((float) $data['amount_paid'], 2);
-                if ($paid > $total) {
-                    $errors['amount_paid'] = 'The amount paid cannot be more than the total (' . money($total) . ').';
-                }
-            }
-        }
-        if ($paid > 0 && !in_array($data['method'], self::PAYMENT_METHODS, true)) {
-            $errors['method'] = 'Choose how the customer paid.';
-        }
-        if (strlen($data['reference']) > 100 || strlen($data['notes']) > 255) {
-            $errors['reference'] = 'The reference can be up to 100 characters and notes up to 255.';
-        }
+        [$paid, $paymentErrors] = $this->checkSalePayment($data, $total);
+        $errors += $paymentErrors;
 
         if (!empty($errors)) {
             return ['success' => false, 'errors' => $errors];
@@ -507,8 +453,97 @@ class OrderController
                            . ($hasLenses ? ' The glasses are now in the lab queue.' : '')];
     }
 
-    // An amount of money such as 150 or 150.50
-    private const PRICE_PATTERN_SALE = '/^\d{1,8}(\.\d{1,2})?$/';
+    /**
+     * Check one line of the sale form. Prices always come from the database.
+     * @param array $records  products, lens_types, coatings, prescriptions (each listed by id)
+     * @return array [item for createInStoreOrder(), ''] or [null, what is wrong]
+     */
+    private function checkSaleLine(array $line, array $records): array
+    {
+        $product = $records['products'][(int) $line['product_id']] ?? null;
+        if ($product === null) {
+            return [null, 'choose a product from the list.'];
+        }
+
+        $qty = filter_var($line['qty'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::SALE_MAX_QTY]]);
+        if ($qty === false) {
+            return [null, 'quantity must be 1 to ' . self::SALE_MAX_QTY . '.'];
+        }
+        if ((int) $product['is_service'] === 0 && $qty > (int) $product['product_stock']) {
+            return [null, 'only ' . (int) $product['product_stock'] . ' of ' . $product['product_title'] . ' in stock.'];
+        }
+
+        $item = [
+            'product_id'      => (int) $product['product_id'],
+            'product_title'   => $product['product_title'],
+            'qty'             => $qty,
+            'unit_price'      => (float) $product['product_price'],
+            'is_service'      => (int) $product['is_service'],
+            'lens_type_id'    => null,
+            'lens_coating_id' => null,
+            'lens_price'      => 0.0,
+            'prescription_id' => null,
+        ];
+
+        $lensTypeId = (int) $line['lens_type_id'];
+        $coatingId  = (int) $line['lens_coating_id'];
+        $rxId       = (int) $line['prescription_id'];
+        if ($lensTypeId <= 0 && $coatingId <= 0 && $rxId <= 0) {
+            return [$item, '']; // no lenses chosen
+        }
+
+        // Lenses: only for frames that can take them, only with a prescription
+        if ((int) $product['needs_lenses'] !== 1) {
+            return [null, $product['product_title'] . ' cannot take prescription lenses.'];
+        }
+        if (!isset($records['lens_types'][$lensTypeId])) {
+            return [null, 'choose a lens type.'];
+        }
+        if ($coatingId > 0 && !isset($records['coatings'][$coatingId])) {
+            return [null, 'choose a coating from the list.'];
+        }
+        if (!isset($records['prescriptions'][$rxId])) {
+            return [null, 'choose one of this patient\'s prescriptions (enter their folder number first).'];
+        }
+
+        $item['lens_type_id']    = $lensTypeId;
+        $item['prescription_id'] = $rxId;
+        $item['lens_price']      = (float) $records['lens_types'][$lensTypeId]['lens_price'];
+        if ($coatingId > 0) {
+            $item['lens_coating_id'] = $coatingId;
+            $item['lens_price']     += (float) $records['coatings'][$coatingId]['lens_price'];
+        }
+        return [$item, ''];
+    }
+
+    /**
+     * Check what is paid now: all, part or nothing, but never more than the total.
+     * @return array [amount paid, errors]
+     */
+    private function checkSalePayment(array $data, float $total): array
+    {
+        $errors = [];
+        $paid   = 0.0;
+
+        if ($data['amount_paid'] !== '') {
+            // Digits, with up to two decimals
+            if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $data['amount_paid'])) {
+                $errors['amount_paid'] = 'Enter the amount paid, for example 150 or 150.50.';
+            } else {
+                $paid = round((float) $data['amount_paid'], 2);
+                if ($paid > $total) {
+                    $errors['amount_paid'] = 'The amount paid cannot be more than the total (' . money($total) . ').';
+                }
+            }
+        }
+        if ($paid > 0 && !in_array($data['method'], self::PAYMENT_METHODS, true)) {
+            $errors['method'] = 'Choose how the customer paid.';
+        }
+        if (strlen($data['reference']) > 100 || strlen($data['notes']) > 255) {
+            $errors['reference'] = 'The reference can be up to 100 characters and notes up to 255.';
+        }
+        return [$paid, $errors];
+    }
 
     // =================================================================
     // CUSTOMER: order history and tracking
@@ -525,6 +560,11 @@ class OrderController
      */
     public function findForTracking(string $invoiceNo, string $phone): array
     {
+        // Used by the Track Order page and the chat: stops people guessing
+        if (too_many_tries('track', client_ip(), 20, 600)) {
+            return ['error' => 'Too many tries. Please wait 10 minutes, or call us.'];
+        }
+
         $invoiceNo = strtoupper(trim($invoiceNo));
         $phone     = str_replace([' ', '-'], '', trim($phone));
 
@@ -538,6 +578,7 @@ class OrderController
 
         $orderId = $this->order->findOrderForTracking($invoiceNo, $phones);
         if ($orderId === null) {
+            add_try('track', client_ip());
             // The same message whether the invoice or the phone is wrong,
             // so nobody can find out which invoice numbers exist
             return ['error' => 'We could not find an order with that invoice number and phone number.'];
@@ -606,25 +647,23 @@ class OrderController
 
     /**
      * True if the lab has work to do: at least one item has prescription
-     * lenses (a lens type was chosen), or is a "Design Your Glasses"
-     * design (the frame is made up to the customer's choices, even with
-     * non-prescription lenses).
+     * lenses (a lens type was chosen).
      * @param array $order  with 'items' (from getOrderForStaff or getTrackedOrder)
      */
     public static function needsLab(array $order): bool
     {
         foreach ($order['items'] ?? [] as $item) {
-            if (!empty($item['lens_type']) || !empty($item['custom_spec'])) {
+            if (!empty($item['lens_type'])) {
                 return true;
             }
         }
         return false;
     }
 
-    /** The price of one of an order line: frame or product + lenses + design extras. */
+    /** The price of one of an order line: frame or product + lenses. */
     public static function eachPrice(array $item): float
     {
-        return (float) $item['unit_price'] + (float) $item['lens_price'] + (float) ($item['custom_price'] ?? 0);
+        return (float) $item['unit_price'] + (float) $item['lens_price'];
     }
 
     /** The steps this order goes through. */
@@ -832,9 +871,7 @@ class OrderController
     /**
      * The cart lines as order items, with today's prices fixed in.
      * A pair of prescription glasses keeps its lens type, coating, lens
-     * price and prescription, so the lab knows what to make. A custom
-     * design keeps the design and the extras worked out by the server
-     * (CartController::getCartSummary), never the price saved in the cart.
+     * price and prescription, so the lab knows what to make.
      */
     private function snapshotItems(array $cartItems): array
     {
@@ -846,14 +883,12 @@ class OrderController
                 'qty'             => (int) $item['qty'],
                 'unit_price'      => (float) $item['product_price'],
                 'lens_type_id'    => $item['has_lenses'] ? (int) $item['lens_type_id'] : null,
-                // A coating can also be on a design's non-prescription lenses
-                'lens_coating_id' => ($item['has_lenses'] || $item['is_custom']) && $item['lens_coating_id'] !== null
+                'lens_coating_id' => $item['has_lenses'] && $item['lens_coating_id'] !== null
                                      ? (int) $item['lens_coating_id'] : null,
                 'lens_price'      => (float) $item['lens_price'],
-                'prescription_id' => $item['prescription_id'] !== null && ($item['has_lenses'] || $item['is_custom'])
+                'prescription_id' => $item['prescription_id'] !== null && $item['has_lenses']
                                      ? (int) $item['prescription_id'] : null,
-                'custom_spec'     => $item['is_custom'] ? json_encode($item['design']) : null,
-                'custom_price'    => $item['is_custom'] ? (float) $item['custom_price'] : null,
+                'colour_name'     => $item['colour_name'] ?? null,
             ];
         }
         return $items;

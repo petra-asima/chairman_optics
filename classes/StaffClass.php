@@ -63,6 +63,17 @@ class StaffClass extends Database
         return $row ?: false;
     }
 
+    /** The saved password hash, or false if there is no such account. */
+    public function getPasswordHash(int $staffId)
+    {
+        $stmt = $this->conn->prepare('SELECT staff_pass FROM co_staff WHERE staff_id = ?');
+        $stmt->bind_param('i', $staffId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $row ? $row['staff_pass'] : false;
+    }
+
     /**
      * Every staff member with their role name, for the Admin's staff accounts page.
      * @return array

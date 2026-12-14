@@ -19,6 +19,7 @@ header('Content-Type: ' . (new finfo(FILEINFO_MIME_TYPE))->file($file['full_path
 header('Content-Length: ' . filesize($file['full_path']));
 header('Content-Disposition: inline; filename="' . $file['download_name'] . '"');
 header('X-Content-Type-Options: nosniff');
+header_remove('Content-Security-Policy'); // page rules; they stop some browsers showing a PDF
 header('Cache-Control: private, no-store');
 readfile($file['full_path']);
 exit;

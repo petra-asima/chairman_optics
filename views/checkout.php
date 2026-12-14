@@ -1,14 +1,13 @@
 <?php
 // Checkout: confirm the items, choose pickup or delivery, then pay with Paystack.
 // Guests can buy ready-made items (sunglasses, lens cleaner ...) by giving
-// their name, email and phone. Prescription glasses and custom designs need
+// their name, email and phone. Prescription glasses need
 // an account, so a guest with those in the cart is sent to log in (the cart
 // moves into the account, see login_action.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
-require_once __DIR__ . '/../controllers/CustomiserController.php';
 
 $cartController  = new CartController();
 $orderController = new OrderController();
@@ -27,7 +26,7 @@ if ($cart['has_problems']) {
 $isGuest = !is_logged_in();
 if ($isGuest && !OrderController::guestCanBuy($cart)) {
     $_SESSION['after_login'] = 'views/checkout.php';
-    set_flash('error', 'Prescription glasses and custom designs need an account. Please log in or create one; your cart will be kept.');
+    set_flash('error', 'Prescription glasses need an account. Please log in or create one; your cart will be kept.');
     redirect('views/login.php');
 }
 
@@ -42,7 +41,6 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1>Checkout</h1>
-        <p>Check your order, choose how to receive it, then pay securely with Paystack.</p>
     </div>
 </section>
 
@@ -110,8 +108,7 @@ require __DIR__ . '/layout/header.php';
                 <fieldset class="checkout-box">
                     <legend>Your details</legend>
                     <p class="field-hint">
-                        Already have an account? <a href="<?= url('views/login.php') ?>">Log in to check out</a>, and this order appears in My Orders.
-                        Or check out as a guest: no account or password needed.
+                        Have an account? <a href="<?= url('views/login.php') ?>">Log in</a>, or continue as a guest.
                     </p>
                     <div class="form-group">
                         <label for="guest_name">Full name <span class="required">*</span></label>
@@ -123,14 +120,14 @@ require __DIR__ . '/layout/header.php';
                         <label for="guest_email">Email <span class="required">*</span></label>
                         <input type="email" id="guest_email" name="guest_email" maxlength="100" autocomplete="email"
                                value="<?= old('guest_email') ?>" required>
-                        <p class="field-hint">We email your receipt and invoice here, and tell you when your order is ready.</p>
+                        <p class="field-hint">For your receipt and order updates.</p>
                         <?= field_error($errors, 'guest_email') ?>
                     </div>
                     <div class="form-group">
                         <label for="guest_phone">Phone number <span class="required">*</span></label>
                         <input type="tel" id="guest_phone" name="guest_phone" maxlength="16" autocomplete="tel"
                                value="<?= old('guest_phone') ?>" placeholder="024 123 4567" required>
-                        <p class="field-hint">You track your order with this number and your order number, and we call you if there is a question.</p>
+                        <p class="field-hint">You will need it to track your order.</p>
                         <?= field_error($errors, 'guest_phone') ?>
                     </div>
                 </fieldset>
@@ -145,7 +142,6 @@ require __DIR__ . '/layout/header.php';
                     <dt>Phone</dt>
                     <dd><?= e($customer['customer_contact']) ?></dd>
                 </dl>
-                <p class="field-hint">We use these details to contact you about this order.</p>
             </section>
             <?php endif; ?>
         </div>
@@ -158,10 +154,8 @@ require __DIR__ . '/layout/header.php';
                 <?php foreach ($cart['items'] as $item): ?>
                     <li>
                         <span>
-                            <?= e($item['product_title']) ?> &times; <?= (int) $item['qty'] ?>
-                            <?php if ($item['is_custom'] && $item['design']): ?>
-                                <br><small class="muted">Your design: <?= e(CustomiserController::summary($item['design'], $item['lens_type'], $item['lens_coating'])) ?></small>
-                            <?php elseif ($item['has_lenses']): ?>
+                            <?= e($item['product_title']) ?><?= $item['colour_name'] ? ', ' . e($item['colour_name']) : '' ?> &times; <?= (int) $item['qty'] ?>
+                            <?php if ($item['has_lenses']): ?>
                                 <br><small class="muted">Lenses: <?= e($item['lens_type']) ?><?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?></small>
                             <?php endif; ?>
                         </span>
@@ -180,7 +174,7 @@ require __DIR__ . '/layout/header.php';
                 Pay <?= money($cart['subtotal']) ?> with Paystack
             </button>
             <p class="field-hint checkout-secure">
-                You will pay on Paystack's secure page by Mobile Money or card. We never see your card details.
+                Mobile Money or card, on Paystack's secure page.
             </p>
 
             <a href="<?= url('views/cart.php') ?>" class="cart-continue">&larr; Back to cart</a>

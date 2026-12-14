@@ -11,8 +11,7 @@
 -- Every sample product has the keyword "sample", so they are easy to find.
 --
 -- Safe to run more than once: a product whose name already exists is
--- skipped. It only adds rows; nothing is changed or deleted, apart from
--- linking Frame Designer styles that are not linked to a frame yet.
+-- skipped. It only adds rows; nothing is changed or deleted.
 -- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
 -- =====================================================================
 
@@ -27,7 +26,7 @@ SELECT c.cat_id, NULL, s.title, s.price, s.descr, s.image, s.keywords, s.colour,
 FROM (
     -- ---------- Eyeglass frames (they take prescription lenses) ----------
     SELECT 'Eyeglass Frames' AS cat, 'Classic Round Frame' AS title, 350.00 AS price,
-           'A timeless round frame in light, comfortable acetate. Order it with your prescription lenses, or design your own version in Design Your Glasses.' AS descr,
+           'A timeless round frame in light, comfortable acetate. Order it with your prescription lenses.' AS descr,
            'images/products/sample_classic_round_frame.jpg' AS image,
            'sample, round, acetate, frame, glasses, spectacles' AS keywords, 'Black' AS colour, 'Unisex' AS gender,
            6 AS stock, 2 AS reorder_level, 1 AS needs_lenses
@@ -78,18 +77,3 @@ FROM (
 ) AS s
 JOIN co_categories c ON c.cat_name = s.cat
 WHERE NOT EXISTS (SELECT 1 FROM co_products p WHERE p.product_title = s.title);
-
--- Design Your Glasses: link each style that has no frame yet to a sample
--- frame, so customers can start designing. [Change the links on
--- Frame Designer when the real frames are in the shop.]
-UPDATE co_frame_styles s
-JOIN co_products p ON p.product_title = CASE s.svg_key
-        WHEN 'round'     THEN 'Classic Round Frame'
-        WHEN 'rectangle' THEN 'Square Acetate Frame'
-        WHEN 'browline'  THEN 'Square Acetate Frame'
-        WHEN 'cateye'    THEN 'Square Acetate Frame'
-        WHEN 'aviator'   THEN 'Slim Metal Frame'
-    END
-SET s.product_id = p.product_id
-WHERE s.product_id IS NULL
-  AND s.style_name IN ('Round', 'Rectangle', 'Cat-eye', 'Aviator', 'Browline');

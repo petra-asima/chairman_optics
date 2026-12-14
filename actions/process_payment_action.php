@@ -5,21 +5,20 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/checkout.php');
-}
+require_post('views/checkout.php');
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/checkout.php');
-}
+require_csrf('views/checkout.php');
 
 $data = [
     'delivery_method'  => $_POST['delivery_method'] ?? '',
     'delivery_address' => trim($_POST['delivery_address'] ?? ''),
     'notes'            => trim($_POST['notes'] ?? ''),
 ];
+
+if (form_limit_reached('checkout', 40, 3600)) {
+    set_flash('error', 'Too many tries. Please wait a while and try again.');
+    redirect('views/checkout.php');
+}
 
 $controller = new OrderController();
 
@@ -48,8 +47,8 @@ if (is_logged_in()) {
 }
 
 // The full address Paystack sends the customer back to after paying
-$scheme      = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$callbackUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . url('actions/payment_success.php');
+// (site_origin() only accepts our own addresses, never a faked one)
+$callbackUrl = site_origin() . url('actions/payment_success.php');
 
 $result = $controller->startCheckout($customer, $data, $callbackUrl);
 

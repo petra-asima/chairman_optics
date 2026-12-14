@@ -97,10 +97,10 @@ class AuditController
      */
     public static function actionBadge(string $action): string
     {
-        if (in_array($action, ['LOGIN_FAILED', 'LOGIN_BLOCKED', 'DELETE', 'DISABLE'], true)) {
+        if (in_array($action, array_merge(AuditClass::SECURITY_ACTIONS, ['DELETE', 'DISABLE']), true)) {
             return 'badge-danger';
         }
-        if (in_array($action, ['PASSWORD_RESET', 'ENABLE'], true)) {
+        if (in_array($action, ['PASSWORD_RESET', 'PASSWORD_CHANGED', 'ENABLE'], true)) {
             return 'badge-warning';
         }
         if (in_array($action, ['CREATE', 'PAYMENT'], true)) {

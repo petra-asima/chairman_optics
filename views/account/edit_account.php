@@ -14,12 +14,11 @@ $pageTitle = 'Edit Details';
 require __DIR__ . '/../layout/header.php';
 ?>
 
-<section class="shop-banner">
-    <div class="container">
-        <h1>Edit Details</h1>
-        <p>Keep your phone number up to date so we can reach you about your glasses and appointments.</p>
-    </div>
-</section>
+<?php
+$accountTitle = 'Edit Details';
+$accountIntro = '';
+require __DIR__ . '/../layout/account_header.php';
+?>
 
 <div class="container account-layout">
     <?php require __DIR__ . '/../layout/account_nav.php'; ?>

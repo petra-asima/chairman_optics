@@ -1,0 +1,4 @@
+# Files that visitors never need
+<FilesMatch "(^\.|^app\.js$|\.(md|sql|log|ini|bak|old|sample|zip|sh)$)">
+    Require all denied
+</FilesMatch>

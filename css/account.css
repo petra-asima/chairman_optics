@@ -1,0 +1,975 @@
+/* =====================================================================
+   CUSTOMER ACCOUNT PAGES AND ORDER TRACKING
+   ===================================================================== */
+
+/* Menu on the left, page on the right */
+.account-layout {
+    display: grid;
+    gap: 28px;
+    align-items: start;
+    padding-bottom: 60px;
+}
+
+.account-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    min-width: 0;
+}
+
+.account-nav ul {
+    list-style: none;
+    margin: 0;
+}
+
+.account-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.account-nav a:hover {
+    background: var(--light-blue);
+}
+
+.account-nav .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.account-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 20px;
+}
+
+.account-big {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.account-narrow {
+    max-width: 560px;
+}
+
+/* ---------- Account pages: light heading, profile sidebar, dashboard ---------- */
+.account-head {
+    padding: 24px 0 4px;
+    background: linear-gradient(180deg, var(--light-blue) 0%, var(--white) 100%);
+}
+
+.account-head .breadcrumb ol {
+    margin-bottom: 12px;
+}
+
+.account-head h1 {
+    font-size: clamp(26px, 3vw, 34px);
+    margin: 0 0 4px;
+}
+
+.account-head p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.account-layout {
+    grid-template-columns: 270px minmax(0, 1fr);
+    padding-top: 24px;
+}
+
+.account-side {
+    position: sticky;
+    top: 100px;
+    border: 1px solid #E5EDF3;
+    border-radius: 16px;
+    background: var(--white);
+    overflow: hidden;
+}
+
+/* Who is logged in */
+.account-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border-bottom: 1px solid #E5EDF3;
+    background: #F8FBFD;
+}
+
+.account-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.account-profile-text {
+    min-width: 0;
+}
+
+.account-profile-name {
+    margin: 0;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.account-profile-email {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-nav {
+    padding: 8px 12px 12px;
+}
+
+.account-nav ul {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.account-nav-group {
+    margin: 12px 12px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.account-nav a,
+.account-nav-button {
+    font-size: 15px;
+}
+
+.account-nav a.active {
+    background: var(--light-blue);
+    color: var(--navy);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--blue);
+}
+
+.account-nav-foot {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #E5EDF3;
+}
+
+.account-nav-foot form {
+    margin: 0;
+}
+
+.account-nav-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--navy);
+    font-family: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.account-nav-button:hover {
+    background: var(--light-blue);
+}
+
+.account-nav-button .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.account-nav a.account-nav-danger {
+    color: var(--error);
+}
+
+.account-nav a.account-nav-danger:hover,
+.account-nav a.account-nav-danger.active {
+    background: var(--error-bg);
+    color: var(--error);
+    box-shadow: none;
+}
+
+/* Summary tiles */
+.account-tiles {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+}
+
+.account-tile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: center;
+    padding: 18px;
+    border: 1px solid #E5EDF3;
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.account-tile:hover {
+    border-color: var(--cyan);
+    box-shadow: var(--shadow);
+}
+
+.account-tile-icon {
+    grid-row: span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--light-blue);
+    color: var(--blue);
+}
+
+.account-tile-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--navy);
+}
+
+.account-tile-label {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* Cards */
+.account-card {
+    padding: 24px;
+    border: 1px solid #E5EDF3;
+    border-radius: 16px;
+    background: var(--white);
+}
+
+.account-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E5EDF3;
+}
+
+.account-card-head h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.account-card-head a {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.account-card-foot {
+    margin: 16px 0 0;
+}
+
+.account-card-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.account-card-foot .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.account-details {
+    margin: 0;
+}
+
+.account-details div {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.account-details dt {
+    color: var(--muted);
+}
+
+.account-details dd {
+    margin: 0;
+    color: var(--navy);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.account-empty {
+    padding: 12px 0 4px;
+    text-align: center;
+}
+
+.account-empty .material-symbols-outlined {
+    font-size: 40px;
+    color: var(--cyan);
+}
+
+.account-empty p {
+    margin: 6px 0 16px;
+    color: var(--muted);
+}
+
+/* Next appointment: a small calendar page beside the date */
+.account-appointment {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.account-appointment .account-big {
+    margin: 0 0 6px;
+}
+
+.account-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 64px;
+    overflow: hidden;
+    border: 1px solid var(--pale-blue);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.account-date span {
+    width: 100%;
+    padding: 2px 0;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.account-date strong {
+    padding: 6px 0;
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px;
+    color: var(--navy);
+}
+
+/* Recent orders table */
+.account-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.account-table th,
+.account-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #EEF2F7;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.account-table thead th {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+
+.account-table tbody th {
+    color: var(--navy);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.account-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.account-table-note {
+    display: block;
+}
+
+.account-table-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.account-table-actions a {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.account-table-actions a + a {
+    margin-left: 14px;
+}
+
+@media (max-width: 1000px) {
+    .account-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .account-side {
+        position: static;
+    }
+
+    .account-nav-group {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .account-tile {
+        padding: 14px;
+    }
+
+    .account-details div {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+.delete-facts {
+    padding-left: 20px;
+    color: var(--muted);
+}
+
+.btn-danger-site {
+    background: var(--error);
+    color: var(--white);
+}
+
+.btn-danger-site:hover {
+    background: #8f1c12;
+    color: var(--white);
+}
+
+/* Small buttons on the customer site */
+.btn-small-site {
+    padding: 6px 14px;
+    font-size: 14px;
+    border: 1px solid var(--pale-blue);
+}
+
+/* ---------- One row per order ---------- */
+.order-rows {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+}
+
+.order-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid #E5EDF3;
+}
+
+.order-row:first-child {
+    border-top: none;
+}
+
+.order-row-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.order-row-meta {
+    margin: 0;
+    font-size: 14px;
+}
+
+.order-row-money {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.order-row-total {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.order-row-actions {
+    display: flex;
+    gap: 6px;
+}
+
+/* ---------- Log Out button in the account dropdown ---------- */
+.menu-form {
+    margin: 0;
+}
+
+.menu-form-button {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu-form-button:hover {
+    background: var(--light-blue);
+    color: var(--blue);
+}
+
+/* ---------- Order progress tracker ---------- */
+.tracker {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tracker-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+/* The line joining each step to the next */
+.tracker-step::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: calc(50% + 20px);
+    width: calc(100% - 40px);
+    height: 3px;
+    background: #E5EDF3;
+}
+
+.tracker-step:last-child::after {
+    display: none;
+}
+
+.tracker-step.is-done::after {
+    background: var(--blue);
+}
+
+.tracker-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid #E5EDF3;
+    background: var(--white);
+    color: var(--white);
+}
+
+.tracker-dot .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.tracker-step.is-done .tracker-dot {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+/* The current step gets a ring so it stands out */
+.tracker-step.is-current .tracker-dot {
+    box-shadow: 0 0 0 5px var(--pale-blue);
+}
+
+.tracker-name {
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.tracker-step.is-done .tracker-name {
+    color: var(--navy);
+}
+
+.tracker-date {
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+}
+
+.tracker-message {
+    margin: 22px 0 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--light-blue);
+    text-align: center;
+    font-weight: 500;
+    color: var(--navy);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 800px) {
+    .account-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .account-nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .order-row {
+        grid-template-columns: 1fr auto;
+    }
+
+    .order-row-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    /* The tracker turns into a vertical list */
+    .tracker {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .tracker-step {
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .tracker-step::after {
+        display: none;
+    }
+
+    .tracker-date {
+        margin-left: auto;
+    }
+}
+
+/* Space between boxes that follow each other (e.g. tracker, then items) */
+.booking-page > .booking-box + .booking-box,
+.booking-page > .alert + .booking-box {
+    margin-top: 20px;
+}
+
+/* Prices in item lists never break between "GH₵" and the amount */
+.checkout-lines li span:last-child {
+    white-space: nowrap;
+}
+
+/* =====================================================================
+   PRESCRIPTION GLASSES (views/prescription_order.php, cart, admin check)
+   ===================================================================== */
+
+.rx-page {
+    padding-top: 32px;
+    padding-bottom: 60px;
+}
+
+/* How it works: four steps in a row (two on tablets, one on phones) */
+.rx-steps {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.rx-steps li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+}
+
+.rx-steps .material-symbols-outlined {
+    font-size: 30px;
+    color: var(--blue);
+}
+
+.rx-steps strong {
+    color: var(--navy);
+}
+
+.rx-steps span:last-child {
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.rx-no-prescription {
+    margin: 0 0 28px;
+}
+
+.rx-heading {
+    margin: 0 0 16px;
+}
+
+/* Price shown next to each lens choice */
+.choice-card .rx-price {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--blue);
+    white-space: nowrap;
+}
+
+/* The saved-list and upload boxes sit under their choice */
+.rx-option {
+    margin: -4px 0 14px 30px;
+}
+
+.rx-option select,
+.rx-option input[type="file"] {
+    width: 100%;
+}
+
+.rx-back {
+    display: inline-block;
+    margin: 0 0 16px;
+    text-align: left;
+}
+
+.rx-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 160px;
+    margin-bottom: 14px;
+    background: var(--light-blue);
+    border-radius: 10px;
+}
+
+.rx-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* A pair of glasses in the cart */
+.cart-item-lenses {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.cart-item-lenses .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--blue);
+}
+
+.cart-item-lenses small {
+    flex-basis: 100%;
+}
+
+/* Staff: prescriptions inside an order, and the check page */
+.rx-waiting {
+    margin: 6px 0 0;
+}
+
+.rx-in-order {
+    margin-top: 6px;
+}
+
+.rx-table {
+    margin-top: 4px;
+    font-size: 0.88rem;
+}
+
+.rx-table-pd {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+}
+
+.rx-file {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+.rx-file-pdf {
+    height: 520px;
+}
+
+.rx-confirm {
+    align-items: flex-start;
+}
+
+.rx-confirm input {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .rx-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .rx-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .rx-option {
+        margin-left: 0;
+    }
+}
+
+/* Keep radio buttons full size when the text beside them wraps */
+.choice-card input {
+    flex-shrink: 0;
+}
+
+/* Check page: the values form needs more room than the picture */
+@media (min-width: 1100px) {
+    .exam-columns.rx-check {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    }
+}
+
+.rx-check .exam-grid input[type="number"] {
+    min-width: 70px;
+}
+
+.rx-check .exam-grid th,
+.rx-check .exam-grid td {
+    padding: 8px 6px;
+}
+
+/* =====================================================================
+   MESSAGES (views/admin/notifications.php)
+   ===================================================================== */
+
+/* Each line reads as one sentence: the icon sits in the left margin, and
+   the bold and coloured words stay inline (a flex row would split every
+   <strong> into its own column). Wrapped lines line up under the text. */
+.notif-setup p {
+    position: relative;
+    margin: 0 0 10px;
+    padding-left: 30px;
+    line-height: 1.55;
+}
+
+.notif-setup p > .material-symbols-outlined {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-size: 20px;
+    color: var(--blue);
+}
+
+.notif-remind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.notif-message {
+    min-width: 260px;
+    max-width: 360px;
+    font-size: 0.88rem;
+}
+
+.notif-channel {
+    font-size: 14px;
+    vertical-align: -2px;
+}
+
+/* The buttons stack in a narrow column so the table never runs off the page */
+.notif-actions {
+    width: 150px;
+}
+
+.notif-actions form {
+    display: block;
+}
+
+.notif-actions .btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 0 0 6px;
+}
+
+.notif-message {
+    overflow-wrap: anywhere;  /* long web addresses wrap instead of widening the table */
+}
+
+.notif-message summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.notif-message details p {
+    margin: 8px 0 0;
+}
+
+.notif-more {
+    color: var(--blue);
+    text-decoration: underline;
+    white-space: nowrap;
+}
+
+/* Any button that cannot be used right now looks faded */
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

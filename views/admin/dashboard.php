@@ -1,7 +1,6 @@
 <?php
 // Back-office home page. Every staff role can open it.
-// It shows today's figures for the sections this role works in,
-// then a card for each section the role can open.
+// It shows today's figures for the sections this role works in.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/DashboardController.php';
 require_staff();
@@ -10,7 +9,7 @@ $controller = new DashboardController();
 $figures    = $controller->getDashboard();
 
 $pageTitle = 'Dashboard';
-$menu      = require __DIR__ . '/../layout/admin_menu.php';
+require __DIR__ . '/../layout/admin_header.php';
 
 // Link a figure to its section only once that section's page is built.
 // A section counts as built when its menu item is ready. $href lets a
@@ -29,16 +28,27 @@ $linkIfReady = function (string $menuPage, string $text, string $href = '') use 
     return '<a href="' . url($href) . '" class="stat-link">' . e($text) . ' &rarr;</a>';
 };
 
-require __DIR__ . '/../layout/admin_header.php';
 ?>
 
 <section class="admin-welcome">
     <h2>Welcome, <?= e($_SESSION['staff_name']) ?></h2>
-    <p>
-        You are logged in as <strong><?= e(staff_role()) ?></strong>.
-        Today is <?= e(date('l, j F Y')) ?>.
-    </p>
+    <p>Today is <?= e(date('l, j F Y')) ?>.</p>
 </section>
+
+<?php if (staff_role() === 'Admin'): ?>
+    <?php
+    // Security warnings since yesterday: failed, blocked or locked logins and refused pages
+    require_once __DIR__ . '/../../classes/AuditClass.php';
+    $warnings = (new AuditClass())->countSecurityEvents(date('Y-m-d', strtotime('-1 day')), date('Y-m-d'));
+    ?>
+    <?php if ($warnings > 0): ?>
+        <div class="alert alert-warning" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+            <?= $warnings ?> security warning<?= $warnings === 1 ? '' : 's' ?> since yesterday.
+            <a href="<?= url('views/admin/audit_log.php?action=SECURITY') ?>">See them</a>
+        </div>
+    <?php endif; ?>
+<?php endif; ?>
 
 <!-- ---------- Today's figures (only the ones this role uses) ---------- -->
 <div class="stat-tiles">
@@ -49,11 +59,11 @@ require __DIR__ . '/../layout/admin_header.php';
                 <span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span> Sales today
             </p>
             <p class="stat-value"><?= money($figures['sales']['sales_total']) ?></p>
-            <p class="stat-note">
-                <?= $figures['sales']['order_count'] ?> order(s) &middot;
-                <?= money($figures['sales']['received']) ?> received
-            </p>
             <?= $linkIfReady('views/admin/payments.php', 'Payments') ?>
+            <details class="stat-details">
+                <summary>Sales breakdown</summary>
+                <p class="stat-note"><?= $figures['sales']['order_count'] ?> order(s) &middot; <?= money($figures['sales']['received']) ?> received</p>
+            </details>
         </div>
     <?php endif; ?>
 
@@ -63,11 +73,11 @@ require __DIR__ . '/../layout/admin_header.php';
                 <span class="material-symbols-outlined" aria-hidden="true">groups</span> Patients today
             </p>
             <p class="stat-value"><?= $figures['patients']['total'] ?></p>
-            <p class="stat-note">
-                <?= $figures['patients']['completed'] ?> seen &middot;
-                <?= $figures['patients']['new_patients'] ?> new folder(s)
-            </p>
             <?= $linkIfReady('views/admin/appointments.php', 'Appointments') ?>
+            <details class="stat-details">
+                <summary>Visit breakdown</summary>
+                <p class="stat-note"><?= $figures['patients']['completed'] ?> seen &middot; <?= $figures['patients']['new_patients'] ?> new folder(s)</p>
+            </details>
         </div>
     <?php endif; ?>
 
@@ -77,18 +87,21 @@ require __DIR__ . '/../layout/admin_header.php';
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span> Prescriptions to check
             </p>
             <p class="stat-value"><?= $figures['rx_to_check'] ?></p>
-            <?php if ($figures['rx_to_check'] > 0): ?>
-                <p class="stat-note stat-warning">
-                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-                    The lab is waiting on these
-                </p>
-            <?php else: ?>
-                <p class="stat-note stat-good">
-                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                    All uploads are checked
-                </p>
-            <?php endif; ?>
             <?= $linkIfReady('views/admin/prescriptions.php', 'Prescriptions') ?>
+            <details class="stat-details">
+                <summary>Prescription status</summary>
+                <?php if ($figures['rx_to_check'] > 0): ?>
+                    <p class="stat-note stat-warning">
+                        <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                        The lab is waiting on these
+                    </p>
+                <?php else: ?>
+                    <p class="stat-note stat-good">
+                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                        All uploads are checked
+                    </p>
+                <?php endif; ?>
+            </details>
         </div>
     <?php endif; ?>
 
@@ -98,10 +111,11 @@ require __DIR__ . '/../layout/admin_header.php';
                 <span class="material-symbols-outlined" aria-hidden="true">eyeglasses</span> Glasses in the lab
             </p>
             <p class="stat-value"><?= $figures['glasses']['in_lab'] ?></p>
-            <p class="stat-note">
-                Pending, cutting or fitting &middot; <?= $figures['glasses']['ready'] ?> ready for collection
-            </p>
             <?= $linkIfReady('views/admin/orders.php', 'Orders and Lab') ?>
+            <details class="stat-details">
+                <summary>Lab breakdown</summary>
+                <p class="stat-note">Pending, cutting or fitting &middot; <?= $figures['glasses']['ready'] ?> ready for collection</p>
+            </details>
         </div>
     <?php endif; ?>
 
@@ -112,18 +126,21 @@ require __DIR__ . '/../layout/admin_header.php';
                 <span class="material-symbols-outlined" aria-hidden="true">forum</span> Messages to send
             </p>
             <p class="stat-value"><?= $toDo ?></p>
-            <?php if ($toDo > 0): ?>
-                <p class="stat-note stat-warning">
-                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-                    <?= $figures['messages']['waiting'] ?> waiting &middot; <?= $figures['messages']['failed'] ?> failed
-                </p>
-            <?php else: ?>
-                <p class="stat-note stat-good">
-                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                    Every message has gone out
-                </p>
-            <?php endif; ?>
             <?= $linkIfReady('views/admin/notifications.php', 'Messages', 'views/admin/notifications.php' . ($figures['messages']['waiting'] > 0 ? '?status=Queued' : '')) ?>
+            <details class="stat-details">
+                <summary>Message breakdown</summary>
+                <?php if ($toDo > 0): ?>
+                    <p class="stat-note stat-warning">
+                        <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                        <?= $figures['messages']['waiting'] ?> waiting &middot; <?= $figures['messages']['failed'] ?> failed
+                    </p>
+                <?php else: ?>
+                    <p class="stat-note stat-good">
+                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                        Every message has gone out
+                    </p>
+                <?php endif; ?>
+            </details>
         </div>
     <?php endif; ?>
 
@@ -134,19 +151,22 @@ require __DIR__ . '/../layout/admin_header.php';
                 <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span> Low stock
             </p>
             <p class="stat-value"><?= $lowCount ?></p>
-            <?php if ($lowCount > 0): ?>
-                <!-- A status is shown with an icon and words, never colour alone -->
-                <p class="stat-note stat-warning">
-                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-                    Product(s) need restocking
-                </p>
-            <?php else: ?>
-                <p class="stat-note stat-good">
-                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                    Everything is above its reorder level
-                </p>
-            <?php endif; ?>
             <?= $linkIfReady('views/admin/product.php', 'Stock', 'views/admin/stock.php') ?>
+            <details class="stat-details">
+                <summary>Stock status</summary>
+                <?php if ($lowCount > 0): ?>
+                    <!-- A status is shown with an icon and words, never colour alone -->
+                    <p class="stat-note stat-warning">
+                        <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                        Product(s) need restocking
+                    </p>
+                <?php else: ?>
+                    <p class="stat-note stat-good">
+                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                        Everything is above its reorder level
+                    </p>
+                <?php endif; ?>
+            </details>
         </div>
     <?php endif; ?>
 </div>
@@ -194,30 +214,32 @@ require __DIR__ . '/../layout/admin_header.php';
                 <?php if (empty($figures['low_stock'])): ?>
                     <p class="admin-empty">No products are low on stock.</p>
                 <?php else: ?>
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Product</th>
-                                <th scope="col" class="num">In stock</th>
-                                <th scope="col" class="num">Reorder at</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach (array_slice($figures['low_stock'], 0, 5) as $item): ?>
+                    <div class="table-wrap" aria-label="Products to restock">
+                        <table class="admin-table">
+                            <thead>
                                 <tr>
-                                    <td><?= e($item['product_title']) ?></td>
-                                    <td class="num">
-                                        <?php if ((int) $item['product_stock'] === 0): ?>
-                                            <span class="badge badge-danger">Out of stock</span>
-                                        <?php else: ?>
-                                            <span class="badge badge-warning"><?= (int) $item['product_stock'] ?> left</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="num"><?= (int) $item['reorder_level'] ?></td>
+                                    <th scope="col">Product</th>
+                                    <th scope="col" class="num">In stock</th>
+                                    <th scope="col" class="num">Reorder at</th>
                                 </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <?php foreach (array_slice($figures['low_stock'], 0, 5) as $item): ?>
+                                    <tr>
+                                        <td><?= e($item['product_title']) ?></td>
+                                        <td class="num">
+                                            <?php if ((int) $item['product_stock'] === 0): ?>
+                                                <span class="badge badge-danger">Out of stock</span>
+                                            <?php else: ?>
+                                                <span class="badge badge-warning"><?= (int) $item['product_stock'] ?> left</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="num"><?= (int) $item['reorder_level'] ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
                     <?php if (count($figures['low_stock']) > 5): ?>
                         <p class="admin-count">
                             and <?= count($figures['low_stock']) - 5 ?> more.
@@ -229,39 +251,5 @@ require __DIR__ . '/../layout/admin_header.php';
         <?php endif; ?>
     </div>
 <?php endif; ?>
-
-<!-- ---------- One card for each section this role can use ---------- -->
-<h2 class="dashboard-heading">Your sections</h2>
-<?php
-// The same groups as the sidebar, so both menus look and read the same.
-// Each card is one big link (easier to click than a small button).
-$sectionGroups = [];
-foreach ($menu as $item) {
-    if ($item['page'] !== 'views/admin/dashboard.php' && staff_can($item['roles'])) {
-        $sectionGroups[$item['group']][] = $item;
-    }
-}
-?>
-<?php foreach ($sectionGroups as $groupName => $items): ?>
-    <?php if (count($sectionGroups) > 1): ?>
-        <h3 class="admin-card-group"><?= e($groupName) ?></h3>
-    <?php endif; ?>
-    <div class="admin-cards">
-        <?php foreach ($items as $item): ?>
-            <?php if ($item['ready']): ?>
-                <a href="<?= url($item['page']) ?>" class="admin-card admin-card-link">
-                    <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
-                    <span class="admin-card-title"><?= e($item['label']) ?></span>
-                </a>
-            <?php else: ?>
-                <div class="admin-card admin-card-soon">
-                    <span class="material-symbols-outlined" aria-hidden="true"><?= e($item['icon']) ?></span>
-                    <span class="admin-card-title"><?= e($item['label']) ?></span>
-                    <p class="admin-card-note">Coming soon</p>
-                </div>
-            <?php endif; ?>
-        <?php endforeach; ?>
-    </div>
-<?php endforeach; ?>
 
 <?php require __DIR__ . '/../layout/admin_footer.php'; ?>

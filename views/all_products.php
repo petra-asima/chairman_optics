@@ -69,7 +69,7 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1><?= e($pageTitle) ?></h1>
-        <p>Frames, sunglasses, contact lenses and eye care products from <?= e(SITE_NAME) ?>.</p>
+        <p><a href="<?= url('views/frame_gallery.php') ?>">View the frame gallery</a></p>
     </div>
 </section>
 
@@ -217,7 +217,7 @@ require __DIR__ . '/layout/header.php';
                     <p>Try removing a filter, or <a href="<?= url('views/all_products.php') ?>">see all products</a>.</p>
                 <?php else: ?>
                     <h3>New products are on the way</h3>
-                    <p>Our online shop is being stocked. Please check back soon, or visit us at <?= e(SITE_ADDRESS) ?>.</p>
+                    <p>Please check back soon, or visit us at <?= e(SITE_ADDRESS) ?>.</p>
                 <?php endif; ?>
             </div>
         <?php else: ?>
@@ -226,25 +226,13 @@ require __DIR__ . '/layout/header.php';
             require __DIR__ . '/layout/product_grid.php';
             ?>
 
-            <?php if ($result['pages'] > 1): ?>
-                <nav class="pagination" aria-label="Pages">
-                    <?php if ($result['page'] > 1): ?>
-                        <a href="<?= e($shopUrl(['page' => $result['page'] - 1])) ?>" rel="prev">&larr; Previous</a>
-                    <?php endif; ?>
-
-                    <?php for ($i = 1; $i <= $result['pages']; $i++): ?>
-                        <?php if ($i === $result['page']): ?>
-                            <span class="current" aria-current="page"><?= $i ?></span>
-                        <?php else: ?>
-                            <a href="<?= e($shopUrl(['page' => $i])) ?>"><?= $i ?></a>
-                        <?php endif; ?>
-                    <?php endfor; ?>
-
-                    <?php if ($result['page'] < $result['pages']): ?>
-                        <a href="<?= e($shopUrl(['page' => $result['page'] + 1])) ?>" rel="next">Next &rarr;</a>
-                    <?php endif; ?>
-                </nav>
-            <?php endif; ?>
+            <?php
+            $paginationPage = $result['page'];
+            $paginationPages = $result['pages'];
+            $paginationLabel = 'Shop pages';
+            $paginationUrl = fn(int $page): string => $shopUrl(['page' => $page]);
+            require __DIR__ . '/layout/list_pagination.php';
+            ?>
         <?php endif; ?>
     </section>
 </div>

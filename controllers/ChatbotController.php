@@ -156,41 +156,51 @@ class ChatbotController
             }
         }
 
+        // 5. A shop category is named, and nothing else fits better ("Do you
+        //    sell sunglasses?" is about frames in general): show its products
+        if (!$sure || $best['id'] === 'topic:frames') {
+            $category = $this->findCategory($result['terms']);
+            if ($category !== null) {
+                $this->explain = 'Category "' . $category['cat_name'] . '".';
+                return $this->productAnswer(['cat' => (int) $category['cat_id']], 'in ' . $category['cat_name'], 'cat=' . (int) $category['cat_id']);
+            }
+        }
+
         if ($sure) {
-            // "Do you sell sunglasses?" is about frames in general: if a
-            // shop category is named, show its products instead
-            if ($best['id'] === 'topic:frames' && ($cat = $this->findCategory($result['terms'])) !== null) {
-                $this->explain = 'Category "' . $cat['cat_name'] . '".';
-                return $this->productAnswer(['cat' => (int) $cat['cat_id']], 'in ' . $cat['cat_name'], 'cat=' . (int) $cat['cat_id']);
-            }
-            $this->explain = $this->explainMatch($best);
-            $reply = $this->answerFor($best['id'], $save);
-            // Two answers fit almost equally well: offer the other one too
-            if ($second !== null && $second['confidence'] >= ChatbotMatcher::SURE && $second['score'] >= $best['score'] * 0.8) {
-                array_unshift($reply['options'], $matcher->label($second['id']));
-                $reply['options'] = array_values(array_unique($reply['options']));
-            }
-            return $reply;
+            return $this->sureAnswer($best, $second, $save);
         }
 
-        // 5. Not sure. Is a shop category named?
-        if (($cat = $this->findCategory($result['terms'])) !== null) {
-            $this->explain = 'Category "' . $cat['cat_name'] . '".';
-            return $this->productAnswer(['cat' => (int) $cat['cat_id']], 'in ' . $cat['cat_name'], 'cat=' . (int) $cat['cat_id']);
-        }
-
-        // 6. Close, but not sure: "Did you mean ...?"
+        // 6. Not sure, or no idea: keep the question for staff and say so honestly
         $saved = $save && $this->saveQuestion($message, $session);
-        $maybe = array_filter($result['matches'], fn($m) => $m['confidence'] >= ChatbotMatcher::MAYBE);
+        return $this->unsureAnswer($result['matches'], $saved);
+    }
+
+    /** The answer for a clear match. */
+    private function sureAnswer(array $best, ?array $second, bool $save): array
+    {
+        $this->explain = $this->explainMatch($best);
+        $reply = $this->answerFor($best['id'], $save);
+
+        // Two answers fit almost equally well: offer the other one too
+        if ($second !== null && $second['confidence'] >= ChatbotMatcher::SURE && $second['score'] >= $best['score'] * 0.8) {
+            array_unshift($reply['options'], $this->matcher()->label($second['id']));
+            $reply['options'] = array_values(array_unique($reply['options']));
+        }
+        return $reply;
+    }
+
+    /** "Did you mean ...?" when something comes close, otherwise "I don't know". */
+    private function unsureAnswer(array $matches, bool $saved): array
+    {
+        $maybe = array_filter($matches, fn($m) => $m['confidence'] >= ChatbotMatcher::MAYBE);
         if (!empty($maybe)) {
-            $this->explain = 'Not sure (best ' . round($best['confidence'] * 100) . '%): asked "Did you mean".'
+            $this->explain = 'Not sure (best ' . round($matches[0]['confidence'] * 100) . '%): asked "Did you mean".'
                            . ($saved ? ' Saved to Unanswered questions.' : '');
-            $labels = array_map(fn($m) => $matcher->label($m['id']), array_slice($maybe, 0, 3));
+            $labels = array_map(fn($m) => $this->matcher()->label($m['id']), array_slice($maybe, 0, 3));
             return $this->answer("I'm not quite sure what you mean. Did you mean one of these?",
                                  [], array_merge($labels, ['Talk to a person']));
         }
 
-        // 7. No idea: say so honestly
         $this->explain = 'No match.' . ($saved ? ' Saved to Unanswered questions.' : '');
         return $this->answer(
             "Sorry, I don't know the answer to that yet."
@@ -199,12 +209,6 @@ class ChatbotController
             [['Send us a message', url('views/contact.php')]],
             self::MAIN_OPTIONS
         );
-    }
-
-    /** Why the last answer was chosen, in plain words (staff "Try it" box). */
-    public function lastExplanation(): string
-    {
-        return $this->explain;
     }
 
     // =================================================================

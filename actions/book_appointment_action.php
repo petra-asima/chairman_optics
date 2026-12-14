@@ -3,10 +3,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/book_appointment.php');
-}
+require_post('views/book_appointment.php');
 
 // Customers must be logged in, so the clinic can contact them
 require_login();
@@ -14,10 +11,7 @@ require_login();
 $date     = $_POST['appointment_date'] ?? '';
 $formPage = 'views/book_appointment.php?date=' . rawurlencode($date);
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($formPage);
-}
+require_csrf($formPage);
 
 $data = [
     'appointment_date' => $date,
@@ -31,6 +25,11 @@ $data = [
     'notify_email'     => (string) ($_POST['notify_email'] ?? ''),
     'notify_whatsapp'  => (string) ($_POST['notify_whatsapp'] ?? ''),
 ];
+
+if (form_limit_reached('booking', 40, 3600)) {
+    set_flash('error', 'Too many tries. Please wait a while and try again.');
+    redirect('views/book_appointment.php');
+}
 
 $controller = new AppointmentController();
 $result = $controller->bookOnline((int) $_SESSION['customer_id'], $data);

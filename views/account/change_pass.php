@@ -23,12 +23,11 @@ $passwordBox = function (string $id, string $label, string $autocomplete, array 
 <?php };
 ?>
 
-<section class="shop-banner">
-    <div class="container">
-        <h1>Change Password</h1>
-        <p>Use at least 8 characters, with a letter and a number.</p>
-    </div>
-</section>
+<?php
+$accountTitle = 'Change Password';
+$accountIntro = 'Use at least 8 characters, with a letter and a number.';
+require __DIR__ . '/../layout/account_header.php';
+?>
 
 <div class="container account-layout">
     <?php require __DIR__ . '/../layout/account_nav.php'; ?>

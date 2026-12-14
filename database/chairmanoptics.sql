@@ -28,7 +28,7 @@ SET NAMES utf8mb4;
 -- Foreign key checks are switched off only while deleting, so the
 -- tables can be dropped in any order.
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS co_frame_options, co_frame_styles, co_chatbot_questions, co_chatbot_faq, co_product_images, co_product_views, co_wishlist, co_reviews, co_settings, co_contact_messages, co_blog_posts, co_audit_log, co_notifications, co_expenses, co_payment,
+DROP TABLE IF EXISTS co_product_colours, co_chatbot_questions, co_chatbot_faq, co_product_images, co_product_views, co_wishlist, co_reviews, co_settings, co_contact_messages, co_blog_posts, co_audit_log, co_notifications, co_expenses, co_payment,
     co_order_status_history, co_orderdetails, co_orders, co_cart, co_prescriptions,
     co_exam_attachments, co_eye_exams, co_appointments, co_stock_movements,
     co_lens_options, co_products, co_brands, co_categories, co_patients, co_staff,
@@ -155,12 +155,42 @@ CREATE TABLE co_products (
     reorder_level    INT           NOT NULL DEFAULT 5,  -- low-stock alert when stock <= this
     is_service       TINYINT(1)    NOT NULL DEFAULT 0,
     needs_lenses     TINYINT(1)    NOT NULL DEFAULT 0,  -- 1 = frame that can take prescription lenses
+    -- frame specifications for the "Specifications & Size" tab (all optional, mm)
+    frame_size       VARCHAR(10)   NULL,             -- Small, Medium, Large
+    frame_shape      VARCHAR(20)   NULL,             -- e.g. Cat-eye
+    frame_material   VARCHAR(20)   NULL,             -- e.g. Metal
+    lens_width       SMALLINT UNSIGNED NULL,
+    bridge_width     SMALLINT UNSIGNED NULL,
+    temple_length    SMALLINT UNSIGNED NULL,
+    frame_width      SMALLINT UNSIGNED NULL,
+    lens_height      SMALLINT UNSIGNED NULL,
+    spring_hinges    TINYINT(1)    NULL,             -- 1 yes, 0 no, NULL not known
+    polarized        TINYINT(1)    NULL,
     is_active        TINYINT(1)    NOT NULL DEFAULT 1,  -- 0 = hidden from the shop
     date_added       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (product_cat)   REFERENCES co_categories(cat_id),
     FOREIGN KEY (product_brand) REFERENCES co_brands(brand_id) ON DELETE SET NULL,
     INDEX idx_product_price (product_price),
     INDEX idx_product_colour (product_colour)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- co_product_colours: the colours a product comes in. The customer picks
+-- one on the product page. A product with no rows here has one colour
+-- (product_colour above). Stock is still counted per product; in_stock
+-- only switches a colour off ("sold out") in the shop.
+-- ---------------------------------------------------------------------
+CREATE TABLE co_product_colours (
+    colour_id   INT AUTO_INCREMENT PRIMARY KEY,
+    product_id  INT          NOT NULL,
+    colour_name VARCHAR(50)  NOT NULL,                 -- e.g. Tortoise brown
+    colour_hex  CHAR(7)      NOT NULL,                 -- the swatch, e.g. #6B3E1F
+    image_path  VARCHAR(255) NULL,                     -- a photo in this colour (optional)
+    in_stock    TINYINT(1)   NOT NULL DEFAULT 1,       -- 0 = shown as sold out
+    sort_order  INT          NOT NULL DEFAULT 0,
+    FOREIGN KEY (product_id) REFERENCES co_products(product_id) ON DELETE CASCADE,
+    UNIQUE KEY one_name_per_product (product_id, colour_name),
+    INDEX idx_colours_product (product_id, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -323,14 +353,14 @@ CREATE TABLE co_cart (
     lens_type_id    INT         NULL,
     lens_coating_id INT         NULL,
     prescription_id INT         NULL,
-    custom_spec     TEXT          NULL,               -- a "Design Your Glasses" design (JSON)
-    custom_price    DECIMAL(10,2) NULL,               -- its extras, on top of frame + lenses
+    colour_id       INT         NULL,                 -- the colour chosen (co_product_colours)
     added_at        DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (p_id)            REFERENCES co_products(product_id)           ON DELETE CASCADE,
     FOREIGN KEY (c_id)            REFERENCES co_customer(customer_id)          ON DELETE CASCADE,
     FOREIGN KEY (lens_type_id)    REFERENCES co_lens_options(lens_id)          ON DELETE SET NULL,
     FOREIGN KEY (lens_coating_id) REFERENCES co_lens_options(lens_id)          ON DELETE SET NULL,
-    FOREIGN KEY (prescription_id) REFERENCES co_prescriptions(prescription_id) ON DELETE SET NULL
+    FOREIGN KEY (prescription_id) REFERENCES co_prescriptions(prescription_id) ON DELETE SET NULL,
+    FOREIGN KEY (colour_id)       REFERENCES co_product_colours(colour_id)     ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -382,8 +412,7 @@ CREATE TABLE co_orderdetails (
     lens_coating_id INT           NULL,
     lens_price      DECIMAL(10,2) NOT NULL DEFAULT 0.00,  -- lens type + coating price per pair
     prescription_id INT           NULL,
-    custom_spec     TEXT          NULL,               -- the design as bought (JSON), frozen
-    custom_price    DECIMAL(10,2) NULL,               -- its extras at the price paid
+    colour_name     VARCHAR(50)   NULL,               -- the colour bought, as text, so it never changes
     FOREIGN KEY (order_id)        REFERENCES co_orders(order_id)               ON DELETE CASCADE,
     FOREIGN KEY (product_id)      REFERENCES co_products(product_id),
     FOREIGN KEY (lens_type_id)    REFERENCES co_lens_options(lens_id)          ON DELETE SET NULL,
@@ -522,6 +551,7 @@ CREATE TABLE co_blog_posts (
     post_title   VARCHAR(150) NOT NULL,
     post_summary VARCHAR(300) NOT NULL,              -- shown on the Blog list and home page
     post_body    TEXT         NOT NULL,
+    post_image   VARCHAR(255) NULL,
     is_published TINYINT(1)   NOT NULL DEFAULT 0,
     author_id    INT          NULL,                  -- staff member who wrote it
     created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -655,43 +685,6 @@ CREATE TABLE co_chatbot_questions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- co_frame_styles: the frame shapes customers can design from.
--- Each style is linked to a real frame in co_products: the frame's price
--- is the base price, and its stock is what gets sold. A style with no
--- frame linked (product_id NULL) is not shown to customers.
--- ---------------------------------------------------------------------
-CREATE TABLE co_frame_styles (
-    style_id    INT AUTO_INCREMENT PRIMARY KEY,
-    style_name  VARCHAR(60)  NOT NULL UNIQUE,          -- e.g. Round
-    product_id  INT          NULL,                     -- the base frame
-    svg_key     VARCHAR(20)  NOT NULL,                 -- which drawing: round, rectangle, cateye, aviator, browline
-    description VARCHAR(255) NULL,
-    is_active   TINYINT(1)   NOT NULL DEFAULT 1,
-    sort_order  INT          NOT NULL DEFAULT 0,
-    FOREIGN KEY (product_id) REFERENCES co_products(product_id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------
--- co_frame_options: everything else a customer chooses, with any extra
--- price on top of the frame. option_value holds:
---   frame_colour, temple_colour, tint: a hex colour such as #1F2F5C
---   size: a short guide, e.g. "Lens width about 50-53 mm"
---   engraving: not used (the customer types the text)
--- Options are switched off, never deleted, because past orders use them.
--- ---------------------------------------------------------------------
-CREATE TABLE co_frame_options (
-    option_id    INT AUTO_INCREMENT PRIMARY KEY,
-    option_group ENUM('frame_colour', 'temple_colour', 'size', 'tint', 'engraving') NOT NULL,
-    option_label VARCHAR(60)   NOT NULL,               -- shown to the customer, e.g. Navy
-    option_value VARCHAR(100)  NULL,
-    extra_price  DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    is_active    TINYINT(1)    NOT NULL DEFAULT 1,
-    sort_order   INT           NOT NULL DEFAULT 0,
-    UNIQUE KEY one_label_per_group (option_group, option_label),
-    INDEX idx_frame_options (option_group, is_active, sort_order)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------------------------------------------------------------
 -- co_audit_log: who did what and when in the back office.
 -- Rows are only ever added, never edited or deleted.
 -- ---------------------------------------------------------------------
@@ -706,6 +699,15 @@ CREATE TABLE co_audit_log (
     created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (staff_id) REFERENCES co_staff(staff_id) ON DELETE SET NULL,
     INDEX idx_audit_date (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Limits on tries: wrong passwords, forms sent too often (classes/RateLimitClass.php)
+CREATE TABLE IF NOT EXISTS co_rate_limits (
+    try_id     BIGINT AUTO_INCREMENT PRIMARY KEY,
+    limit_key  CHAR(64) NOT NULL,                 -- hash of what + who, never readable
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY key_time (limit_key, created_at),
+    KEY created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -934,50 +936,3 @@ INSERT INTO co_chatbot_faq (faq_category, faq_question, faq_keywords, faq_answer
  'I can help you book an eye exam, give our opening hours and address, show lens and service prices, track your order, find products, and answer common eye-care questions. Just type your question in your own words.',
  NULL, NULL, 1);
 
--- "Design Your Glasses" starter styles and options.
--- Confirm these options and prices with the owner.
--- Every extra price starts at 0.00 until the owner gives the real prices
--- (Admin > Frame Designer). Each style is linked to a frame that takes
--- lenses, matched by name where possible ("Round" frame for the Round
--- style); staff can change the link on the same page.
-INSERT INTO co_frame_styles (style_name, product_id, svg_key, description, sort_order) VALUES
-('Round', COALESCE(
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 AND product_title LIKE '%round%' ORDER BY product_id LIMIT 1),
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 ORDER BY product_id LIMIT 1)),
- 'round', 'Soft circles: a classic, friendly look.', 1),
-('Rectangle', COALESCE(
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 AND product_title LIKE '%rect%' ORDER BY product_id LIMIT 1),
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 ORDER BY product_id LIMIT 1 OFFSET 1)),
- 'rectangle', 'Clean straight lines for work and everyday wear.', 2),
-('Cat-eye', COALESCE(
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 AND product_title LIKE '%cat%' ORDER BY product_id LIMIT 1),
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 ORDER BY product_id LIMIT 1 OFFSET 2)),
- 'cateye', 'Upswept outer corners for a bold, stylish look.', 3),
-('Aviator', COALESCE(
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 AND product_title LIKE '%aviator%' ORDER BY product_id LIMIT 1),
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 ORDER BY product_id LIMIT 1 OFFSET 3)),
- 'aviator', 'Teardrop lenses with a double bridge; great as sunglasses.', 4),
-('Browline', COALESCE(
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 AND product_title LIKE '%brow%' ORDER BY product_id LIMIT 1),
-    (SELECT product_id FROM co_products WHERE needs_lenses = 1 AND is_service = 0 AND is_active = 1 ORDER BY product_id LIMIT 1 OFFSET 4)),
- 'browline', 'A strong top bar with a fine lower rim.', 5);
-
-INSERT INTO co_frame_options (option_group, option_label, option_value, extra_price, sort_order) VALUES
-('frame_colour',  'Black',          '#1B1B1B', 0.00, 1),
-('frame_colour',  'Navy',           '#1F2F5C', 0.00, 2),
-('frame_colour',  'Tortoise brown', '#6B3E1F', 0.00, 3),
-('frame_colour',  'Burgundy',       '#7A1F2E', 0.00, 4),
-('frame_colour',  'Gold',           '#C9A227', 0.00, 5),
-('frame_colour',  'Silver',         '#A8ADB3', 0.00, 6),
-('temple_colour', 'Black',          '#1B1B1B', 0.00, 1),
-('temple_colour', 'Navy',           '#1F2F5C', 0.00, 2),
-('temple_colour', 'Tortoise brown', '#6B3E1F', 0.00, 3),
-('temple_colour', 'Gold',           '#C9A227', 0.00, 4),
-('temple_colour', 'Silver',         '#A8ADB3', 0.00, 5),
-('size',          'Small',          'Lens width about 46-49 mm', 0.00, 1),
-('size',          'Medium',         'Lens width about 50-53 mm', 0.00, 2),
-('size',          'Large',          'Lens width about 54-57 mm', 0.00, 3),
-('tint',          'Grey',           '#4A4F55', 0.00, 1),
-('tint',          'Brown',          '#6B4A2B', 0.00, 2),
-('tint',          'Green',          '#3E5B45', 0.00, 3),
-('engraving',     'Engraving on the arm', NULL, 0.00, 1);

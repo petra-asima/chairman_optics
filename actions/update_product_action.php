@@ -4,10 +4,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/product.php');
-}
+require_post('views/admin/product.php');
 
 // Only Receptionists (and the Admin) manage products
 require_staff(['Receptionist']);
@@ -18,10 +15,7 @@ if (empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     redirect('views/admin/product.php');
 }
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/admin/product.php');
-}
+require_csrf('views/admin/product.php');
 
 $productId = (int) ($_POST['product_id'] ?? 0);
 $formPage  = 'views/admin/product_form.php?id=' . $productId;
@@ -35,6 +29,7 @@ $data = [
     'product_keywords' => trim($_POST['product_keywords'] ?? ''),
     'product_colour'   => trim($_POST['product_colour'] ?? ''),
     'product_gender'   => $_POST['product_gender'] ?? '',
+    'library_image'    => is_string($_POST['library_image'] ?? null) ? $_POST['library_image'] : '',
     'reorder_level'    => trim($_POST['reorder_level'] ?? ''),
     'is_service'       => isset($_POST['is_service']) ? '1' : '0',
     'needs_lenses'     => isset($_POST['needs_lenses']) ? '1' : '0',

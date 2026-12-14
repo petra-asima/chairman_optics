@@ -20,7 +20,7 @@ require __DIR__ . '/../layout/admin_header.php';
 <div class="admin-toolbar">
     <form method="GET" action="" class="admin-filters">
         <label for="year">Year</label>
-        <select id="year" name="year" onchange="this.form.submit()">
+        <select id="year" name="year" data-auto-submit>
             <?php foreach ($view['years'] as $y): ?>
                 <option value="<?= $y ?>" <?= $y === $view['year'] ? 'selected' : '' ?>><?= $y ?></option>
             <?php endforeach; ?>

@@ -3,10 +3,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PatientController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/patients.php');
-}
+require_post('views/admin/patients.php');
 
 // Receptionists and Optometrists (and the Admin) work with patients
 require_staff(['Receptionist', 'Optometrist']);
@@ -14,10 +11,7 @@ require_staff(['Receptionist', 'Optometrist']);
 $patientId = (int) ($_POST['patient_id'] ?? 0);
 $formPage  = 'views/admin/patient_form.php?id=' . $patientId;
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($formPage);
-}
+require_csrf($formPage);
 
 $data = [
     'patient_fname'   => trim($_POST['patient_fname'] ?? ''),

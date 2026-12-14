@@ -5,13 +5,13 @@ require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 
 // POST only
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/register.php');
-}
+require_post('views/register.php');
 
 // Reject forms that did not come from our own page
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
+require_csrf('views/register.php');
+
+if (form_limit_reached('register', 30, 3600)) {
+    set_flash('error', 'Too many tries. Please wait a while and try again.');
     redirect('views/register.php');
 }
 

@@ -28,7 +28,6 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1>Book an Eye Exam</h1>
-        <p>Choose a day and time that suits you. Our optometrist will see you at <?= e(SITE_ADDRESS) ?>.</p>
     </div>
 </section>
 
@@ -39,7 +38,7 @@ require __DIR__ . '/layout/header.php';
         <div class="booking-box booking-login">
             <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
             <h2>Please log in to book</h2>
-            <p>We use your account details to confirm your appointment and contact you if anything changes.</p>
+            <p>We need your details to confirm the appointment.</p>
             <p>
                 <a href="<?= url('views/login.php') ?>" class="btn btn-primary">Log In</a>
                 <a href="<?= url('views/register.php') ?>" class="btn btn-outline-site">Create an Account</a>

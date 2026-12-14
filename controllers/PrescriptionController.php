@@ -15,6 +15,7 @@
 require_once __DIR__ . '/../classes/PrescriptionClass.php';
 require_once __DIR__ . '/../classes/ProductClass.php';
 require_once __DIR__ . '/../classes/CartClass.php';
+require_once __DIR__ . '/CartController.php';
 require_once __DIR__ . '/../classes/PatientClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 require_once __DIR__ . '/ExamController.php';
@@ -65,13 +66,20 @@ class PrescriptionController
 
     /**
      * A frame customers can order with lenses, or false.
-     * It must be in the shop, in stock and able to take lenses.
+     * It must be in the shop, in stock and able to take lenses, and if it
+     * comes in colours, at least one colour must be in stock.
+     * The frame's colours are added as 'colours'.
      * @return array|false
      */
     public function getLensFrame(int $productId)
     {
         $frame = $this->product->getShopProductById($productId);
         if (!$frame || (int) $frame['needs_lenses'] !== 1 || (int) $frame['product_stock'] < 1) {
+            return false;
+        }
+        $frame['colours'] = (new ProductColourClass())->getColours($productId);
+        if (!empty($frame['colours'])
+            && empty(array_filter($frame['colours'], fn($c) => (int) $c['in_stock'] === 1))) {
             return false;
         }
         return $frame;
@@ -122,8 +130,8 @@ class PrescriptionController
 
     /**
      * Check the form and put the pair of glasses in the customer's cart.
-     * @param array $data  product_id, lens_type_id, lens_coating_id, rx_choice ('saved' or
-     *                     'upload'), saved_rx_id, rx_notes
+     * @param array $data  product_id, colour_id (0 if the frame has no colours), lens_type_id,
+     *                     lens_coating_id, rx_choice ('saved' or 'upload'), saved_rx_id, rx_notes
      * @param array $file  $_FILES['prescription_file'] (or an empty array)
      * @return array ['success' => true, 'message' => ...] or ['success' => false, 'errors' => [...]]
      */
@@ -135,6 +143,14 @@ class PrescriptionController
         }
 
         $errors  = [];
+
+        // The frame's colour, if it comes in colours
+        $colourChoice = (new CartController())->checkColour((int) $frame['product_id'], (int) $data['colour_id']);
+        if ($colourChoice['error'] !== '') {
+            $errors['colour_id'] = $colourChoice['error'];
+        }
+        $colour = $colourChoice['colour'];
+
         $choices = $this->getLensChoices();
         $types   = array_column($choices['lens_types'], null, 'lens_id');
         $coats   = array_column($choices['coatings'], null, 'lens_id');
@@ -170,7 +186,8 @@ class PrescriptionController
 
         $owner  = ['customer_id' => $customerId, 'guest_key' => null];
         $cartId = (new CartClass())->addLensItem($owner, (int) $frame['product_id'], $lensTypeId,
-                                                 $coatingId !== 0 ? $coatingId : null, $rxId);
+                                                 $coatingId !== 0 ? $coatingId : null, $rxId,
+                                                 $colour !== null ? (int) $colour['colour_id'] : null);
         if ($cartId === false) {
             // Undo the upload, so no file is left without a cart line
             if ($saved !== null) {
@@ -181,14 +198,14 @@ class PrescriptionController
 
         $lensPrice = (float) $types[$lensTypeId]['lens_price'] + ($coatingId !== 0 ? (float) $coats[$coatingId]['lens_price'] : 0.0);
         return ['success' => true,
-                'message' => $frame['product_title'] . ' with ' . $types[$lensTypeId]['lens_name'] . ' lenses ('
+                'message' => $frame['product_title'] . ($colour !== null ? ' in ' . $colour['colour_name'] : '')
+                           . ' with ' . $types[$lensTypeId]['lens_name'] . ' lenses ('
                            . money((float) $frame['product_price'] + $lensPrice) . ') was added to your cart.'
                            . ($saved !== null ? ' Our optometrist will check your prescription before the lenses are made.' : '')];
     }
 
     // =================================================================
-    // The prescription part of an order, shared by the prescription
-    // order form and the "Design Your Glasses" customiser
+    // The prescription part of an order
     // =================================================================
 
     /**

@@ -5,6 +5,7 @@
 //  - every change is checked against the owner (see cart_owner() in core.php)
 require_once __DIR__ . '/../classes/CartClass.php';
 require_once __DIR__ . '/../classes/ProductClass.php';
+require_once __DIR__ . '/../classes/ProductColourClass.php';
 
 class CartController
 {
@@ -37,10 +38,33 @@ class CartController
     }
 
     /**
+     * Check the colour a customer picked for a product.
+     * A product with no colours needs none (colour is null). A product
+     * with colours needs one of its own colours that is in stock.
+     * @return array ['colour' => the colour row or null, 'error' => message or '']
+     */
+    public function checkColour(int $productId, int $colourId): array
+    {
+        $colours = (new ProductColourClass())->getColours($productId);
+        if (empty($colours)) {
+            return ['colour' => null, 'error' => ''];
+        }
+        foreach ($colours as $colour) {
+            if ((int) $colour['colour_id'] === $colourId) {
+                return (int) $colour['in_stock'] === 1
+                    ? ['colour' => $colour, 'error' => '']
+                    : ['colour' => null, 'error' => 'Sorry, ' . $colour['colour_name'] . ' is sold out. Please choose another colour.'];
+            }
+        }
+        return ['colour' => null, 'error' => 'Please choose a colour.'];
+    }
+
+    /**
      * Add a product to the cart (or add to the quantity already there).
+     * @param int $colourId  the colour picked (0 for a product with no colours)
      * @return array ['success' => bool, 'message' => text]
      */
-    public function addToCart(array $owner, int $productId, string $qtyText): array
+    public function addToCart(array $owner, int $productId, string $qtyText, int $colourId = 0): array
     {
         // getShopProductById only returns products customers may buy
         $product = $this->product->getShopProductById($productId);
@@ -53,13 +77,21 @@ class CartController
             return ['success' => false, 'message' => 'Sorry, ' . $product['product_title'] . ' is out of stock.'];
         }
 
+        $choice = $this->checkColour($productId, $colourId);
+        if ($choice['error'] !== '') {
+            return ['success' => false, 'message' => $choice['error']];
+        }
+        $colour   = $choice['colour'];
+        $chosenId = $colour !== null ? (int) $colour['colour_id'] : null;
+        $title    = $product['product_title'] . ($colour !== null ? ' in ' . $colour['colour_name'] : '');
+
         $qty = filter_var($qtyText, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::maxQty()]]);
         if ($qty === false) {
             return ['success' => false, 'message' => 'Please choose a quantity from 1 to ' . self::maxQty() . '.'];
         }
 
         $max      = $this->maxForStock($stock);
-        $existing = $this->cart->findItem($owner, $productId);
+        $existing = $this->cart->findItem($owner, $productId, $chosenId);
 
         if ($existing) {
             $wanted = (int) $existing['qty'] + $qty;
@@ -67,7 +99,7 @@ class CartController
 
             if ((int) $existing['qty'] >= $max) {
                 return ['success' => false,
-                        'message' => 'You already have the most we can sell of ' . $product['product_title'] . ' (' . $max . ').'];
+                        'message' => 'You already have the most we can sell of ' . $title . ' (' . $max . ').'];
             }
             if (!$this->cart->updateQty($owner, (int) $existing['cart_id'], $newQty)) {
                 return ['success' => false, 'message' => "We couldn't update your cart. Please try again."];
@@ -75,7 +107,7 @@ class CartController
         } else {
             $newQty = min($qty, $max);
             $wanted = $qty;
-            if (!$this->cart->addItem($owner, $productId, $newQty)) {
+            if (!$this->cart->addItem($owner, $productId, $newQty, $chosenId)) {
                 return ['success' => false, 'message' => "We couldn't add that to your cart. Please try again."];
             }
         }
@@ -83,9 +115,9 @@ class CartController
         // Tell the customer if they got fewer than they asked for
         if ($newQty < $wanted) {
             return ['success' => true,
-                    'message' => 'Only ' . $max . ' of ' . $product['product_title'] . ' can be bought, so your cart now has ' . $newQty . '.'];
+                    'message' => 'Only ' . $max . ' of ' . $title . ' can be bought, so your cart now has ' . $newQty . '.'];
         }
-        return ['success' => true, 'message' => $product['product_title'] . ' was added to your cart.'];
+        return ['success' => true, 'message' => $title . ' was added to your cart.'];
     }
 
     /**
@@ -108,10 +140,6 @@ class CartController
         // A pair of prescription glasses is made for one prescription, so it stays at 1
         if ($item['lens_type_id'] !== null && $qty !== 1) {
             return ['success' => false, 'message' => 'Prescription glasses are one pair per line. To order another pair, add it from the product page.'];
-        }
-        // So does a custom design: each pair is made to its own design
-        if ($item['custom_spec'] !== null && $qty !== 1) {
-            return ['success' => false, 'message' => 'Each custom design is one pair. To order another pair, design it again.'];
         }
 
         $max = $this->maxForStock((int) $item['product_stock']);
@@ -147,11 +175,9 @@ class CartController
      *   available  - false if the product was hidden or sold out after it was added
      *   max_qty    - the most the customer can choose
      *   has_lenses - true for a pair of prescription glasses
-     *   is_custom  - true for a "Design Your Glasses" design
+     *   colour_name, colour_hex, colour_image - the colour picked (null if the product has no colours)
      *   lens_price - lens type + coating, per pair, at today's prices
-     *   custom_price - a design's extras, worked out again from the database
-     *   design     - a design with today's names and prices (null if not custom)
-     *   line_total - (price + lens price + extras) x quantity (0 when not available)
+     *   line_total - (price + lens price) x quantity (0 when not available)
      *   problem    - a message to show on the line, or ''
      * Lines that are not available are left out of the subtotal.
      * @return array items, subtotal, item_count, has_problems
@@ -179,10 +205,7 @@ class CartController
             $item['available']  = (int) $item['is_active'] === 1 && (int) $item['is_service'] === 0 && $stock > 0;
             $item['max_qty']    = $this->maxForStock($stock);
             $item['has_lenses'] = $item['lens_type_id'] !== null;
-            $item['is_custom']  = $item['custom_spec'] !== null;
             $item['lens_price'] = 0.0;
-            $item['custom_price'] = 0.0;   // never the saved value: worked out again below
-            $item['design']     = null;
             $item['line_total'] = 0.0;
             $item['problem']    = '';
 
@@ -190,6 +213,13 @@ class CartController
                 $item['problem'] = (int) $item['is_active'] !== 1
                     ? 'This product is no longer sold online. Please remove it.'
                     : 'Out of stock. Please remove it.';
+                $hasProblems = true;
+                continue;
+            }
+
+            // A product sold in colours needs a colour that is still offered
+            $item['problem'] = $this->colourProblem($item);
+            if ($item['problem'] !== '') {
                 $hasProblems = true;
                 continue;
             }
@@ -203,20 +233,6 @@ class CartController
                 }
             }
 
-            // A custom design: check every choice and work out its price
-            // again from the database (never trust the saved price)
-            if ($item['is_custom']) {
-                $check = $this->customiser()->checkCartDesign($item);
-                $item['design'] = $check['spec'];
-                if ($check['problem'] !== '') {
-                    $item['problem'] = $check['problem'];
-                    $hasProblems = true;
-                    continue;
-                }
-                $item['custom_price'] = $check['extras'];
-                $item['lens_price']  += $check['coating_price'];   // a coating on non-prescription lenses
-            }
-
             if ($qty > $item['max_qty']) {
                 $item['problem'] = 'Only ' . $item['max_qty'] . ' available. Please lower the quantity.';
                 $hasProblems = true;
@@ -226,7 +242,7 @@ class CartController
                 $hasProblems = true;
             }
 
-            $item['line_total'] = ((float) $item['product_price'] + $item['lens_price'] + $item['custom_price']) * $qty;
+            $item['line_total'] = ((float) $item['product_price'] + $item['lens_price']) * $qty;
             $subtotal  += $item['line_total'];
             $itemCount += $qty;
         }
@@ -238,6 +254,25 @@ class CartController
             'item_count'   => $itemCount,
             'has_problems' => $hasProblems,
         ];
+    }
+
+    /**
+     * Is the colour on a cart line still one we sell? Staff may have
+     * deleted it, marked it sold out, or added colours after it was added.
+     * @return string  a message for the cart line, or '' when all is fine
+     */
+    private function colourProblem(array $item): string
+    {
+        if ((int) $item['colour_count'] === 0) {
+            return '';   // the product has no colours to choose from
+        }
+        if ($item['colour_id'] === null || $item['colour_name'] === null) {
+            return 'Please remove this and add it again with the colour you want.';
+        }
+        if ((int) $item['colour_in_stock'] !== 1) {
+            return $item['colour_name'] . ' is sold out. Please remove it or choose another colour.';
+        }
+        return '';
     }
 
     /**
@@ -262,17 +297,6 @@ class CartController
             return 'The prescription for this pair is missing. Please remove it and add it again.';
         }
         return '';
-    }
-
-    /** The customiser, loaded only when the cart has a custom design. */
-    private function customiser(): CustomiserController
-    {
-        static $customiser = null;
-        if ($customiser === null) {
-            require_once __DIR__ . '/CustomiserController.php';
-            $customiser = new CustomiserController();
-        }
-        return $customiser;
     }
 
     /** Number of items for the header badge (0 for a guest with no cart). */

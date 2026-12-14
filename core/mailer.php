@@ -1,5 +1,5 @@
 <?php
-// Sends one email with PHPMailer (lib/PHPMailer, version 7.2.0, LGPL licence).
+// Sends one email with PHPMailer (lib/PHPMailer, version 7.5.0, LGPL licence).
 // Settings come from core/mail_keys.php (see core/mail_keys.sample.php).
 //
 // send_email() never throws and never stops the page: a failed email is

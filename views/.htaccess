@@ -1,0 +1,4 @@
+# Parts of other pages. Never opened directly in a browser.
+<FilesMatch "^(home|invoice)\.php$">
+    Require all denied
+</FilesMatch>

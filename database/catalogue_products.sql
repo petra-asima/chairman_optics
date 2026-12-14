@@ -137,21 +137,3 @@ FROM (
 ) AS x
 JOIN co_products p ON p.product_title = x.title
 WHERE NOT EXISTS (SELECT 1 FROM co_product_images i WHERE i.image_path = x.image_path);
-
--- ---------------------------------------------------------------------
--- Design Your Glasses: link each style to the shop's own frame of that
--- shape (replacing a link to a sample frame, or no link).
--- [Change these on Frame Designer if the owner prefers other frames.]
--- ---------------------------------------------------------------------
-UPDATE co_frame_styles s
-JOIN co_products p ON p.product_title = CASE s.svg_key
-        WHEN 'round'     THEN 'Burgundy Clear Round Frame'
-        WHEN 'rectangle' THEN 'Bold Black Square Frame'
-        WHEN 'cateye'    THEN 'Gold and Clear Cat-Eye Frame'
-        WHEN 'aviator'   THEN 'Grey Aviator Frame'
-        WHEN 'browline'  THEN 'Red and Black Metal Browline Frame'
-    END
-LEFT JOIN co_products current_frame ON current_frame.product_id = s.product_id
-SET s.product_id = p.product_id
-WHERE s.style_name IN ('Round', 'Rectangle', 'Cat-eye', 'Aviator', 'Browline')
-  AND (s.product_id IS NULL OR current_frame.product_keywords LIKE 'sample%');

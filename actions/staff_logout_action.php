@@ -17,4 +17,4 @@ clear_staff_session();
 session_regenerate_id(true);
 
 set_flash('success', 'You have been logged out.');
-redirect('views/admin/login.php');
+redirect('views/login.php');

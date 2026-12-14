@@ -1,0 +1,1622 @@
+/* =====================================================================
+   E-COMMERCE FEATURES: online visits, chatbot, reviews, wishlist,
+   compare, gallery, sharing, video, insights
+   ===================================================================== */
+
+/* ---------- In person or online (booking forms) ---------- */
+.visit-type {
+    border: 0;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.visit-type legend {
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.visit-type .choice-card strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.visit-type .choice-card strong .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--blue);
+}
+
+.appt-online {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+
+.appt-online .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.appt-online .badge .material-symbols-outlined {
+    font-size: 16px;
+}
+
+/* ---------- Stars ---------- */
+.stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.stars-icons,
+.review-stars {
+    color: #B54708;  /* the site's warning amber: 5.2:1 on white */
+    letter-spacing: 1px;
+}
+
+.stars-empty {
+    color: #5F8AA6;
+    opacity: 0.45;
+}
+
+.stars-text {
+    color: var(--muted);
+}
+
+.product-card .stars {
+    margin-top: 4px;
+}
+
+/* ---------- Product page: gallery, actions, share ---------- */
+.product-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gallery-thumbs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gallery-thumb {
+    display: block;
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+    border: 2px solid #E5EDF3;
+    border-radius: 10px;
+    background: var(--white);
+}
+
+.gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.gallery-thumb.is-active,
+.gallery-thumb:hover {
+    border-color: var(--blue);
+}
+
+.product-rating a {
+    text-decoration: none;
+}
+
+.product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 10px;
+}
+
+.product-actions form {
+    margin: 0;
+}
+
+.product-actions .btn,
+.share-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.product-compare-link {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.share-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin: 6px 0 18px;
+    font-size: 14px;
+}
+
+.share-label {
+    color: var(--muted);
+}
+
+.share-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.share-link .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* ---------- Product page layout: photos on the left, buying on the right ---------- */
+.product-detail {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 40px;
+}
+
+.breadcrumb li + li::before {
+    content: '\203A';  /* › */
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Thumbnails in a column to the left of the big photo */
+.product-gallery.has-thumbs {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.product-gallery.has-thumbs .gallery-thumbs {
+    order: -1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+
+.product-gallery.has-thumbs .gallery-thumb {
+    width: 88px;
+    height: 88px;
+    border-radius: 12px;
+}
+
+.product-detail-image {
+    position: relative;
+    border-radius: 20px;
+    border: 1px solid #EEF2F7;
+}
+
+.pd-new-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Name, with the wishlist heart on the right */
+.pd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.pd-head .product-card-brand {
+    margin: 0 0 4px;
+}
+
+.product-detail-info .pd-head h1 {
+    font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.15;
+    margin: 0 0 14px;
+}
+
+.pd-wish {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.pd-wish-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--navy);
+    box-shadow: 0 4px 14px rgba(11, 42, 91, 0.10);
+    cursor: pointer;
+}
+
+.pd-wish-button:hover {
+    border-color: var(--blue);
+}
+
+.pd-wish-button.is-saved {
+    color: var(--error);
+}
+
+/* Key facts as coloured tags (the words carry the meaning, not the colour) */
+.pd-tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.pd-tag {
+    padding: 3px 14px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pd-tag-purple {
+    color: #6B2FA3;
+    background: #F6F0FC;
+    border-color: #E4D3F5;
+}
+
+.pd-tag-amber {
+    color: #8A4200;
+    background: #FFF8EB;
+    border-color: #F8DFB0;
+}
+
+.pd-tag-blue {
+    color: var(--blue-dark);
+    background: var(--light-blue);
+    border-color: var(--pale-blue);
+}
+
+.pd-tag-green {
+    color: var(--success);
+    background: var(--success-bg);
+    border-color: #B7E4C7;
+}
+
+.product-detail-info .product-detail-price {
+    color: var(--navy);
+    font-size: 32px;
+    margin-bottom: 6px;
+}
+
+.pd-price-from {
+    margin-right: 4px;
+}
+
+/* Colour on the left, stock on the right */
+.pd-option-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.pd-option-row .colour-picker {
+    margin: 0;
+}
+
+.pd-option-row .colour-picker legend {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.pd-option-row .colour-picker legend strong {
+    font-style: italic;
+    font-weight: 500;
+}
+
+.pd-option-row .stock-status {
+    margin: 0 0 0 auto;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* The chosen colour: a ring around it and a tick on the dot */
+.colour-option:has(.colour-radio:checked) {
+    box-shadow: 0 0 0 2px var(--blue);
+}
+
+.colour-option:has(.colour-radio:checked) .colour-dot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 30%;
+    height: 50%;
+    border: solid var(--white);
+    border-width: 0 3px 3px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7));
+}
+
+.pd-divider {
+    border: 0;
+    border-top: 1px solid #E5EDF3;
+    margin: 22px 0;
+}
+
+.product-detail-info .add-to-cart {
+    margin: 0;
+}
+
+.pd-qty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.pd-qty label {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.pd-qty .qty-input {
+    padding: 8px;
+}
+
+/* Add to Cart and Buy Now side by side, then WhatsApp across the width */
+.pd-buy-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.pd-buy-buttons .btn,
+.pd-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.pd-whatsapp {
+    width: 100%;
+    margin-top: 12px;
+    background: #EAFBF1;
+    border-color: #9FE3BC;
+    color: #0B6B33;
+}
+
+.pd-whatsapp:hover {
+    background: #D3F5E1;
+    color: #08552A;
+}
+
+.pd-sold-out-note {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--error-bg);
+    color: var(--error);
+    font-weight: 600;
+}
+
+/* ---------- Product page tabs: Specifications & Size, Description, Reviews ---------- */
+.pd-tabs {
+    margin-top: 56px;
+}
+
+.pd-tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 24px;
+    padding: 5px;
+    border-radius: 12px;
+    background: #EEF2F7;
+}
+
+.pd-tablist[hidden],
+.pd-panel[hidden] {
+    display: none;
+}
+
+.pd-tab {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.pd-tab:hover {
+    color: var(--navy);
+}
+
+.pd-tab.is-active {
+    background: var(--white);
+    color: var(--navy);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(12, 43, 99, 0.12);
+}
+
+.pd-panel {
+    padding: 32px 36px;
+    border: 1px solid #E5EDF3;
+    border-radius: 16px;
+    background: var(--white);
+}
+
+/* Without JavaScript the panels are stacked */
+.pd-panel + .pd-panel {
+    margin-top: 24px;
+}
+
+.pd-tabs.is-tabbed .pd-panel + .pd-panel {
+    margin-top: 0;
+}
+
+.pd-panel h2 {
+    font-size: 24px;
+    margin: 0 0 20px;
+}
+
+.pd-tabs .product-reviews {
+    margin-top: 0;
+    padding-top: 32px;
+    border-top: 1px solid #E5EDF3;
+}
+
+.pd-tabs.is-tabbed .product-reviews + .pd-panel,
+.pd-tabs .pd-panel + .product-reviews {
+    margin-top: 0;
+}
+
+.pd-tabs:not(.is-tabbed) .pd-panel + .product-reviews {
+    margin-top: 24px;
+}
+
+.pd-spec-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pd-spec-table th,
+.pd-spec-table td {
+    padding: 18px 24px;
+    border-bottom: 1px solid #E5EDF3;
+    text-align: left;
+}
+
+.pd-spec-table thead th {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.pd-spec-table tbody th {
+    color: var(--navy);
+    font-weight: 500;
+}
+
+.pd-spec-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.pd-size-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.pd-size-tip .material-symbols-outlined {
+    color: var(--blue);
+}
+
+.pd-features-heading {
+    font-size: 18px;
+    margin: 28px 0 14px;
+}
+
+.pd-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px 32px;
+    margin: 0;
+}
+
+.pd-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pd-feature dt {
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: #EEF2F7;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pd-feature dd {
+    margin: 0;
+}
+
+/* "You Might Also Like" with "Shop All Products" on the right */
+.related-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.related-products .related-head h2 {
+    margin: 0;
+    font-size: 30px;
+}
+
+/* Staff: Edit product > Frame details */
+.form-row.spec-admin-row {
+    grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+}
+
+@media (max-width: 800px) {
+    .product-detail {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    /* Thumbnails go under the big photo, in a row */
+    .product-gallery.has-thumbs {
+        grid-template-columns: 1fr;
+    }
+
+    .product-gallery.has-thumbs .gallery-thumbs {
+        order: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .product-gallery.has-thumbs .gallery-thumb {
+        width: 72px;
+        height: 72px;
+    }
+
+    .pd-panel {
+        padding: 20px;
+    }
+
+    .pd-spec-table th,
+    .pd-spec-table td {
+        padding: 12px 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pd-buy-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .pd-option-row {
+        flex-direction: column;
+    }
+
+    .pd-option-row .stock-status {
+        margin-left: 0;
+    }
+}
+
+/* ---------- Reviews ---------- */
+.product-reviews {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid #E5EDF3;
+    scroll-margin-top: 110px;
+}
+
+.reviews-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.review-list {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+}
+
+.review {
+    padding: 16px 0;
+    border-bottom: 1px solid #E5EDF3;
+}
+
+.review-stars {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.review-stars strong {
+    margin-left: 8px;
+    font-size: 15px;
+    color: var(--navy);
+    letter-spacing: 0;
+}
+
+.review-text {
+    margin-bottom: 6px;
+}
+
+.review-who {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.review-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+}
+
+.review-form {
+    max-width: 620px;
+}
+
+/* Star picker: five radio buttons shown as stars. They are written 5 to 1
+   and shown in reverse, so hovering a star lights up the ones before it
+   too (a pure CSS technique; no JavaScript needed). */
+.rating-input {
+    border: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.rating-input legend {
+    width: 100%;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+}
+
+.rating-input input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.rating-input label {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1;
+    color: #C9D4E0;
+    cursor: pointer;
+}
+
+.rating-input input:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+    color: #B54708;
+}
+
+.rating-input input:focus-visible + label {
+    outline: 3px solid var(--pale-blue);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ---------- Compare ---------- */
+.compare-page {
+    padding-top: 32px;
+    padding-bottom: 60px;
+}
+
+.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #E5EDF3;
+    text-align: left;
+    vertical-align: top;
+    min-width: 200px;
+}
+
+.compare-table tbody th {
+    min-width: 150px;
+    color: var(--navy);
+    background: var(--light-blue);
+}
+
+.compare-product {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.compare-product img {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: #F8FAFC;
+    border-radius: 10px;
+}
+
+.compare-remove {
+    display: inline-block;
+    margin-left: 8px;
+}
+
+/* ---------- Saved items ---------- */
+.saved-list {
+    list-style: none;
+    margin: 0 0 32px;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.saved-item {
+    display: grid;
+    grid-template-columns: 88px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 18px;
+}
+
+.saved-image img {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+}
+
+.saved-info h2 {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.saved-info p {
+    margin: 0;
+}
+
+/* ---------- Extra photos on the product form ---------- */
+.extra-photo-list {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.extra-photo-list img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border: 1px solid #E5EDF3;
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+/* ---------- Video on the Services page ---------- */
+.video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 6px 0 18px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--navy);
+}
+
+.video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* ---------- Staff: reviews and insights ---------- */
+.review-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.review-actions form {
+    margin: 0;
+}
+
+.insight-panels {
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+
+.chatbot-launcher {
+    gap: 8px;
+    padding: 0 20px 0 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.chatbot-panel {
+    border: 1px solid #E5EDF3;
+}
+
+.chatbot-head div {
+    flex: 1;
+}
+
+.chatbot-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
+}
+
+.chatbot-close:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.chatbot-typing {
+    color: var(--muted);
+}
+
+.chatbot-chip:hover {
+    border-color: var(--blue);
+}
+
+@media (max-width: 560px) {
+    .chatbot-launcher {
+        padding: 0;
+    }
+
+    .saved-item {
+        grid-template-columns: 64px 1fr;
+    }
+
+    .saved-item form {
+        grid-column: 2;
+    }
+
+    .saved-image img {
+        width: 64px;
+        height: 64px;
+    }
+}
+
+.chatbot-typing {
+    font-style: normal;
+}
+
+.chatbot-link {
+    margin: 0;
+}
+
+.chatbot.is-open .chatbot-launcher {
+    display: flex;
+}
+
+.chatbot-options {
+    flex-wrap: nowrap;
+}
+
+/* ---------- The "Ask us" assistant ---------- */
+
+/* Laid out like a standard website chat (WhatsApp Business, Intercom):
+   a round button in the corner, a chat window above it with a header,
+   message bubbles with an avatar and time, suggested replies and a
+   message box. On small phones the window fills the screen. */
+.chatbot {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    font-family: 'Inter', Arial, sans-serif;
+}
+
+/* Round launcher button: chat icon when closed, X when open */
+.chatbot-launcher {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    box-shadow: 0 10px 28px rgba(11, 90, 151, 0.45);
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.chatbot-launcher:hover {
+    background: var(--blue-dark);
+    transform: scale(1.06);
+}
+
+.chatbot-launcher:focus-visible {
+    outline: 3px solid var(--cyan);
+    outline-offset: 3px;
+}
+
+.chatbot-launcher .material-symbols-outlined {
+    font-size: 30px;
+}
+
+.chatbot-icon-close,
+.chatbot.is-open .chatbot-icon-chat {
+    display: none;
+}
+
+.chatbot.is-open .chatbot-icon-close {
+    display: block;
+}
+
+/* Small "Need help?" note beside the button, shown once per visit */
+.chatbot-teaser {
+    position: absolute;
+    right: 0;
+    bottom: 74px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 250px;
+    padding: 12px 10px 12px 14px;
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: 14px 14px 4px 14px;
+    box-shadow: 0 12px 30px rgba(2, 18, 53, 0.18);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    animation: chat-pop 0.25s ease-out;
+}
+
+.chatbot-teaser[hidden] {
+    display: none;
+}
+
+.chatbot-teaser button.chatbot-teaser-open {
+    flex: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chatbot-teaser strong {
+    display: block;
+    color: var(--navy);
+}
+
+.chatbot-teaser-close {
+    display: flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.chatbot-teaser-close:hover {
+    background: var(--light-blue);
+    color: var(--navy);
+}
+
+.chatbot-teaser-close .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* The chat window */
+.chatbot-panel {
+    position: absolute;
+    right: 0;
+    bottom: 76px;
+    display: flex;
+    flex-direction: column;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    height: min(600px, calc(100vh - 120px));
+    background: var(--white);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(2, 18, 53, 0.28);
+    overflow: hidden;
+    transform-origin: bottom right;
+    animation: chat-pop 0.2s ease-out;
+}
+
+.chatbot-panel[hidden] {
+    display: none;
+}
+
+@keyframes chat-pop {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Header: avatar, name, online status, restart and close */
+.chatbot-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 12px 16px 18px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--navy) 100%);
+    color: var(--white);
+}
+
+.chatbot-avatar {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--white);
+    object-fit: contain;
+}
+
+.chatbot-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* Green "online" dot on the avatar */
+.chatbot-avatar-wrap::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 1px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    background: #22C55E;
+}
+
+.chatbot-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.chatbot-head h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--white);
+}
+
+.chatbot-head p {
+    margin: 0;
+    font-size: 13px;
+    color: #DCEEF5;
+}
+
+.chatbot-head-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
+}
+
+.chatbot-head-btn:hover,
+.chatbot-head-btn:focus-visible {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.chatbot-head-btn .material-symbols-outlined {
+    font-size: 22px;
+}
+
+/* Conversation */
+.chatbot-log {
+    flex: 1;
+    margin: 0;
+    padding: 16px 14px 8px;
+    list-style: none;
+    overflow-y: auto;
+    background: #F4F7FA;
+    scroll-behavior: smooth;
+}
+
+.chatbot-day {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.chatbot-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.chatbot-row.chatbot-you {
+    flex-direction: row-reverse;
+}
+
+.chatbot-row-avatar {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    border: 1px solid #E5EDF3;
+    border-radius: 50%;
+    background: var(--white);
+    object-fit: contain;
+}
+
+.chatbot-stack {
+    display: flex;
+    flex-direction: column;
+    max-width: 78%;
+}
+
+.chatbot-you .chatbot-stack {
+    align-items: flex-end;
+}
+
+.chatbot-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-line;  /* keeps line breaks in the answers */
+    overflow-wrap: anywhere;
+}
+
+.chatbot-bot .chatbot-bubble {
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(2, 18, 53, 0.05);
+}
+
+.chatbot-you .chatbot-bubble {
+    background: var(--blue);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+}
+
+.chatbot-time {
+    margin-top: 4px;
+    padding: 0 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Links in an answer: buttons under the bubble */
+.chatbot-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.chatbot-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--pale-blue);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.chatbot-link:hover,
+.chatbot-link:focus-visible {
+    background: var(--light-blue);
+    border-color: var(--blue);
+    color: var(--navy);
+}
+
+.chatbot-link .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* "Typing" dots */
+.chatbot-dots {
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px;
+}
+
+.chatbot-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94A3B8;
+    animation: chat-dot 1.2s infinite ease-in-out;
+}
+
+.chatbot-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.chatbot-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes chat-dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30%           { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Suggested replies: one scrolling row above the message box */
+.chatbot-options {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    overflow-x: auto;
+    background: #F4F7FA;
+    scrollbar-width: thin;
+}
+
+.chatbot-options:empty {
+    display: none;
+}
+
+.chatbot-chip {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border: 1px solid var(--blue);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.chatbot-chip:hover,
+.chatbot-chip:focus-visible {
+    background: var(--blue);
+    color: var(--white);
+}
+
+/* Message box */
+.chatbot-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid #E5EDF3;
+    background: var(--white);
+}
+
+.chatbot-form input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #F1F5F9;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.chatbot-form input:focus {
+    border-color: var(--blue);
+    background: var(--white);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(11, 90, 151, 0.15);
+}
+
+.chatbot-send {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+.chatbot-send:hover {
+    background: var(--blue-dark);
+}
+
+.chatbot-send:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.chatbot-send .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.chatbot-note {
+    margin: 0;
+    padding: 0 12px 10px;
+    background: var(--white);
+    color: var(--muted);
+    font-size: 11.5px;
+    text-align: center;
+}
+
+/* With the assistant in the corner, message notices sit above its button */
+body.has-chatbot .toast-region {
+    bottom: 100px;
+}
+
+/* High contrast: stronger borders and darker text */
+html.high-contrast .chatbot-bot .chatbot-bubble,
+html.high-contrast .chatbot-link,
+html.high-contrast .chatbot-chip,
+html.high-contrast .chatbot-form input {
+    border-color: var(--navy);
+}
+
+html.high-contrast .chatbot-time,
+html.high-contrast .chatbot-note,
+html.high-contrast .chatbot-day {
+    color: var(--text);
+}
+
+@media (max-width: 560px) {
+    .chatbot {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    /* On phones the open chat fills the screen, like a messaging app */
+    .chatbot-panel {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .chatbot.is-open .chatbot-launcher {
+        display: none;
+    }
+
+    .chatbot-teaser {
+        width: 220px;
+    }
+}
+
+/* Link to the Accessibility page, at the bottom of the Display options menu */
+.display-more-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px -18px -18px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--control-border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--light-blue);
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.display-more-link:hover,
+.display-more-link:focus-visible {
+    background: var(--pale-blue);
+    color: var(--navy);
+}
+
+.display-more-link span:nth-child(2) {
+    flex: 1;
+    line-height: 1.3;
+}
+
+.display-more-link strong {
+    display: block;
+    font-size: 15px;
+}
+
+.display-more-link small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.display-more-link .material-symbols-outlined {
+    color: var(--blue);
+}
+
+@media print {
+    .chatbot {
+        display: none !important;
+    }
+}
+
+/* =====================================================================
+   CHATBOT ANSWERS (staff page): the "Try a question" box and the list
+   ===================================================================== */
+
+.alert-info {
+    background: var(--light-blue);
+    color: var(--navy);
+    border: 1px solid var(--pale-blue);
+}
+
+.chatbot-try h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+/* Question box and button side by side, like a search bar */
+.chatbot-try-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.chatbot-try-form input[type="text"] {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+/* The answer looks like a chat bubble, so staff see what customers see */
+.chatbot-try-result {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    background: var(--light-blue);
+}
+
+.chatbot-try-result p {
+    margin: 6px 0;
+}
+
+.chatbot-try-answer {
+    color: var(--text);
+    font-size: 15px;
+}
+
+/* A short preview of each answer under its question */
+.chatbot-answer-preview {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =====================================================================
+   BOOKING: "Send my confirmation and reminder by" (email / WhatsApp)
+   views/layout/notify_fields.php
+   ===================================================================== */
+
+.notify-choice {
+    min-inline-size: 0;
+    margin: 0 0 20px;
+    padding: 0;
+    border: none;
+}
+
+.notify-choice legend {
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.notify-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Each choice is a large, easy-to-tap box */
+.notify-option {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 2px solid #E5EDF3;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.notify-option:has(input:checked) {
+    border-color: var(--blue);
+    background: var(--light-blue);
+}
+
+.notify-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+}
+
+/* ---------- "Write a review" link on a delivered order (views/track_order.php) ---------- */
+.review-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.review-link .material-symbols-outlined {
+    font-size: 18px;
+}

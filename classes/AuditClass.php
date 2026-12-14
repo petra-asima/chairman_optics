@@ -5,6 +5,10 @@ require_once __DIR__ . '/../core/db_class.php';
 
 class AuditClass extends Database
 {
+    // Warning signs: shown together in the audit trail and on the Admin's dashboard
+    public const SECURITY_ACTIONS = ['LOGIN_FAILED', 'LOGIN_BLOCKED', 'LOGIN_LOCKED', 'ACCESS_DENIED'];
+    private const SECURITY_LIST = "('LOGIN_FAILED', 'LOGIN_BLOCKED', 'LOGIN_LOCKED', 'ACCESS_DENIED')";
+
     /**
      * Record one action.
      * @param int|null $staffId   who did it (NULL if unknown, for example a failed login)
@@ -14,7 +18,7 @@ class AuditClass extends Database
     public function log(?int $staffId, string $action, string $details = '',
                         ?string $tableName = null, ?int $recordId = null): void
     {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $ip = client_ip();
 
         try {
             $stmt = $this->conn->prepare(
@@ -55,7 +59,7 @@ class AuditClass extends Database
         }
 
         if ($f['action'] === 'SECURITY') {
-            $sql .= " AND a.action IN ('LOGIN_FAILED', 'LOGIN_BLOCKED')";
+            $sql .= ' AND a.action IN ' . self::SECURITY_LIST;
         } elseif ($f['action'] !== '') {
             $sql .= ' AND a.action = ?';
             $types .= 's';
@@ -116,9 +120,9 @@ class AuditClass extends Database
     public function countSecurityEvents(string $from, string $to): int
     {
         $stmt = $this->conn->prepare(
-            "SELECT COUNT(*) AS total FROM co_audit_log
-             WHERE action IN ('LOGIN_FAILED', 'LOGIN_BLOCKED')
-               AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+            'SELECT COUNT(*) AS total FROM co_audit_log
+             WHERE action IN ' . self::SECURITY_LIST . '
+               AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)'
         );
         $stmt->bind_param('ss', $from, $to);
         $stmt->execute();

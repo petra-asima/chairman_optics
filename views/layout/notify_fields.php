@@ -24,12 +24,10 @@ $wantWa    = $chosen ? !empty($notifyValues['notify_whatsapp']) : true;
     <div class="notify-options">
         <label class="check-label notify-option">
             <input type="checkbox" name="notify_email" value="1" <?= $wantEmail ? 'checked' : '' ?>>
-            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
             Email
         </label>
         <label class="check-label notify-option">
             <input type="checkbox" name="notify_whatsapp" value="1" <?= $wantWa ? 'checked' : '' ?>>
-            <span class="material-symbols-outlined" aria-hidden="true">chat</span>
             WhatsApp
         </label>
     </div>
@@ -37,7 +35,7 @@ $wantWa    = $chosen ? !empty($notifyValues['notify_whatsapp']) : true;
         <?php if ($notifyForStaff): ?>
             Emails go out straight away (if the patient has an email address). WhatsApp messages wait on the Messages page for you to send with one tap.
         <?php else: ?>
-            Choose one or both. The email is sent straight away; the WhatsApp message comes from our front desk during opening hours.
+            WhatsApp messages are sent during opening hours.
         <?php endif; ?>
     </p>
     <?= field_error($errors, 'notify') ?>

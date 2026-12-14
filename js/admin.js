@@ -3,12 +3,36 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ---------- Choosing a date, category or year sends its form ----------
+    document.querySelectorAll('[data-auto-submit]').forEach(function (field) {
+        field.addEventListener('change', function () { field.form.submit(); });
+    });
+
+    const staffMenu = document.querySelector('.admin-nav-disclosure');
+    if (staffMenu) {
+        const narrowScreen = window.matchMedia('(max-width: 800px)');
+        const updateStaffMenu = () => { staffMenu.open = !narrowScreen.matches; };
+        updateStaffMenu();
+        narrowScreen.addEventListener('change', updateStaffMenu);
+    }
+
     // (Forms with data-confirm are now handled by js/ui.js, which shows a
     // proper dialog on every page instead of the browser's plain box.)
 
     // ---------- Product form: preview the chosen image ----------
     var imageInput   = document.getElementById('product_image');
     var imagePreview = document.getElementById('image-preview');
+    const libraryImage = document.getElementById('library_image');
+    const libraryPreview = document.getElementById('library-image-preview');
+    if (libraryImage && libraryPreview) {
+        const showLibraryPreview = () => {
+            const photo = libraryImage.selectedOptions[0]?.dataset.preview;
+            libraryPreview.hidden = !photo;
+            if (photo) libraryPreview.src = photo;
+        };
+        libraryImage.addEventListener('change', showLibraryPreview);
+        showLibraryPreview();
+    }
 
     if (imageInput && imagePreview) {
         imageInput.addEventListener('change', function () {

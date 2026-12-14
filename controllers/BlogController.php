@@ -56,6 +56,15 @@ class BlogController
         return max(1, (int) ceil(str_word_count($body) / 200));
     }
 
+    public static function coverPath(array $post): ?string
+    {
+        $path = $post['post_image'] ?? '';
+        if (!preg_match('~^images/site/[a-z0-9-]+\.(?:jpg|webp|png)$~D', $path) || !is_file(__DIR__ . '/../' . $path)) {
+            return null;
+        }
+        return $path;
+    }
+
     // ---------- Staff ----------
 
     public function getAllPosts(): array

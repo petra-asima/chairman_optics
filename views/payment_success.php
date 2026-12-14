@@ -4,7 +4,6 @@
 // paid for in this session.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
-require_once __DIR__ . '/../controllers/CustomiserController.php';
 
 $controller = new OrderController();
 $orderId    = (int) ($_GET['order'] ?? 0);
@@ -46,10 +45,8 @@ require __DIR__ . '/layout/header.php';
             <?php foreach ($order['items'] as $item): ?>
                 <li>
                     <span>
-                        <?= e($item['product_title']) ?> &times; <?= (int) $item['qty'] ?>
-                        <?php if ($design = CustomiserController::decodeSpec($item['custom_spec'])): ?>
-                            <br><small class="muted">Your design: <?= e(CustomiserController::summary($design, $item['lens_type'], $item['lens_coating'])) ?></small>
-                        <?php elseif ($item['lens_type']): ?>
+                        <?= e($item['product_title']) ?><?= $item['colour_name'] ? ', ' . e($item['colour_name']) : '' ?> &times; <?= (int) $item['qty'] ?>
+                        <?php if ($item['lens_type']): ?>
                             <br><small class="muted">Lenses: <?= e($item['lens_type']) ?><?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?></small>
                         <?php endif; ?>
                     </span>
@@ -68,8 +65,8 @@ require __DIR__ . '/layout/header.php';
         </p>
         <?php if (!is_logged_in()): ?>
             <p class="field-hint">
-                Your receipt and invoice have been emailed to <?= e($order['guest_email']) ?>.
-                To check on your order later, use <a href="<?= url('views/track_order.php') ?>">Track an Order</a>
+                Receipt sent to <?= e($order['guest_email']) ?>.
+                You can <a href="<?= url('views/track_order.php') ?>">track your order</a>
                 with your order number and phone number.
             </p>
         <?php endif; ?>

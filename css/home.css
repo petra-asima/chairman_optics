@@ -1,0 +1,687 @@
+.clinic-home {
+    --clinic-ink: var(--navy);
+    --clinic-deep: var(--navy);
+    --clinic-link: var(--blue);
+    --clinic-accent: var(--cyan);
+    --clinic-light: var(--light-blue);
+    --clinic-paper: var(--white);
+    --clinic-line: var(--border);
+    color: var(--clinic-ink);
+    background: var(--clinic-paper);
+}
+
+.clinic-home .container:where(:not(.footer-grid, .footer-bottom)) {
+    width: min(100% - 4rem, 1120px);
+    max-width: none;
+    padding-inline: 0;
+}
+
+.clinic-home .utility-bar {
+    background: var(--clinic-light);
+}
+
+.clinic-home .utility-bar .display-toggle {
+    border-color: var(--clinic-line);
+    color: var(--clinic-ink);
+}
+
+.clinic-home .site-header {
+    margin-bottom: -5.75rem;
+    padding-block: .9rem;
+    border: 0;
+    background: transparent;
+}
+
+.clinic-home .header-bar {
+    padding: .55rem clamp(.55rem, 1.6vw, 1.4rem);
+    border: 1px solid rgb(255 255 255 / .8);
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.clinic-home .site-header .material-symbols-outlined,
+.clinic-home .utility-bar .display-toggle .material-symbols-outlined {
+    flex: 0 0 1em;
+    width: 1em;
+    overflow: hidden;
+}
+
+.clinic-home .logo-img {
+    max-width: 154px;
+}
+
+.clinic-home .header-actions .btn-primary {
+    border-color: var(--clinic-deep);
+    border-radius: 100px;
+    background: var(--clinic-deep);
+    color: #fff;
+}
+
+.clinic-home .header-actions .btn-primary:hover {
+    background: var(--clinic-link);
+}
+
+.clinic-hero {
+    --hero-surface: var(--clinic-accent);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--hero-surface);
+    color: var(--clinic-ink);
+}
+
+.clinic-hero-photo {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: -1;
+    width: 66%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+}
+
+.clinic-hero::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, var(--hero-surface) 35%,
+        color-mix(in srgb, var(--hero-surface) 88%, transparent) 45%, transparent 64%);
+    content: "";
+    pointer-events: none;
+}
+
+html.high-contrast .clinic-hero {
+    --hero-surface: var(--clinic-light);
+}
+
+.clinic-hero-inner {
+    display: grid;
+    min-height: clamp(25rem, 34vw, 31rem);
+    align-items: center;
+}
+
+.clinic-hero-copy {
+    width: min(46%, 28rem);
+    padding-block: 7.5rem 2.5rem;
+}
+
+.clinic-hero h1 {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--clinic-ink);
+    font-size: clamp(2.2rem, 3.5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -.025em;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.clinic-hero h1 em {
+    color: var(--blue-dark);
+    font-style: normal;
+}
+
+.clinic-hero-lead {
+    max-width: 38ch;
+    margin: 1rem 0 1.35rem;
+    color: var(--clinic-ink);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+}
+
+.clinic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.clinic-home .clinic-button,
+.clinic-home .clinic-button-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .55rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 100px;
+    font-size: .92rem;
+    font-weight: 600;
+    white-space: normal;
+}
+
+.clinic-home .clinic-button {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--white);
+}
+
+.clinic-home .clinic-button:hover {
+    border-color: var(--blue-dark);
+    background: var(--blue-dark);
+}
+
+.clinic-home .clinic-button-outline {
+    border-color: var(--clinic-link);
+    background: rgb(255 255 255 / .75);
+    color: var(--clinic-link);
+}
+
+.clinic-home .clinic-button-outline:hover {
+    background: var(--white);
+    color: var(--clinic-ink);
+}
+
+.clinic-hero .clinic-actions .clinic-button-outline {
+    border-color: var(--clinic-ink);
+    background: var(--hero-surface);
+    color: var(--clinic-ink);
+}
+
+.clinic-hero .clinic-actions .clinic-button-outline:hover {
+    background: var(--white);
+}
+
+.clinic-button .material-symbols-outlined,
+.clinic-text-link .material-symbols-outlined {
+    font-size: 1.15rem;
+}
+
+.clinic-home .home-section {
+    padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
+}
+
+.clinic-home .home-section h2,
+.clinic-home .home-cta h2 {
+    margin: 0 0 .4rem;
+    color: inherit;
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.clinic-home .clinic-services + .home-collection,
+.clinic-home .home-collection + .home-section:not(.home-band):not(.clinic-process) {
+    padding-block-start: 0;  /* white follows white: no double gap */
+}
+
+.clinic-home .section-head {
+    max-width: none;
+}
+
+.clinic-home .section-head p:not(.clinic-kicker) {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.55;
+}
+
+.clinic-center {
+    margin-inline: auto;
+    text-align: center;
+}
+
+.clinic-about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+/* A light blue band (the same as "Ready to book your eye exam?"),
+   running the full width of the screen, edge to edge */
+.clinic-home .clinic-about {
+    width: 100%;
+    margin-inline: 0;
+    padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
+    background: linear-gradient(110deg, #d5edf8, var(--clinic-light));
+    color: var(--clinic-ink);
+}
+
+.clinic-home .clinic-about h2 {
+    color: var(--clinic-ink);
+}
+
+.clinic-about-copy > p:not(.clinic-kicker) {
+    max-width: 46ch;
+    margin: .6rem 0 1rem;
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.clinic-about-copy .clinic-button {
+    margin-top: .5rem;
+}
+
+.clinic-about-media {
+    position: relative;
+    aspect-ratio: 1.55;
+}
+
+.clinic-about-media img {
+    display: block;
+    border-radius: clamp(.85rem, 1.9vw, 1.5rem);
+    object-fit: cover;
+}
+
+.clinic-about-main {
+    width: 78%;
+    height: 91%;
+    object-position: center 46%;
+}
+
+.clinic-about-inset {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    width: 38%;
+    height: 73%;
+    border: clamp(3px, .5vw, 7px) solid var(--white);
+    box-shadow: var(--shadow);
+    object-position: center 32%;
+}
+
+.clinic-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    color: var(--clinic-link);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .28em;
+}
+
+.clinic-testimonials {
+    background: linear-gradient(130deg, var(--pale-blue), var(--light-blue));
+    color: var(--clinic-ink);
+}
+
+html.high-contrast .clinic-testimonials {
+    background: var(--white);
+}
+
+.clinic-testimonials,
+.clinic-faq {
+    scroll-margin-top: 7rem;
+}
+
+.clinic-home .home-band {
+    background: var(--clinic-light);
+}
+
+.clinic-service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.clinic-service-card {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    border: 1px solid var(--clinic-line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    color: var(--clinic-ink);
+    text-decoration: none;
+    transition: border-color .18s, box-shadow .18s;
+}
+
+.clinic-service-card:hover {
+    border-color: var(--clinic-link);
+    box-shadow: var(--shadow);
+    color: var(--clinic-ink);
+}
+
+.clinic-service-media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--light-blue), var(--pale-blue));
+    color: var(--blue);
+}
+
+.clinic-service-media img {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--clinic-light);
+    object-fit: cover;
+    object-position: center 55%;
+    transition: transform .4s ease;
+}
+
+.clinic-service-media-glasses img {
+    object-position: center 28%;
+}
+
+.clinic-service-media-repairs img {
+    object-position: center 32%;
+}
+
+.clinic-service-card:hover img,
+.clinic-service-card:focus-visible img {
+    transform: scale(1.045);
+}
+
+/* A service card is a photo and a name; the details are on the Services page */
+.clinic-service-copy {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .7rem .9rem;
+}
+
+.clinic-service-copy h3 {
+    margin: 0;
+    color: inherit;
+    font-size: 1.02rem;
+    line-height: 1.25;
+}
+
+.clinic-service-arrow {
+    flex: none;
+    color: var(--clinic-link);
+    font-size: 1.15rem;
+}
+
+/* Product cards on the home page: photo, name, price and colours only */
+.clinic-home .product-card :is(.product-card-brand, .product-card-note, .stars) {
+    display: none;
+}
+
+.clinic-process {
+    background: #d5edf8;
+    background-image: linear-gradient(180deg, rgb(230 245 251 / .90), rgb(214 237 249 / .74) 50%, rgb(220 240 251 / .95)),
+        url("../images/site/optics-care-process.jpg");
+    background-position: center, center 46%;
+    background-size: cover;
+    color: var(--clinic-ink);
+}
+
+.clinic-process-steps {
+    --process-gap: clamp(1rem, 3vw, 2.5rem);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--process-gap);
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.clinic-process-steps li {
+    position: relative;
+    min-width: 0;
+}
+
+.clinic-process-steps li + li::before {
+    position: absolute;
+    top: 1.15rem;
+    left: calc(-.5 * var(--process-gap));
+    transform: translateX(-50%);
+    color: var(--clinic-link);
+    font-size: 1.2rem;
+    line-height: 1;
+    content: "\2192" / "";
+}
+
+.clinic-process-steps .clinic-process-icon {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    margin: 0 auto .7rem;
+    border: 1px solid var(--clinic-line);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--clinic-link);
+    font-size: 1.5rem;
+    box-shadow: 0 8px 25px rgb(12 43 99 / .09);
+}
+
+.clinic-process-steps h3 {
+    margin: 0 0 .25rem;
+    color: var(--clinic-ink);
+    font-size: 1.05rem;
+}
+
+.clinic-process-steps p {
+    max-width: 24ch;
+    margin: 0 auto;
+    color: var(--text);
+    font-size: .9rem;
+    line-height: 1.45;
+}
+
+.clinic-process-actions {
+    justify-content: center;
+    margin-top: 1.6rem;
+}
+
+.clinic-home .faq-list details {
+    border-color: var(--clinic-line);
+}
+
+.clinic-home .faq-list summary {
+    color: var(--clinic-ink);
+}
+
+.clinic-faq-tabs:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .8rem;
+}
+
+.clinic-faq-tabs button {
+    min-height: 44px;
+    padding: .5rem .9rem;
+    border: 1px solid var(--clinic-line);
+    border-radius: 100px;
+    background: var(--clinic-light);
+    color: var(--clinic-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.clinic-faq-tabs button[aria-selected="true"] {
+    border-color: var(--clinic-deep);
+    background: var(--clinic-deep);
+    color: var(--white);
+}
+
+.clinic-faq-panel[hidden] {
+    display: none;
+}
+
+.clinic-faq-panel:not([hidden]) + .clinic-faq-panel {
+    margin-top: 1rem;
+}
+
+.clinic-top-link:not([hidden]) {
+    position: fixed;
+    z-index: 49;
+    bottom: 1rem;
+    left: 1rem;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--blue-dark);
+    color: var(--white);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+}
+
+.clinic-home .faq-layout a {
+    color: var(--clinic-link);
+    text-decoration: underline;
+}
+
+.clinic-home .home-cta {
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    background: linear-gradient(110deg, #d5edf8, var(--clinic-light));
+    color: var(--clinic-ink);
+}
+
+.clinic-home .home-cta p {
+    color: var(--text);
+}
+
+.clinic-home :is(.clinic-hero, .clinic-process) a:focus-visible {
+    outline: 3px solid var(--clinic-link);
+    outline-offset: 4px;
+}
+
+@media (min-width: 1201px) {
+    .clinic-home .site-header {
+        margin-bottom: -6.25rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .clinic-home .container:where(:not(.footer-grid, .footer-bottom)) {
+        width: min(100% - 3rem, 1120px);
+    }
+
+    .clinic-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .clinic-process-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .clinic-process-steps li:nth-child(3)::before {
+        content: none;
+    }
+}
+
+@media (max-width: 720px) {
+    .clinic-home .container:where(:not(.footer-grid, .footer-bottom)) {
+        width: calc(100% - 2rem);
+    }
+
+    .clinic-hero-inner {
+        min-height: 0;
+    }
+
+    .clinic-hero-copy {
+        width: 100%;
+        padding-block: clamp(13.5rem, 54vw, 24rem) 1.75rem;
+    }
+
+    .clinic-hero-photo {
+        width: 100%;
+        height: clamp(15rem, 62vw, 27rem);
+        object-position: center 34%;
+    }
+
+    .clinic-hero::after {
+        background: linear-gradient(to bottom, transparent clamp(10rem, 42vw, 21rem),
+            var(--hero-surface) clamp(13.5rem, 57vw, 25rem));
+    }
+
+    .clinic-hero h1 {
+        font-size: clamp(1.75rem, 7.6vw, 2.4rem);
+    }
+
+    .clinic-about-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Phones: services and steps stay two to a row, so the page is short */
+@media (max-width: 560px) {
+    .clinic-service-grid {
+        gap: .75rem;
+    }
+
+    .clinic-service-media {
+        aspect-ratio: 4 / 3;
+    }
+
+    .clinic-service-copy {
+        padding: .6rem .7rem;
+    }
+
+    .clinic-service-copy h3 {
+        font-size: .9rem;
+    }
+
+    .clinic-service-arrow {
+        display: none;
+    }
+
+    .clinic-process-steps {
+        gap: 1.4rem 1rem;
+    }
+
+    .clinic-process-steps li + li::before {
+        content: none;
+    }
+
+    .clinic-process-steps h3 {
+        font-size: .98rem;
+    }
+
+    .clinic-process-steps p {
+        font-size: .86rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .clinic-hero-copy > * {
+        animation: clinic-enter .65s ease-out both;
+    }
+
+    .clinic-hero-copy > :nth-child(2) {
+        animation-delay: .12s;
+    }
+
+    .clinic-hero-copy > :nth-child(3) {
+        animation-delay: .24s;
+    }
+
+    .clinic-hero-photo {
+        animation: clinic-photo-settle 1.7s ease-out both;
+    }
+
+    .clinic-revealed {
+        animation: clinic-enter .55s ease-out both;
+    }
+}
+
+@keyframes clinic-enter {
+    from { opacity: .35; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes clinic-photo-settle {
+    from { transform: scale(1.04); }
+    to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clinic-service-card,
+    .clinic-service-media img {
+        transition: none;
+    }
+
+    .clinic-service-card:hover img,
+    .clinic-service-card:focus-visible img {
+        transform: none;
+    }
+}

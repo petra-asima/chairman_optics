@@ -25,7 +25,6 @@ $row = function (string $label, callable $cell) use ($products): void { ?>
 <section class="shop-banner">
     <div class="container">
         <h1>Compare Products</h1>
-        <p>See up to <?= ShopFeatureController::COMPARE_MAX ?> products side by side.</p>
     </div>
 </section>
 

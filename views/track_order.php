@@ -6,7 +6,6 @@
 //   track_order.php          → the form: invoice number + phone number
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
-require_once __DIR__ . '/../controllers/CustomiserController.php';
 
 $controller = new OrderController();
 $order      = false;
@@ -31,7 +30,7 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1><?= $order ? 'Order ' . e($order['invoice_no']) : 'Track Your Order' ?></h1>
-        <p><?= $order ? 'Placed on ' . e(date('l j F Y', strtotime($order['order_date']))) : 'See how your glasses are coming along.' ?></p>
+        <?php if ($order): ?><p>Placed on <?= e(date('j F Y', strtotime($order['order_date']))) ?></p><?php endif; ?>
     </div>
 </section>
 
@@ -41,8 +40,7 @@ require __DIR__ . '/layout/header.php';
     <!-- ---------- Find an order ---------- -->
     <section class="booking-box account-narrow">
         <?php if (is_logged_in()): ?>
-            <p>Your online orders are in <a href="<?= url('views/account/order_history.php') ?>">My Orders</a>.
-               For an order made in the shop, enter its details below.</p>
+            <p>Bought online? See <a href="<?= url('views/account/order_history.php') ?>">My Orders</a>.</p>
         <?php endif; ?>
         <form action="<?= url('actions/track_order_action.php') ?>" method="POST" novalidate>
             <?= csrf_field() ?>
@@ -50,7 +48,7 @@ require __DIR__ . '/layout/header.php';
                 <label for="invoice_no">Invoice number</label>
                 <input type="text" id="invoice_no" name="invoice_no" value="<?= old('invoice_no') ?>"
                        placeholder="INV-<?= date('Y') ?>-00012" maxlength="20" required>
-                <p class="field-hint">It is printed at the top of your invoice or receipt.</p>
+                <p class="field-hint">At the top of your invoice or receipt.</p>
             </div>
             <div class="form-group">
                 <label for="phone">Phone number used for the order</label>
@@ -123,17 +121,12 @@ require __DIR__ . '/layout/header.php';
     ?>
     <section class="booking-box" id="items">
         <h2>Items</h2>
-        <?php if ($canReview): ?>
-            <p class="field-hint">How did you find them? Your review helps other customers choose.</p>
-        <?php endif; ?>
         <ul class="checkout-lines">
             <?php foreach ($order['items'] as $item): ?>
                 <li>
                     <span>
-                        <?= e($item['product_title']) ?> &times; <?= (int) $item['qty'] ?>
-                        <?php if ($design = CustomiserController::decodeSpec($item['custom_spec'])): ?>
-                            <br><small class="muted">Your design: <?= e(CustomiserController::summary($design, $item['lens_type'], $item['lens_coating'])) ?></small>
-                        <?php elseif ($item['lens_type']): ?>
+                        <?= e($item['product_title']) ?><?= $item['colour_name'] ? ', ' . e($item['colour_name']) : '' ?> &times; <?= (int) $item['qty'] ?>
+                        <?php if ($item['lens_type']): ?>
                             <br><small class="muted">Lenses: <?= e($item['lens_type']) ?><?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?></small>
                         <?php endif; ?>
                         <?php if ($canReview): ?>

@@ -206,7 +206,9 @@ class ShopFeatureController
             if (in_array((int) $p['product_id'], $interests['exclude'], true)) {
                 continue;
             }
-            $p['score'] = ($interests['cat'][$p['product_cat']] ?? 0) + ($interests['brand'][$p['product_brand']] ?? 0);
+            // A product may have no category or brand
+            $p['score'] = ($interests['cat'][$p['product_cat'] ?? ''] ?? 0)
+                        + ($interests['brand'][$p['product_brand'] ?? ''] ?? 0);
             $scored[] = $p;
         }
         usort($scored, fn($a, $b) => $b['score'] <=> $a['score'] ?: $b['product_id'] <=> $a['product_id']);

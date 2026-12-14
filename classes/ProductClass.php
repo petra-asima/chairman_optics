@@ -224,38 +224,24 @@ class ProductClass extends Database
      * @param string $search   matches the title or keywords
      * @param int    $catId    0 = all categories
      * @param bool   $lowOnly  true = only products at or below their reorder level
+     * @param ?int   $limit    null = return every matching product
+     * @param int    $offset   skip this many matching products when paginating
      * @return array
      */
-    public function getProducts(string $search = '', int $catId = 0, bool $lowOnly = false): array
+    public function getProducts(string $search = '', int $catId = 0, bool $lowOnly = false, ?int $limit = null, int $offset = 0): array
     {
+        [$where, $types, $params] = $this->staffProductFilters($search, $catId, $lowOnly);
         $sql = 'SELECT p.*, c.cat_name, b.brand_name
                 FROM co_products p
                 JOIN co_categories c ON c.cat_id = p.product_cat
-                LEFT JOIN co_brands b ON b.brand_id = p.product_brand
-                WHERE 1 = 1';
-
-        // Build the WHERE part one filter at a time.
-        // Values still go through bind_param, never straight into the SQL.
-        $types  = '';
-        $params = [];
-
-        if ($search !== '') {
-            $sql     .= ' AND (p.product_title LIKE ? OR p.product_keywords LIKE ?)';
-            $like     = '%' . $search . '%';
-            $types   .= 'ss';
-            $params[] = $like;
-            $params[] = $like;
+                LEFT JOIN co_brands b ON b.brand_id = p.product_brand'
+                . $where . ' ORDER BY p.product_title, p.product_id';
+        if ($limit !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            $types .= 'ii';
+            $params[] = $limit;
+            $params[] = $offset;
         }
-        if ($catId > 0) {
-            $sql     .= ' AND p.product_cat = ?';
-            $types   .= 'i';
-            $params[] = $catId;
-        }
-        if ($lowOnly) {
-            $sql .= ' AND p.is_service = 0 AND p.product_stock <= p.reorder_level';
-        }
-
-        $sql .= ' ORDER BY p.product_title';
 
         $stmt = $this->conn->prepare($sql);
         if ($types !== '') {
@@ -265,6 +251,46 @@ class ProductClass extends Database
         $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
         return $rows;
+    }
+
+    public function countProducts(string $search, int $catId, bool $lowOnly): int
+    {
+        [$where, $types, $params] = $this->staffProductFilters($search, $catId, $lowOnly);
+        $stmt = $this->conn->prepare('SELECT COUNT(*) FROM co_products p JOIN co_categories c ON c.cat_id = p.product_cat' . $where);
+        if ($types !== '') {
+            $stmt->bind_param($types, ...$params);
+        }
+        $stmt->execute();
+        $total = (int) $stmt->get_result()->fetch_row()[0];
+        $stmt->close();
+        return $total;
+    }
+
+    private function staffProductFilters(string $search, int $catId, bool $lowOnly): array
+    {
+        // Build the WHERE part one filter at a time.
+        // Values still go through bind_param, never straight into the SQL.
+        $where  = ' WHERE 1 = 1';
+        $types  = '';
+        $params = [];
+
+        if ($search !== '') {
+            $where   .= ' AND (p.product_title LIKE ? OR p.product_keywords LIKE ?)';
+            $like     = '%' . $search . '%';
+            $types   .= 'ss';
+            $params[] = $like;
+            $params[] = $like;
+        }
+        if ($catId > 0) {
+            $where   .= ' AND p.product_cat = ?';
+            $types   .= 'i';
+            $params[] = $catId;
+        }
+        if ($lowOnly) {
+            $where .= ' AND p.is_service = 0 AND p.product_stock <= p.reorder_level';
+        }
+
+        return [$where, $types, $params];
     }
 
     /** One product with its brand and category names. @return array|false */
@@ -352,13 +378,34 @@ class ProductClass extends Database
     }
 
     /** Show (1) or hide (0) a product in the shop. */
-    public function setProductActive(int $productId, int $isActive): bool
+    /**
+     * Save a product's frame specifications (the "Specifications & Size"
+     * tab). Each value may be NULL (not known).
+     * @param array $s  frame_size, frame_shape, frame_material, lens_width, bridge_width,
+     *                  temple_length, frame_width, lens_height, spring_hinges, polarized
+     */
+    public function updateSpecs(int $productId, array $s): bool
     {
-        $stmt = $this->conn->prepare('UPDATE co_products SET is_active = ? WHERE product_id = ?');
-        $stmt->bind_param('ii', $isActive, $productId);
-        $ok = $stmt->execute();
-        $stmt->close();
-        return $ok;
+        try {
+            $stmt = $this->conn->prepare(
+                'UPDATE co_products
+                 SET frame_size = ?, frame_shape = ?, frame_material = ?, lens_width = ?, bridge_width = ?,
+                     temple_length = ?, frame_width = ?, lens_height = ?, spring_hinges = ?, polarized = ?
+                 WHERE product_id = ?'
+            );
+            $stmt->bind_param(
+                'sssiiiiiiii',
+                $s['frame_size'], $s['frame_shape'], $s['frame_material'], $s['lens_width'], $s['bridge_width'],
+                $s['temple_length'], $s['frame_width'], $s['lens_height'], $s['spring_hinges'], $s['polarized'],
+                $productId
+            );
+            $ok = $stmt->execute();
+            $stmt->close();
+            return $ok;
+        } catch (mysqli_sql_exception $ex) {
+            log_error('updateSpecs failed: ' . $ex->getMessage());
+            return false;
+        }
     }
 
     /** Has this product ever been ordered? Ordered products must never be deleted. */
@@ -561,9 +608,12 @@ class ProductClass extends Database
             $params[] = $f['brand'];
         }
         if ($f['colour'] !== '') {
-            $sql .= ' AND p.product_colour = ?';
-            $types .= 's';
-            $params[] = $f['colour'];
+            // The product's own colour, or one of the colours it comes in
+            $sql .= ' AND (p.product_colour = ?
+                          OR EXISTS (SELECT 1 FROM co_product_colours pc
+                                     WHERE pc.product_id = p.product_id AND pc.colour_name = ?))';
+            $types .= 'ss';
+            array_push($params, $f['colour'], $f['colour']);
         }
         if ($f['gender'] !== '') {
             if ($f['gender'] === 'Men' || $f['gender'] === 'Women') {
@@ -750,17 +800,25 @@ class ProductClass extends Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    /** Every colour used by a shop product, for the colour filter. */
+    /**
+     * Every colour used by a shop product, for the colour filter: the
+     * products' own colours and the colours they come in.
+     */
     public function getShopColours(): array
     {
         $result = $this->conn->query(
-            "SELECT DISTINCT product_colour
+            "SELECT product_colour AS colour
              FROM co_products
              WHERE is_active = 1 AND is_service = 0
                AND product_colour IS NOT NULL AND product_colour <> ''
-             ORDER BY product_colour"
+             UNION
+             SELECT pc.colour_name
+             FROM co_product_colours pc
+             JOIN co_products p ON p.product_id = pc.product_id
+             WHERE p.is_active = 1 AND p.is_service = 0
+             ORDER BY colour"
         );
-        return array_column($result->fetch_all(MYSQLI_ASSOC), 'product_colour');
+        return array_column($result->fetch_all(MYSQLI_ASSOC), 'colour');
     }
 
 

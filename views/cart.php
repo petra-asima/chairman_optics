@@ -4,7 +4,6 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 require_once __DIR__ . '/../controllers/PrescriptionController.php';
-require_once __DIR__ . '/../controllers/CustomiserController.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
 $controller = new CartController();
@@ -17,13 +16,6 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1>My Cart</h1>
-        <p>
-            <?php if ($cart['item_count'] > 0): ?>
-                <?= $cart['item_count'] ?> item<?= $cart['item_count'] === 1 ? '' : 's' ?> ready for checkout.
-            <?php else: ?>
-                Your cart is empty.
-            <?php endif; ?>
-        </p>
     </div>
 </section>
 
@@ -33,7 +25,6 @@ require __DIR__ . '/layout/header.php';
         <div class="shop-empty">
             <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
             <h2>Your cart is empty</h2>
-            <p>Browse our frames, sunglasses and eye care products.</p>
             <p><a href="<?= url('views/all_products.php') ?>" class="btn btn-primary">Go to the Shop</a></p>
         </div>
     <?php else: ?>
@@ -46,12 +37,9 @@ require __DIR__ . '/layout/header.php';
                     <?php $link = url('views/single_product.php?id=' . (int) $item['product_id']); ?>
                     <li class="cart-item <?= $item['available'] ? '' : 'cart-item-unavailable' ?>">
                         <a href="<?= $link ?>" class="cart-item-image" tabindex="-1" aria-hidden="true">
-                            <?php if ($item['is_custom'] && $item['design']): ?>
-                                <!-- A custom design: a drawing of it instead of the frame's photo -->
-                                <?php $frameDrawing = CustomiserController::drawing($item['design']); $frameSvgSize = 'small'; $frameSvgDecorative = true;
-                                      require __DIR__ . '/layout/frame_svg.php'; $frameSvgDecorative = false; ?>
-                            <?php elseif ($item['product_image']): ?>
-                                <img src="<?= url($item['product_image']) ?>" alt="">
+                            <?php $lineImage = $item['colour_image'] ?: $item['product_image']; /* the photo in the chosen colour, if there is one */ ?>
+                            <?php if ($lineImage): ?>
+                                <img src="<?= url($lineImage) ?>" alt="">
                             <?php else: ?>
                                 <span class="material-symbols-outlined product-no-image">eyeglasses</span>
                             <?php endif; ?>
@@ -63,23 +51,16 @@ require __DIR__ . '/layout/header.php';
                             <?php endif; ?>
                             <h2 class="cart-item-title"><a href="<?= $link ?>"><?= e($item['product_title']) ?></a></h2>
                             <p class="cart-item-meta">
-                                <?php $isPair = $item['has_lenses'] || $item['is_custom']; /* a pair: the frame's price, then lenses below */ ?>
+                                <?php $isPair = $item['has_lenses']; /* a pair: the frame's price, then lenses below */ ?>
                                 <?= $isPair ? 'Frame ' : '' ?><?= money($item['product_price']) ?><?= $isPair ? '' : ' each' ?>
-                                <?= $item['product_colour'] ? '&middot; ' . e($item['product_colour']) : '' ?>
+                                <?php if ($item['colour_name']): ?>
+                                    &middot; <span class="colour-dot" style="--swatch: <?= e($item['colour_hex']) ?>" aria-hidden="true"></span>
+                                    Colour: <?= e($item['colour_name']) ?>
+                                <?php elseif ($item['product_colour']): ?>
+                                    &middot; <?= e($item['product_colour']) ?>
+                                <?php endif; ?>
                             </p>
-                            <?php if ($item['is_custom'] && $item['design']): ?>
-                                <!-- A "Design Your Glasses" design: every choice, and the extras at today's prices -->
-                                <p class="cart-item-meta design-summary">
-                                    <span class="material-symbols-outlined" aria-hidden="true">design_services</span>
-                                    Your design: <?= e(CustomiserController::summary($item['design'], $item['lens_type'], $item['lens_coating'])) ?>
-                                    <?php if ($item['available'] && $item['problem'] === ''): ?>
-                                        <br><small>Lenses <?= money($item['lens_price']) ?> &middot; Design extras <?= money($item['custom_price']) ?></small>
-                                    <?php endif; ?>
-                                    <?php if ($item['rx_source'] !== null): ?>
-                                        <br><small><?= e(PrescriptionController::describe($item)) ?></small>
-                                    <?php endif; ?>
-                                </p>
-                            <?php elseif ($item['has_lenses'] && $item['lens_type'] !== null): ?>
+                            <?php if ($item['has_lenses'] && $item['lens_type'] !== null): ?>
                                 <!-- A pair of prescription glasses: the lenses and the prescription -->
                                 <p class="cart-item-meta cart-item-lenses">
                                     <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
@@ -100,7 +81,7 @@ require __DIR__ . '/layout/header.php';
                         </div>
 
                         <div class="cart-item-actions">
-                            <?php if ($item['available'] && ($item['has_lenses'] || $item['is_custom'])): ?>
+                            <?php if ($item['available'] && $item['has_lenses']): ?>
                                 <p class="cart-item-meta">1 pair</p>
                             <?php elseif ($item['available']): ?>
                                 <!-- Change the quantity (js/cart.js saves it as soon as it changes) -->

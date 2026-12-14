@@ -7,19 +7,14 @@ require_once __DIR__ . '/../controllers/ProductController.php';
 $productId = (int) ($_POST['product_id'] ?? 0);
 $back      = ($_POST['back'] ?? '') === 'wishlist' ? 'views/account/wishlist.php' : 'views/single_product.php?id=' . $productId;
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/all_products.php');
-}
+require_post('views/all_products.php');
 if (!is_logged_in()) {
     // Come back to this product after logging in
     $_SESSION['after_login'] = 'views/single_product.php?id=' . $productId;
     set_flash('error', 'Please log in to save products to your account.');
     redirect('views/login.php');
 }
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($back);
-}
+require_csrf($back);
 
 $product = (new ProductController())->getShopProduct($productId);
 if (!$product) {

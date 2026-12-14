@@ -17,13 +17,13 @@ class OrderClass extends Database
      *
      * Note: ProductClass::adjustStock() is not used here because it starts
      * its own transaction, and in MySQL starting a second transaction
-     * quietly commits the first one. The stock step is written out below.
+     * quietly commits the first one. See takeStock() below.
      *
      * @param array $order    customer_id (null for a guest), guest (name, email, phone, or null),
      *                        order_total, delivery_method, delivery_address, notes
      * @param array $items    each: product_id, product_title, qty, unit_price, and for
      *                        prescription glasses lens_type_id, lens_coating_id, lens_price, prescription_id,
-     *                        and for a custom design custom_spec (JSON) and custom_price
+     *                        and colour_name for a product sold in colours
      * @param array $payment  reference, amount, method
      * @return array|false    ['order_id', 'invoice_no', 'shortages' => [product titles]]
      */
@@ -48,83 +48,22 @@ class OrderClass extends Database
             $stmt->execute();
             $orderId = $stmt->insert_id;
             $stmt->close();
+            $invoiceNo = $this->setInvoiceNo($orderId);
 
-            $invoiceNo = sprintf('INV-%s-%05d', date('Y'), $orderId);
-            $stmt = $this->conn->prepare('UPDATE co_orders SET invoice_no = ? WHERE order_id = ?');
-            $stmt->bind_param('si', $invoiceNo, $orderId);
-            $stmt->execute();
-            $stmt->close();
+            // 2. The items, the first line of the status timeline and the payment
+            $this->addItems($orderId, $items);
+            $this->addStatus($orderId, 'Pending', null, 'Order placed and paid online');
+            $this->addPayment($orderId, $order['customer_id'], $payment, null);
 
-            // 2. The items, with the price copied in so later price changes
-            //    never change this order or its invoice
-            //    Prescription glasses also keep their lenses and prescription,
-            //    and a custom design keeps every choice at the price paid.
-            $stmt = $this->conn->prepare(
-                'INSERT INTO co_orderdetails
-                    (order_id, product_id, qty, unit_price, lens_type_id, lens_coating_id, lens_price, prescription_id,
-                     custom_spec, custom_price)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            );
-            foreach ($items as $item) {
-                $lensType    = $item['lens_type_id'] ?? null;
-                $coating     = $item['lens_coating_id'] ?? null;
-                $lensCost    = $item['lens_price'] ?? 0.0;
-                $rxId        = $item['prescription_id'] ?? null;
-                $customSpec  = $item['custom_spec'] ?? null;
-                $customPrice = $item['custom_price'] ?? null;
-                $stmt->bind_param('iiidiidisd', $orderId, $item['product_id'], $item['qty'], $item['unit_price'],
-                                  $lensType, $coating, $lensCost, $rxId, $customSpec, $customPrice);
-                $stmt->execute();
-            }
-            $stmt->close();
-
-            // 3. First line of the order's status timeline
-            $stmt = $this->conn->prepare(
-                "INSERT INTO co_order_status_history (order_id, status, note)
-                 VALUES (?, 'Pending', 'Order placed and paid online')"
-            );
-            $stmt->bind_param('i', $orderId);
-            $stmt->execute();
-            $stmt->close();
-
-            // 4. The payment
-            $stmt = $this->conn->prepare(
-                "INSERT INTO co_payment (order_id, customer_id, amt, currency, payment_method, pay_reference, pay_status)
-                 VALUES (?, ?, ?, 'GHS', ?, ?, 'Success')"
-            );
-            $stmt->bind_param('iidss', $orderId, $order['customer_id'], $payment['amount'],
-                              $payment['method'], $payment['reference']);
-            $stmt->execute();
-            $stmt->close();
-
-            // 5. Stock. The "AND product_stock >= ?" means the stock can never
-            //    go below zero. If another customer bought the last one first,
-            //    no row changes, and the product is listed as a shortage so
-            //    staff can contact the customer. (The customer has already paid,
-            //    so the order is still saved.)
+            // 3. Stock. If another customer bought the last one first, the
+            //    product is listed as a shortage so staff can contact the
+            //    customer. (They have already paid, so the order is still saved.)
             $shortages = [];
-            $takeStock = $this->conn->prepare(
-                'UPDATE co_products SET product_stock = product_stock - ?
-                 WHERE product_id = ? AND product_stock >= ?'
-            );
-            $addMovement = $this->conn->prepare(
-                "INSERT INTO co_stock_movements (product_id, change_qty, reason, order_id, note)
-                 VALUES (?, ?, 'Sale', ?, 'Online order')"
-            );
             foreach ($items as $item) {
-                $takeStock->bind_param('iii', $item['qty'], $item['product_id'], $item['qty']);
-                $takeStock->execute();
-
-                if ($takeStock->affected_rows === 1) {
-                    $change = -$item['qty'];
-                    $addMovement->bind_param('iii', $item['product_id'], $change, $orderId);
-                    $addMovement->execute();
-                } else {
+                if (!$this->takeStock($orderId, $item, null, 'Online order')) {
                     $shortages[] = $item['product_title'];
                 }
             }
-            $takeStock->close();
-            $addMovement->close();
 
             // Leave a note on the order for staff if stock ran short
             if (!empty($shortages)) {
@@ -175,70 +114,25 @@ class OrderClass extends Database
             $stmt->execute();
             $orderId = $stmt->insert_id;
             $stmt->close();
+            $invoiceNo = $this->setInvoiceNo($orderId);
 
-            $invoiceNo = sprintf('INV-%s-%05d', date('Y'), $orderId);
-            $stmt = $this->conn->prepare('UPDATE co_orders SET invoice_no = ? WHERE order_id = ?');
-            $stmt->bind_param('si', $invoiceNo, $orderId);
-            $stmt->execute();
-            $stmt->close();
-
-            $addItem = $this->conn->prepare(
-                'INSERT INTO co_orderdetails
-                    (order_id, product_id, qty, unit_price, lens_type_id, lens_coating_id, lens_price, prescription_id)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-            );
-            $takeStock = $this->conn->prepare(
-                'UPDATE co_products SET product_stock = product_stock - ?
-                 WHERE product_id = ? AND product_stock >= ?'
-            );
-            $addMovement = $this->conn->prepare(
-                "INSERT INTO co_stock_movements (product_id, change_qty, reason, order_id, staff_id, note)
-                 VALUES (?, ?, 'Sale', ?, ?, 'In-store sale')"
-            );
-
+            $this->addItems($orderId, $items);
             foreach ($items as $item) {
-                $addItem->bind_param('iiidiidi', $orderId, $item['product_id'], $item['qty'], $item['unit_price'],
-                                     $item['lens_type_id'], $item['lens_coating_id'], $item['lens_price'],
-                                     $item['prescription_id']);
-                $addItem->execute();
-
                 if ((int) $item['is_service'] === 1) {
                     continue; // services (e.g. an exam fee) have no stock
                 }
-
-                $takeStock->bind_param('iii', $item['qty'], $item['product_id'], $item['qty']);
-                $takeStock->execute();
-                if ($takeStock->affected_rows !== 1) {
+                if (!$this->takeStock($orderId, $item, $order['created_by'], 'In-store sale')) {
                     // Not enough on the shelf: undo the whole sale
                     $this->conn->rollback();
                     return ['error' => 'stock', 'product' => $item['product_title']];
                 }
-                $change = -$item['qty'];
-                $addMovement->bind_param('iiii', $item['product_id'], $change, $orderId, $order['created_by']);
-                $addMovement->execute();
             }
-            $addItem->close();
-            $takeStock->close();
-            $addMovement->close();
 
             $note = $order['order_status'] === 'Delivered' ? 'Sold and handed over in the shop' : 'Ordered in the shop';
-            $stmt = $this->conn->prepare(
-                'INSERT INTO co_order_status_history (order_id, status, changed_by, note) VALUES (?, ?, ?, ?)'
-            );
-            $stmt->bind_param('isis', $orderId, $order['order_status'], $order['created_by'], $note);
-            $stmt->execute();
-            $stmt->close();
+            $this->addStatus($orderId, $order['order_status'], $order['created_by'], $note);
 
             if ($payment !== null) {
-                $stmt = $this->conn->prepare(
-                    "INSERT INTO co_payment
-                        (order_id, customer_id, amt, currency, payment_method, pay_reference, pay_status, received_by)
-                     VALUES (?, ?, ?, 'GHS', ?, ?, 'Success', ?)"
-                );
-                $stmt->bind_param('iidssi', $orderId, $order['customer_id'], $payment['amount'],
-                                  $payment['method'], $payment['reference'], $order['created_by']);
-                $stmt->execute();
-                $stmt->close();
+                $this->addPayment($orderId, $order['customer_id'], $payment, $order['created_by']);
             }
 
             $this->conn->commit();
@@ -252,6 +146,102 @@ class OrderClass extends Database
             log_error('createInStoreOrder failed: ' . $ex->getMessage());
             return ['error' => 'database'];
         }
+    }
+
+    // ---------------------------------------------------------------
+    // Steps shared by online orders and in-store sales. They run inside
+    // the transaction that the calling function started.
+    // ---------------------------------------------------------------
+
+    /** Give a new order its final invoice number, e.g. INV-2026-00012. */
+    private function setInvoiceNo(int $orderId): string
+    {
+        $invoiceNo = sprintf('INV-%s-%05d', date('Y'), $orderId);
+        $stmt = $this->conn->prepare('UPDATE co_orders SET invoice_no = ? WHERE order_id = ?');
+        $stmt->bind_param('si', $invoiceNo, $orderId);
+        $stmt->execute();
+        $stmt->close();
+        return $invoiceNo;
+    }
+
+    /**
+     * Save the items of an order. The price and colour name are copied in, so
+     * later changes to the product never change this order or its invoice.
+     */
+    private function addItems(int $orderId, array $items): void
+    {
+        $stmt = $this->conn->prepare(
+            'INSERT INTO co_orderdetails
+                (order_id, product_id, qty, unit_price, lens_type_id, lens_coating_id, lens_price, prescription_id,
+                 colour_name)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        foreach ($items as $item) {
+            $lensType  = $item['lens_type_id'] ?? null;
+            $coating   = $item['lens_coating_id'] ?? null;
+            $lensPrice = $item['lens_price'] ?? 0.0;
+            $rxId      = $item['prescription_id'] ?? null;
+            $colour    = $item['colour_name'] ?? null;
+            $stmt->bind_param('iiidiidis', $orderId, $item['product_id'], $item['qty'], $item['unit_price'],
+                              $lensType, $coating, $lensPrice, $rxId, $colour);
+            $stmt->execute();
+        }
+        $stmt->close();
+    }
+
+    /** Add a line to the order's status timeline ($staffId is null when the system did it). */
+    private function addStatus(int $orderId, string $status, ?int $staffId, ?string $note): void
+    {
+        $stmt = $this->conn->prepare(
+            'INSERT INTO co_order_status_history (order_id, status, changed_by, note) VALUES (?, ?, ?, ?)'
+        );
+        $stmt->bind_param('isis', $orderId, $status, $staffId, $note);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    /** Save a payment ($staffId is who received it, null when paid online). */
+    private function addPayment(int $orderId, ?int $customerId, array $payment, ?int $staffId): void
+    {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO co_payment
+                (order_id, customer_id, amt, currency, payment_method, pay_reference, pay_status, received_by)
+             VALUES (?, ?, ?, 'GHS', ?, ?, 'Success', ?)"
+        );
+        $stmt->bind_param('iidssi', $orderId, $customerId, $payment['amount'],
+                          $payment['method'], $payment['reference'], $staffId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    /**
+     * Take one item off the shelf and record the movement.
+     * The "AND product_stock >= ?" means stock can never go below zero.
+     * @return bool  false when there is not enough left (nothing is changed)
+     */
+    private function takeStock(int $orderId, array $item, ?int $staffId, string $note): bool
+    {
+        $stmt = $this->conn->prepare(
+            'UPDATE co_products SET product_stock = product_stock - ?
+             WHERE product_id = ? AND product_stock >= ?'
+        );
+        $stmt->bind_param('iii', $item['qty'], $item['product_id'], $item['qty']);
+        $stmt->execute();
+        $taken = $stmt->affected_rows === 1;
+        $stmt->close();
+        if (!$taken) {
+            return false;
+        }
+
+        $change = -$item['qty'];
+        $stmt = $this->conn->prepare(
+            "INSERT INTO co_stock_movements (product_id, change_qty, reason, order_id, staff_id, note)
+             VALUES (?, ?, 'Sale', ?, ?, ?)"
+        );
+        $stmt->bind_param('iiiis', $item['product_id'], $change, $orderId, $staffId, $note);
+        $stmt->execute();
+        $stmt->close();
+        return true;
     }
 
     /**
@@ -294,7 +284,7 @@ class OrderClass extends Database
         }
 
         $stmt = $this->conn->prepare(
-            'SELECT d.qty, d.unit_price, d.lens_price, d.custom_spec, d.custom_price, p.product_title, p.product_image,
+            'SELECT d.qty, d.unit_price, d.lens_price, d.colour_name, p.product_title, p.product_image,
                     lt.lens_name AS lens_type, lc.lens_name AS lens_coating
              FROM co_orderdetails d
              JOIN co_products p ON p.product_id = d.product_id
@@ -328,12 +318,7 @@ class OrderClass extends Database
                     (SELECT COALESCE(SUM(p.amt), 0) FROM co_payment p
                       WHERE p.order_id = o.order_id AND p.pay_status = 'Success') AS amount_paid,
                     (SELECT COALESCE(SUM(d.qty), 0) FROM co_orderdetails d
-                      WHERE d.order_id = o.order_id) AS item_count,
-                    (SELECT d.custom_spec FROM co_orderdetails d
-                      WHERE d.order_id = o.order_id AND d.custom_spec IS NOT NULL
-                      ORDER BY d.detail_id LIMIT 1) AS first_design,
-                    (SELECT COUNT(*) FROM co_orderdetails d
-                      WHERE d.order_id = o.order_id AND d.custom_spec IS NOT NULL) AS design_count
+                      WHERE d.order_id = o.order_id) AS item_count
              FROM co_orders o
              WHERE o.customer_id = ?
              ORDER BY o.order_date DESC, o.order_id DESC"
@@ -393,7 +378,7 @@ class OrderClass extends Database
          (SELECT COALESCE(SUM(d.qty), 0) FROM co_orderdetails d
            WHERE d.order_id = o.order_id) AS item_count,
          (SELECT COUNT(*) FROM co_orderdetails d
-           WHERE d.order_id = o.order_id AND (d.lens_type_id IS NOT NULL OR d.custom_spec IS NOT NULL)) AS lens_lines";
+           WHERE d.order_id = o.order_id AND d.lens_type_id IS NOT NULL) AS lens_lines";
 
     /**
      * Build the WHERE part of the staff order list from the filters.
@@ -404,12 +389,12 @@ class OrderClass extends Database
         $sql = ' WHERE 1 = 1';
 
         if ($f['status'] === 'lab') {
-            // Only orders the lab makes (prescription lenses or a custom
-            // design): ready-made items never go to the lab
+            // Only orders the lab makes (prescription lenses):
+            // ready-made items never go to the lab
             $sql .= " AND o.order_status IN ('Pending', 'Cutting', 'Fitting')
                       AND EXISTS (SELECT 1 FROM co_orderdetails ld
                                   WHERE ld.order_id = o.order_id
-                                    AND (ld.lens_type_id IS NOT NULL OR ld.custom_spec IS NOT NULL))";
+                                    AND ld.lens_type_id IS NOT NULL)";
         } elseif ($f['status'] !== '') {
             $sql .= ' AND o.order_status = ?';
             $types .= 's';
@@ -525,7 +510,7 @@ class OrderClass extends Database
         // Items, with the names of any lens type and coating, and the
         // prescription the lenses are made to
         $stmt = $this->conn->prepare(
-            'SELECT d.product_id, d.qty, d.unit_price, d.lens_price, d.prescription_id, d.custom_spec, d.custom_price,
+            'SELECT d.product_id, d.qty, d.unit_price, d.lens_price, d.prescription_id, d.colour_name,
                     p.product_title, lt.lens_name AS lens_type, lc.lens_name AS lens_coating,
                     rx.source AS rx_source, rx.is_verified AS rx_verified, rx.created_at AS rx_date,
                     rx.re_sphere, rx.re_cylinder, rx.re_axis, rx.re_add,
@@ -589,12 +574,7 @@ class OrderClass extends Database
             $stmt->execute();
             $stmt->close();
 
-            $stmt = $this->conn->prepare(
-                'INSERT INTO co_order_status_history (order_id, status, changed_by, note) VALUES (?, ?, ?, ?)'
-            );
-            $stmt->bind_param('isis', $orderId, $newStatus, $staffId, $note);
-            $stmt->execute();
-            $stmt->close();
+            $this->addStatus($orderId, $newStatus, $staffId, $note);
 
             if ($restock) {
                 // Put back only what was really taken out of stock for this

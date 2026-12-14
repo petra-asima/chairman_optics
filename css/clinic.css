@@ -1,0 +1,1038 @@
+/* =====================================================================
+   STAFF: ORDERS AND LAB
+   ===================================================================== */
+
+/* Blue badge for orders being worked on in the lab */
+.badge-info {
+    background: var(--light-blue);
+    color: var(--blue-dark);
+}
+
+/* Number of orders on each status tab */
+.tab-count {
+    display: inline-block;
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.admin-tabs a.active .tab-count {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* Order page: details on the left, summary and buttons on the right */
+.order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.order-layout > * {
+    min-width: 0;
+}
+
+.order-overview-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+}
+
+.order-overview-header h2,
+.order-overview-header p {
+    margin: 0;
+}
+
+.order-overview-header p {
+    font-size: .88rem;
+}
+
+.order-overview-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: .75rem 1.25rem;
+    padding-block: 1rem;
+    margin: .9rem 0 0;
+    border-top: 1px solid var(--border);
+}
+
+.order-overview-facts dt {
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.order-overview-facts dd {
+    margin: .15rem 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.order-overview .patient-actions {
+    margin: 0;
+}
+
+.admin-disclosure {
+    padding-block: 0;
+}
+
+.admin-disclosure > summary {
+    padding-block: .9rem;
+    color: var(--navy);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-disclosure > summary .muted {
+    margin-inline-start: .45rem;
+    font-size: .82rem;
+    font-weight: 400;
+}
+
+.admin-disclosure-content {
+    min-width: 0;
+    padding-block: .3rem 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.order-inline-disclosure {
+    margin-top: .75rem;
+}
+
+.order-inline-disclosure > summary {
+    padding-block: .35rem;
+}
+
+.order-inline-disclosure .form-group {
+    margin-top: .6rem;
+}
+
+.order-cancel-disclosure > summary {
+    color: var(--error);
+}
+
+.admin-table tfoot th,
+.admin-table tfoot td {
+    padding: 12px;
+    border-top: 2px solid var(--pale-blue);
+    color: var(--navy);
+}
+
+.order-notes {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #FFFAEB;
+    color: #7A2E0E;
+    font-size: 0.93rem;
+}
+
+.order-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 14px;
+    margin: 12px 0 0;
+    font-size: 0.93rem;
+}
+
+.order-facts dt {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.order-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.status-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status-warning {
+    display: flex;
+    gap: 6px;
+    font-size: 0.88rem;
+    color: #B54708;
+}
+
+.status-warning .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.cancel-order {
+    display: grid;
+    gap: 8px;
+    margin-top: .4rem;
+}
+
+.cancel-order button {
+    justify-self: start;
+}
+
+.cancel-order input[type="text"] {
+    padding: 7px 10px;
+    font-size: 0.9rem;
+}
+
+/* Status timeline: a line down the left with one stop per change */
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 18px;
+    border-left: 2px solid var(--pale-blue);
+}
+
+.timeline li {
+    position: relative;
+    padding: 0 0 18px 14px;
+}
+
+.timeline li::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid #fff;
+}
+
+.timeline-when {
+    margin-left: 8px;
+    font-size: 0.88rem;
+}
+
+.timeline-who {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.timeline-note {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+@media (max-width: 1000px) {
+    .order-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* On narrow screens the status buttons come first */
+    .order-layout aside {
+        order: -1;
+    }
+}
+
+/* Search boxes in a filter bar stay compact (this beats the general
+   "admin inputs are full width" rule above) */
+.admin-body .admin-filters input[type="search"] {
+    width: auto;
+    min-width: 240px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 900px) {
+    .admin-body .admin-filters input[type="search"] {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* =====================================================================
+   STAFF: PATIENTS
+   ===================================================================== */
+
+/* Date boxes look like the other admin inputs */
+.admin-body input[type="date"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--white);
+}
+
+.folder-badge {
+    display: inline-block;
+    margin: 0 0 6px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--navy);
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.patient-name {
+    margin-bottom: 4px;
+}
+
+.patient-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+}
+
+/* Visit timeline: an icon and the event type on the first line */
+.timeline-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0;
+    color: var(--navy);
+}
+
+.timeline-head .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--blue);
+}
+
+.timeline-head .timeline-when {
+    margin-left: auto;
+    color: #6b7280;
+}
+
+.timeline-title {
+    margin: 2px 0 0;
+    font-weight: 500;
+}
+
+.patient-timeline .timeline-who {
+    margin: 2px 0 0;
+}
+
+/* Space under the "Fields marked * are required" line at the top of a form */
+.admin-panel legend + .field-hint {
+    margin: 0 0 18px;
+}
+
+/* =====================================================================
+   APPOINTMENTS
+   ===================================================================== */
+
+/* ---------- Customer booking page ---------- */
+.booking-page {
+    max-width: 820px;
+    padding-top: 32px;
+    padding-bottom: 60px;
+}
+
+.booking-box {
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+    padding: 26px;
+}
+
+.booking-login {
+    text-align: center;
+}
+
+.booking-login > .material-symbols-outlined {
+    font-size: 48px;
+    color: var(--blue);
+}
+
+.booking-step + .booking-step {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #E5EDF3;
+}
+
+.booking-step h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 15px;
+}
+
+.booking-date,
+.day-pick input[type="date"] {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.booking-none {
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--light-blue);
+}
+
+/* Free times as a grid of buttons; the chosen one is highlighted */
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+    border: none;
+    padding: 0;
+    margin: 0 0 20px;
+}
+
+.slot {
+    margin: 0;
+    cursor: pointer;
+}
+
+.slot input {
+    position: absolute;
+    opacity: 0;  /* hidden, but still reachable with the keyboard */
+}
+
+.slot span {
+    display: block;
+    padding: 10px 6px;
+    border: 2px solid #E5EDF3;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 500;
+    color: var(--navy);
+}
+
+.slot input:checked + span {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--white);
+}
+
+.slot input:focus-visible + span {
+    outline: 3px solid var(--pale-blue);
+    outline-offset: 2px;
+}
+
+.booking-mine {
+    margin-top: 18px;
+}
+
+/* ---------- My Appointments ---------- */
+.my-appointments {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+}
+
+.my-appointment {
+    display: grid;
+    grid-template-columns: 70px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 18px;
+}
+
+.my-appointment-date {
+    text-align: center;
+    border-radius: 10px;
+    background: var(--light-blue);
+    padding: 8px 4px;
+}
+
+.my-appointment-date .day {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1;
+}
+
+.my-appointment-date .month {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.my-appointment-when,
+.my-appointment-reason {
+    margin: 0;
+}
+
+.my-appointment-when .badge {
+    margin-left: 6px;
+}
+
+.my-appointment-reason {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* ---------- Staff day view ---------- */
+.day-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.day-pick {
+    margin: 0;
+}
+
+.week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px;
+    border: 1px solid var(--pale-blue);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.week-day.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+.week-day.closed {
+    opacity: 0.5;
+}
+
+.week-name {
+    font-size: 0.8rem;
+}
+
+.week-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.week-count {
+    font-size: 0.75rem;
+}
+
+.appt-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.appt-card {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 6px 18px;
+    margin-bottom: 12px;
+}
+
+.appt-final {
+    opacity: 0.75;
+}
+
+.appt-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 1.05rem;
+    color: var(--navy);
+}
+
+.appt-name,
+.appt-meta {
+    margin: 0;
+}
+
+.appt-name {
+    font-weight: 600;
+}
+
+.appt-meta {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.appt-card-actions {
+    grid-column: 1 / -1;
+    margin-top: .45rem;
+}
+
+.appt-edit summary {
+    width: fit-content;
+    padding-block: .45rem;
+    color: var(--blue);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.appt-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 1px solid #eef2f6;
+}
+
+.appt-form label {
+    margin: 0;
+    font-weight: 400;
+}
+
+.appt-form select,
+.appt-form input[type="text"] {
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    width: auto;
+}
+
+.appt-notes {
+    flex: 1;
+    min-width: 180px;
+}
+
+.appt-notes input[type="text"] {
+    width: 100%;
+}
+
+.appt-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 2px;
+}
+
+@media (max-width: 700px) {
+    .week-strip {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .appt-card,
+    .my-appointment {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* "Seen by ..." on a finished appointment sits beside the name, not under the time */
+.appt-card > .appt-meta {
+    grid-column: 2;
+}
+
+@media (max-width: 700px) {
+    .appt-card > .appt-meta {
+        grid-column: 1;
+    }
+}
+
+/* =====================================================================
+   EYE EXAMS
+   ===================================================================== */
+
+.exam-form {
+    max-width: 960px;
+}
+
+.exam-patient p {
+    margin: 0 0 4px;
+}
+
+/* Grids for visual acuity and refraction: one row per eye */
+.exam-grid {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.exam-grid th,
+.exam-grid td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.exam-grid thead th {
+    font-size: 0.85rem;
+    color: var(--navy);
+    background: var(--light-blue);
+}
+
+.exam-grid tbody th {
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+}
+
+.exam-grid select,
+.exam-grid input[type="number"] {
+    width: 100%;
+    min-width: 90px;
+    padding: 9px 10px;
+    font-size: 0.95rem;
+}
+
+.exam-grid input.is-invalid {
+    border-color: var(--error);
+}
+
+/* Read-only grids on the exam page: bigger, easier to read figures */
+.exam-grid-read td {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.exam-pd {
+    margin-top: 16px;
+}
+
+.exam-pd-read {
+    margin: 12px 0 0;
+}
+
+.exam-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: 20px;
+}
+
+.attachment-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.attachment-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+}
+
+.attachment-list .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--blue);
+}
+
+/* =====================================================================
+   PAYMENTS AND IN-STORE SALES
+   ===================================================================== */
+
+.admin-filters label {
+    margin: 0;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.admin-filters input[type="date"] {
+    width: auto;
+    padding: 8px 10px;
+    font-size: 0.95rem;
+}
+
+.sale-who-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sale-who-row .form-group {
+    margin-bottom: 0;
+    min-width: 260px;
+}
+
+.sale-patient {
+    margin: 12px 0 0;
+}
+
+.sale-lines select {
+    min-width: 140px;
+}
+
+.sale-lines td:first-child select {
+    min-width: 240px;
+}
+
+.sale-lines .qty-input {
+    width: 70px;
+    padding: 8px;
+}
+
+/* Quantity boxes on the sale form keep a fixed width (this beats the
+   general "admin number inputs are full width" rule) */
+.admin-body .sale-lines .qty-input {
+    width: 72px;
+    min-width: 72px;
+    padding: 8px;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+/* ---------- Debtors ---------- */
+
+/* A small icon that sits inside a line of text (e.g. the phone icon) */
+.icon-inline {
+    font-size: 16px;
+    vertical-align: -3px;
+    margin-right: 2px;
+}
+
+/* Invoice numbers, badges and buttons in tables never break in the middle */
+.admin-table .badge,
+.admin-actions .btn,
+.nowrap {
+    white-space: nowrap;
+}
+
+/* =====================================================================
+   EXPENSES
+   ===================================================================== */
+
+.month-title {
+    margin: 0;
+    min-width: 170px;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.expense-total {
+    font-size: 1.05rem;
+    margin: 0 0 10px;
+}
+
+.expense-total strong {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    color: var(--navy);
+}
+
+/* Total per category: name on the left, amount on the right */
+.category-totals {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.category-totals li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-top: 1px solid #eef2f6;
+    font-size: 0.93rem;
+}
+
+.category-totals li span:last-child {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+/* =====================================================================
+   REPORTS: profit and loss chart
+   Profit bars rise above a zero line (blue); loss bars hang below it
+   (orange). The word "Loss" is always written in the table and tiles,
+   so colour is never the only clue.
+   ===================================================================== */
+
+:root {
+    --profit: #0B5A97;  /* brand blue */
+    --loss: #C2410C;  /* warm orange, clearly different from the blue */
+}
+
+.text-loss {
+    color: var(--loss);
+    font-weight: 600;
+}
+
+.chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.legend-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-left: 10px;
+}
+
+.legend-swatch:first-child {
+    margin-left: 0;
+}
+
+.legend-profit {
+    background: var(--profit);
+}
+
+.legend-loss {
+    background: var(--loss);
+}
+
+.pl-chart {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+    height: 240px;
+    padding-top: 6px;
+}
+
+.pl-month {
+    display: grid;
+    grid-template-rows: 1fr 1fr auto;
+    min-width: 0;
+}
+
+/* The top half holds profit bars, the bottom half loss bars.
+   The line between them is zero. */
+.pl-half {
+    display: flex;
+    justify-content: center;
+}
+
+.pl-up {
+    align-items: flex-end;
+    border-bottom: 1px solid #94a3b8;  /* the zero line */
+}
+
+.pl-down {
+    align-items: flex-start;
+}
+
+.pl-bar {
+    display: block;
+    width: min(28px, 70%);
+    min-height: 3px;
+}
+
+/* Square where the bar meets the zero line, rounded at the end */
+.pl-bar-profit {
+    background: var(--profit);
+    border-radius: 4px 4px 0 0;
+}
+
+.pl-bar-loss {
+    background: var(--loss);
+    border-radius: 0 0 4px 4px;
+}
+
+.pl-month:hover .pl-bar {
+    filter: brightness(0.85);
+}
+
+.pl-label {
+    text-align: center;
+    font-size: 0.78rem;
+    color: #6b7280;
+    padding-top: 4px;
+}
+
+/* Months that have not started yet */
+.pl-future {
+    opacity: 0.35;
+}
+
+@media (max-width: 600px) {
+    .pl-chart {
+        gap: 2px;
+        height: 180px;
+    }
+
+    .pl-label {
+        font-size: 0.65rem;
+    }
+}
+
+/* Big figures in tiles never split over two lines, and shrink a little on
+   narrower screens so they still fit */
+.stat-value {
+    white-space: nowrap;
+    font-size: clamp(1.35rem, 2.1vw, 2rem);
+}
+
+.stat-value-small {
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+}
+
+/* Row labels inside a table body look like normal cells, not headers */
+.admin-table tbody th {
+    background: none;
+    text-align: left;
+    padding: 10px 12px;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* =====================================================================
+   AUDIT TRAIL
+   ===================================================================== */
+
+/* Filters in a wrapping row of small boxes */
+.audit-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+}
+
+.audit-filters .form-group {
+    margin: 0;
+    min-width: 150px;
+}
+
+.audit-filters .audit-search {
+    flex: 1;
+    min-width: 220px;
+}
+
+.audit-filters input,
+.audit-filters select {
+    padding: 9px 10px;
+    font-size: 0.93rem;
+}
+
+.audit-filters label {
+    font-size: 0.85rem;
+}
+
+.audit-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 4px;
+}

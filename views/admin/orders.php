@@ -76,16 +76,14 @@ require __DIR__ . '/../layout/admin_header.php';
     <?php if (empty($result['orders'])): ?>
         <p class="admin-empty">No orders here.</p>
     <?php else: ?>
-        <div class="table-wrap">
+        <div class="table-wrap" aria-label="Orders list">
             <table class="admin-table">
                 <thead>
                     <tr>
                         <th scope="col">Order</th>
-                        <th scope="col">Date</th>
                         <th scope="col">Customer</th>
                         <th scope="col">Items</th>
                         <th scope="col" class="num">Total</th>
-                        <th scope="col" class="num">Balance</th>
                         <th scope="col">Status</th>
                         <th scope="col"><span class="visually-hidden">Open</span></th>
                     </tr>
@@ -93,15 +91,15 @@ require __DIR__ . '/../layout/admin_header.php';
                 <tbody>
                     <?php foreach ($result['orders'] as $o): ?>
                         <?php
-                        $balance = (float) $o['order_total'] - (float) $o['amount_paid'];
+                        $balance = round((float) $o['order_total'] - (float) $o['amount_paid'], 2);
                         $detail  = url('views/admin/order_detail.php?id=' . (int) $o['order_id']);
                         ?>
                         <tr>
                             <td>
                                 <a href="<?= $detail ?>"><strong><?= e($o['invoice_no']) ?></strong></a>
-                                <br><small class="muted"><?= e($o['order_source']) ?> &middot; <?= e($o['delivery_method']) ?></small>
+                                <small class="muted list-row-meta"><?= e(date('d M Y, g:i a', strtotime($o['order_date']))) ?></small>
+                                <small class="muted list-row-meta"><?= e($o['order_source']) ?> &middot; <?= e($o['delivery_method']) ?></small>
                             </td>
-                            <td><?= e(date('d M Y', strtotime($o['order_date']))) ?><br><small class="muted"><?= e(date('g:i a', strtotime($o['order_date']))) ?></small></td>
                             <td>
                                 <?= e($o['buyer_name']) ?>
                                 <?php if ($o['buyer_contact']): ?><br><small class="muted"><?= e($o['buyer_contact']) ?></small><?php endif; ?>
@@ -112,12 +110,10 @@ require __DIR__ . '/../layout/admin_header.php';
                                     <span class="badge badge-info">Glasses</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="num"><?= money($o['order_total']) ?></td>
                             <td class="num">
-                                <?php if ($balance > 0 && $o['order_status'] !== 'Cancelled'): ?>
-                                    <span class="text-danger"><?= money($balance) ?></span>
-                                <?php else: ?>
-                                    <span class="muted">Paid</span>
+                                <?= money($o['order_total']) ?>
+                                <?php if ($o['order_status'] !== 'Cancelled'): ?>
+                                    <br><small class="<?= $balance > 0 ? 'text-danger' : 'muted' ?>"><?= $balance > 0 ? money($balance) . ' owed' : 'Paid' ?></small>
                                 <?php endif; ?>
                             </td>
                             <td><span class="badge <?= order_status_badge($o['order_status']) ?>"><?= e($o['order_status']) ?></span></td>
@@ -128,19 +124,16 @@ require __DIR__ . '/../layout/admin_header.php';
             </table>
         </div>
 
-        <p class="admin-count"><?= $result['total'] ?> order(s)</p>
-
-        <?php if ($result['pages'] > 1): ?>
-            <nav class="pagination" aria-label="Pages">
-                <?php for ($i = 1; $i <= $result['pages']; $i++): ?>
-                    <?php if ($i === $result['page']): ?>
-                        <span class="current" aria-current="page"><?= $i ?></span>
-                    <?php else: ?>
-                        <a href="<?= e($listUrl(['page' => $i])) ?>"><?= $i ?></a>
-                    <?php endif; ?>
-                <?php endfor; ?>
-            </nav>
-        <?php endif; ?>
+        <div class="admin-list-footer">
+            <p class="admin-count"><?= $result['total'] ?> order(s)</p>
+            <?php
+            $paginationPage = $result['page'];
+            $paginationPages = $result['pages'];
+            $paginationLabel = 'Order pages';
+            $paginationUrl = fn(int $page): string => $listUrl(['page' => $page]);
+            require __DIR__ . '/../layout/list_pagination.php';
+            ?>
+        </div>
     <?php endif; ?>
 </div>
 

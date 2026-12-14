@@ -75,7 +75,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <label for="action">Action</label>
         <select id="action" name="action">
             <option value="">All actions</option>
-            <option value="SECURITY" <?= $filters['action'] === 'SECURITY' ? 'selected' : '' ?>>Failed or blocked logins</option>
+            <option value="SECURITY" <?= $filters['action'] === 'SECURITY' ? 'selected' : '' ?>>Security warnings</option>
             <?php foreach ($result['actions'] as $a): ?>
                 <option value="<?= e($a) ?>" <?= $filters['action'] === $a ? 'selected' : '' ?>><?= e($a) ?></option>
             <?php endforeach; ?>

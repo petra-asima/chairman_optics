@@ -8,13 +8,8 @@ require_once __DIR__ . '/../controllers/ProductController.php';
 $productId = (int) ($_POST['product_id'] ?? 0);
 $back      = ($_POST['back'] ?? '') === 'compare' ? 'views/compare.php' : 'views/single_product.php?id=' . $productId;
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/compare.php');
-}
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($back);
-}
+require_post('views/compare.php');
+require_csrf($back);
 
 $product = (new ProductController())->getShopProduct($productId);
 if (!$product) {

@@ -24,8 +24,6 @@ return [
      'roles' => ['Receptionist', 'Lab Technician'], 'ready' => true, 'subpages' => ['order_detail.php']],
     ['group' => 'Shop and lab', 'label' => 'Products and Stock', 'icon' => 'inventory_2', 'page' => 'views/admin/product.php',
      'roles' => ['Receptionist'], 'ready' => true, 'subpages' => ['product_form.php', 'brand.php', 'category.php', 'stock.php', 'lens_options.php', 'product_insights.php']],
-    ['group' => 'Shop and lab', 'label' => 'Frame Designer', 'icon' => 'design_services', 'page' => 'views/admin/frame_options.php',
-     'roles' => ['Receptionist'], 'ready' => true],
     ['group' => 'Shop and lab', 'label' => 'Reviews', 'icon' => 'reviews', 'page' => 'views/admin/reviews.php',
      'roles' => ['Receptionist'], 'ready' => true],
 

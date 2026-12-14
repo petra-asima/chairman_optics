@@ -1,6 +1,7 @@
 <?php
 // Controller: validates customer data, then calls the CustomerClass model.
 require_once __DIR__ . '/../classes/CustomerClass.php';
+require_once __DIR__ . '/../classes/StaffClass.php';
 
 class CustomerController
 {
@@ -39,10 +40,21 @@ class CustomerController
         return $errors;
     }
 
-    /** The password rule: at least 8 characters, a letter and a number. */
-    private function isStrongPassword(string $password): bool
+    /**
+     * Check the current password before an important change. Only a few
+     * wrong tries are allowed, in case someone finds an open account.
+     * @return string  the error to show, or '' when the password is right
+     */
+    private function currentPasswordError(int $customerId, string $password, string $message): string
     {
-        return strlen($password) >= 8 && preg_match('/[A-Za-z]/', $password) && preg_match('/[0-9]/', $password);
+        if (too_many_tries('confirm-pass', (string) $customerId, 5, 900)) {
+            return 'Too many wrong passwords. Please wait 15 minutes and try again.';
+        }
+        if (!password_verify($password, (string) $this->customer->getPasswordHash($customerId))) {
+            add_try('confirm-pass', (string) $customerId);
+            return $message;
+        }
+        return '';
     }
 
     /**
@@ -53,8 +65,9 @@ class CustomerController
     {
         $errors = $this->checkDetails($data);
 
-        if (!$this->isStrongPassword($data['password'])) {
-            $errors['password'] = 'Use at least 8 characters with at least one letter and one number.';
+        $problem = password_problem($data['password'], $data['email']);
+        if ($problem !== '') {
+            $errors['password'] = $problem;
         }
         if ($data['password'] !== $data['confirm']) {
             $errors['confirm'] = 'The passwords do not match.';
@@ -84,9 +97,10 @@ class CustomerController
 
         $emailChanged = $data['email'] !== strtolower($current['customer_email']);
         if ($emailChanged && empty($errors['email'])) {
-            if (!password_verify($data['current_pass'], (string) $this->customer->getPasswordHash($customerId))) {
-                $errors['current_pass'] = 'To change your email, enter your current password.';
-            } elseif ($this->customer->emailUsedByOther($data['email'], $customerId)) {
+            $passError = $this->currentPasswordError($customerId, $data['current_pass'], 'To change your email, enter your current password.');
+            if ($passError !== '') {
+                $errors['current_pass'] = $passError;
+            } elseif ($this->customer->emailUsedByOther($data['email'], $customerId) || (new StaffClass())->emailExists($data['email'])) {
                 $errors['email'] = 'Another account already uses this email.';
             }
         }
@@ -110,11 +124,13 @@ class CustomerController
     public function changePassword(int $customerId, string $currentPass, string $newPass, string $confirm): array
     {
         $errors = [];
-        if (!password_verify($currentPass, (string) $this->customer->getPasswordHash($customerId))) {
-            $errors['current_pass'] = 'Your current password is not correct.';
+        $passError = $this->currentPasswordError($customerId, $currentPass, 'Your current password is not correct.');
+        if ($passError !== '') {
+            $errors['current_pass'] = $passError;
         }
-        if (!$this->isStrongPassword($newPass)) {
-            $errors['new_pass'] = 'Use at least 8 characters with at least one letter and one number.';
+        $problem = password_problem($newPass, (string) ($this->customer->getCustomerById($customerId)['customer_email'] ?? ''));
+        if ($problem !== '') {
+            $errors['new_pass'] = $problem;
         } elseif ($newPass === $currentPass) {
             $errors['new_pass'] = 'Choose a password different from your current one.';
         }
@@ -128,7 +144,10 @@ class CustomerController
         if (!$this->customer->changePassword($customerId, password_hash($newPass, PASSWORD_DEFAULT))) {
             return ['success' => false, 'errors' => ['form' => "We couldn't change your password. Please try again."]];
         }
-        return ['success' => true, 'message' => 'Your password has been changed.'];
+        require_once __DIR__ . '/../classes/AuditClass.php';
+        (new AuditClass())->log(null, 'PASSWORD_CHANGED', 'Customer #' . $customerId . ' changed their password',
+                                'co_customer', $customerId);
+        return ['success' => true, 'message' => 'Your password has been changed. Other devices have been logged out.'];
     }
 
     /**
@@ -138,8 +157,9 @@ class CustomerController
     public function deleteAccount(int $customerId, string $password, string $typed): array
     {
         $errors = [];
-        if (!password_verify($password, (string) $this->customer->getPasswordHash($customerId))) {
-            $errors['password'] = 'Your password is not correct.';
+        $passError = $this->currentPasswordError($customerId, $password, 'Your password is not correct.');
+        if ($passError !== '') {
+            $errors['password'] = $passError;
         }
         if ($typed !== 'DELETE') {
             $errors['confirm_text'] = 'Type DELETE in capital letters to confirm.';
@@ -183,7 +203,8 @@ class CustomerController
             return ['success' => false, 'errors' => $errors];
         }
 
-        if ($this->customer->emailExists($data['email'])) {
+        // Everybody logs in on one page, so a staff email cannot be a customer too
+        if ($this->emailExists($data['email']) || (new StaffClass())->emailExists($data['email'])) {
             return ['success' => false,
                     'errors'  => ['email' => 'An account with this email already exists. Please log in.']];
         }
@@ -217,6 +238,12 @@ class CustomerController
             return ['error' => 'Incorrect email or password.'];
         }
         return $customer;
+    }
+
+    /** Is this email already a customer account? */
+    public function emailExists(string $email): bool
+    {
+        return $this->customer->emailExists($email);
     }
 
     /** One customer's details, or false. */

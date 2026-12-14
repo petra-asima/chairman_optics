@@ -31,7 +31,6 @@ require __DIR__ . '/layout/header.php';
 <section class="shop-banner">
     <div class="container">
         <h1>Contact Us</h1>
-        <p>Questions about an eye exam, glasses or an order? We are happy to help.</p>
     </div>
 </section>
 
@@ -54,11 +53,6 @@ require __DIR__ . '/layout/header.php';
             <dt><span class="material-symbols-outlined" aria-hidden="true">schedule</span> Opening hours</dt>
             <dd><?= e($openText) ?><br><span class="muted"><?= e($closedText) ?></span></dd>
         </dl>
-        <p class="contact-shortcuts">
-            <a href="<?= url('views/book_appointment.php') ?>">Book an eye exam</a>
-            <a href="<?= url('views/track_order.php') ?>">Track an order</a>
-            <a href="<?= url('index.php#faq') ?>">Common questions</a>
-        </p>
     </aside>
 
     <!-- ---------- Message form ---------- -->
@@ -95,7 +89,7 @@ require __DIR__ . '/layout/header.php';
                 </div>
             </div>
             <?php if (!isset($errors['sender_phone'])): /* the error already says this */ ?>
-                <p class="field-hint contact-hint">Give a phone number or an email (or both) so we can reply.</p>
+                <p class="field-hint contact-hint">Add a phone number or email so we can reply.</p>
             <?php endif; ?>
             <div class="form-group">
                 <label for="subject">What is it about? <span class="required">*</span></label>
@@ -112,7 +106,7 @@ require __DIR__ . '/layout/header.php';
                 <textarea id="message" name="message" rows="6" maxlength="2000" required><?= $val('message') ?></textarea>
                 <?= field_error($errors, 'message') ?>
             </div>
-            <p class="field-hint">Please don't send prescriptions or medical details here; bring them to your appointment instead.</p>
+            <p class="field-hint">Please don't send prescriptions or medical details here.</p>
             <button type="submit" class="btn btn-primary">Send Message</button>
         </form>
     </section>

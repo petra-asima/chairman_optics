@@ -4,26 +4,23 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/all_products.php');
-}
+require_post('views/all_products.php');
 
 $productId   = (int) ($_POST['product_id'] ?? 0);
-$productPage = 'views/single_product.php?id=' . $productId;
+$productPage = 'views/single_product.php?id=' . $productId
+             . (isset($_POST['colour_id']) ? '&colour=' . (int) $_POST['colour_id'] : '');
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($productPage);
-}
+require_csrf($productPage);
 
 // true = give a guest a cart code if they do not have one yet
 $owner = cart_owner(true);
 
 $controller = new CartController();
-$result = $controller->addToCart($owner, $productId, (string) ($_POST['qty'] ?? '1'));
+$result = $controller->addToCart($owner, $productId, (string) ($_POST['qty'] ?? '1'), (int) ($_POST['colour_id'] ?? 0));
 
 set_flash($result['success'] ? 'success' : 'error', $result['message']);
 
-// After adding, show the cart. If it failed, stay on the product page.
-redirect($result['success'] ? 'views/cart.php' : $productPage);
+// After adding, show the cart ("Buy Now" goes straight to checkout).
+// If it failed, stay on the product page.
+$next = ($_POST['buy_now'] ?? '') === '1' ? 'views/checkout.php' : 'views/cart.php';
+redirect($result['success'] ? $next : $productPage);

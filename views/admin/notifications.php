@@ -172,17 +172,13 @@ require __DIR__ . '/../layout/admin_header.php';
             </table>
         </div>
 
-        <?php if ($page['pages'] > 1): ?>
-            <nav class="pagination" aria-label="Pages">
-                <?php for ($i = 1; $i <= $page['pages']; $i++): ?>
-                    <?php if ($i === $page['page']): ?>
-                        <span class="current" aria-current="page"><?= $i ?></span>
-                    <?php else: ?>
-                        <a href="<?= e($listUrl(['status' => $page['status'], 'page' => $i > 1 ? $i : null])) ?>"><?= $i ?></a>
-                    <?php endif; ?>
-                <?php endfor; ?>
-            </nav>
-        <?php endif; ?>
+        <?php
+        $paginationPage = $page['page'];
+        $paginationPages = $page['pages'];
+        $paginationLabel = 'Notifications pages';
+        $paginationUrl = fn(int $number): string => $listUrl(['status' => $page['status'], 'page' => $number > 1 ? $number : null]);
+        require __DIR__ . '/../layout/list_pagination.php';
+        ?>
     <?php endif; ?>
 </div>
 

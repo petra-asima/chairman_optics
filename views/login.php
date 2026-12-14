@@ -1,5 +1,6 @@
 <?php
-// Customer login page
+// The login page for everybody: customers and every staff role.
+// actions/login_action.php works out who it is from the email and password.
 require_once __DIR__ . '/../core/core.php';
 redirect_if_logged_in();
 
@@ -22,18 +23,18 @@ require __DIR__ . '/layout/auth_header.php';
             <?= csrf_field() ?>
 
             <div class="form-group">
-                <label for="customer_email">Email</label>
-                <input type="email" id="customer_email" name="customer_email"
-                       value="<?= old('customer_email') ?>" placeholder="you@example.com"
-                       autocomplete="email" required>
+                <label for="login_email">Email</label>
+                <input type="email" id="login_email" name="login_email"
+                       value="<?= old('login_email') ?>" placeholder="you@example.com"
+                       autocomplete="username" maxlength="100" required>
             </div>
 
             <div class="form-group">
-                <label for="customer_pass">Password</label>
+                <label for="login_pass">Password</label>
                 <div class="password-wrap">
-                    <input type="password" id="customer_pass" name="customer_pass"
-                           placeholder="Your password" autocomplete="current-password" required>
-                    <button type="button" class="toggle-password" data-target="customer_pass" aria-label="Show password">
+                    <input type="password" id="login_pass" name="login_pass"
+                           placeholder="Your password" maxlength="200" autocomplete="current-password" required>
+                    <button type="button" class="toggle-password" data-target="login_pass" aria-label="Show password">
                         <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                     </button>
                 </div>

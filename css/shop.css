@@ -1,0 +1,1159 @@
+/* =====================================================================
+   ONLINE SHOP (customer pages)
+   ===================================================================== */
+
+/* ---------- Small heading band at the top of the shop ---------- */
+.shop-banner {
+    background: var(--navy);
+    color: var(--white);
+    padding: 36px 0 32px;
+}
+
+.shop-banner h1 {
+    color: var(--white);
+    font-size: 34px;
+    margin-bottom: 6px;
+}
+
+.shop-banner p {
+    color: #DCEEF5;
+    margin: 0;
+}
+
+/* ---------- Filters on the left, products on the right ---------- */
+.shop-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 32px;
+    align-items: start;
+    padding-top: 32px;
+    padding-bottom: 60px;
+}
+
+.filter-box {
+    background: var(--white);
+    border: 1px solid var(--pale-blue);
+    border-radius: var(--radius);
+    padding: 18px;
+    position: sticky;
+    top: 110px;  /* stays below the sticky header while scrolling */
+}
+
+.filter-box summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--navy);
+    cursor: pointer;
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+.filter-box summary::-webkit-details-marker {
+    display: none;
+}
+
+.filter-box .form-group {
+    margin-bottom: 16px;
+}
+
+.filter-box input[type="search"],
+.filter-box input[type="number"],
+.filter-box select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--white);
+}
+
+.price-range {
+    border: none;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.price-range legend {
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: 6px;
+    padding: 0;
+}
+
+.price-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-clear {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+/* ---------- Above the products: count and sort ---------- */
+.shop-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.shop-count {
+    font-size: 18px;
+    margin: 0;
+}
+
+.shop-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.shop-sort label {
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.shop-sort select {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 15px;
+}
+
+/* Filters in use, each with an x to remove it */
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px 5px 12px;
+    border-radius: 999px;
+    background: var(--light-blue);
+    color: var(--navy);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.filter-chip:hover {
+    background: var(--pale-blue);
+}
+
+.filter-chip .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* ---------- Product cards ---------- */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.product-card {
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.product-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.product-card-link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.product-card-image {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #F7FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-card-image img {
+    width: 100%;
+    height: 100%;
+}
+
+/* Shown when a product has no photo yet */
+.product-no-image {
+    font-size: 64px;
+    color: var(--pale-blue);
+}
+
+.product-flag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #FFFAEB;
+    color: #B54708;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.product-flag-out {
+    background: var(--error-bg);
+    color: var(--error);
+}
+
+.product-card-body {
+    padding: 14px 16px 18px;
+}
+
+.product-card-brand {
+    margin: 0 0 2px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--blue);
+}
+
+.product-card-brand a {
+    text-decoration: none;
+}
+
+.product-card-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 0 0 2px;
+}
+
+.product-card-price {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 8px 0 0;
+}
+
+.product-card-note {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.product-card-note .material-symbols-outlined {
+    font-size: 16px;
+    color: var(--blue);
+}
+
+/* ---------- Colour swatches (product cards, product page, cart) ---------- */
+
+/* One round dot per colour. --swatch is set on each dot in the HTML. */
+.colour-dot {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--swatch, #CCCCCC);
+    /* a thin inner line keeps white and pale colours visible */
+    box-shadow: inset 0 0 0 1px rgba(12, 43, 99, 0.25);
+    vertical-align: middle;
+}
+
+.colour-dot-large {
+    width: 36px;
+    height: 36px;
+}
+
+/* Sold out: a red line across the dot (the words are in the hidden text) */
+.colour-dot.is-sold-out::after,
+.colour-option.is-sold-out .colour-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(to top right, transparent calc(50% - 1px), var(--error) calc(50% - 1px),
+                                var(--error) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+.card-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+}
+
+.card-swatches-more {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* The picker on the product page: the radio buttons are hidden but still
+   reachable with the keyboard (arrow keys move between colours) */
+.colour-picker {
+    border: 0;
+    margin: 0 0 16px;
+    padding: 0;
+    min-width: 0;
+}
+
+.colour-picker legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 15px;
+    color: var(--text);
+}
+
+.colour-picker legend strong {
+    color: var(--navy);
+}
+
+.colour-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.colour-option {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.colour-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.colour-radio:focus-visible + .colour-dot {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+}
+
+.colour-option.is-sold-out {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.colour-option .colour-dot {
+    transition: transform 0.15s;
+}
+
+.colour-option:not(.is-sold-out):hover .colour-dot {
+    transform: scale(1.08);
+}
+
+.cart-item-meta .colour-dot {
+    width: 14px;
+    height: 14px;
+    margin-right: 2px;
+}
+
+.cart-summary .colour-picker {
+    margin-top: 8px;
+}
+
+/* ---------- Staff: a product's colours (Edit product > Colours) ---------- */
+.colour-input {
+    width: 48px;
+    height: 36px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    cursor: pointer;
+}
+
+.colour-admin-photo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.colour-admin-photo img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+
+.colour-admin-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.colour-admin-subhead {
+    margin: 24px 0 12px;
+    font-size: 17px;
+    color: var(--navy);
+}
+
+/* ---------- Nothing found ---------- */
+.shop-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--white);
+    border: 1px dashed var(--pale-blue);
+    border-radius: var(--radius);
+}
+
+.shop-empty > .material-symbols-outlined {
+    font-size: 48px;
+    color: var(--cyan);
+}
+
+.shop-not-found {
+    margin-top: 40px;
+    margin-bottom: 60px;
+}
+
+/* ---------- Page numbers ---------- */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 32px;
+}
+
+.pagination a,
+.pagination .current {
+    min-width: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid var(--pale-blue);
+}
+
+.pagination a:hover {
+    background: var(--light-blue);
+}
+
+.pagination .current {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--white);
+    font-weight: 600;
+}
+
+/* ---------- Single product page ---------- */
+.product-page {
+    padding-top: 24px;
+    padding-bottom: 60px;
+}
+
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.breadcrumb li + li::before {
+    margin-right: 6px;
+    color: var(--border);
+}
+
+.product-detail {
+    display: grid;
+    align-items: start;
+}
+
+.product-detail-image {
+    aspect-ratio: 1 / 1;
+    background: #F7FAFC;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-detail-image img {
+    width: 100%;
+    height: 100%;
+}
+
+.product-detail-image .product-no-image {
+    font-size: 120px;
+}
+
+.product-detail-info h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.product-detail-price {
+    font-family: 'Outfit', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--blue);
+    margin: 0 0 12px;
+}
+
+.stock-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.stock-status .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.stock-in {
+    color: var(--success);
+}
+
+.stock-low {
+    color: #B54708;
+}
+
+.stock-out {
+    color: var(--error);
+}
+
+/* Facts as a two-column list: label on the left, value on the right */
+.product-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 8px 20px;
+    margin: 20px 0;
+    padding: 16px 0;
+    border-top: 1px solid #E5EDF3;
+    border-bottom: 1px solid #E5EDF3;
+}
+
+.product-facts dt {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.product-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.product-description h2 {
+    font-size: 20px;
+}
+
+.product-help {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--light-blue);
+    font-size: 15px;
+}
+
+.product-help .material-symbols-outlined {
+    color: var(--blue);
+}
+
+.related-products {
+    margin-top: 60px;
+}
+
+.related-products h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 800px) {
+    .shop-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .filter-box {
+        position: static;
+    }
+
+    .filter-box summary {
+        margin-bottom: 0;
+    }
+
+    .filter-box[open] summary {
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Two small cards per row on phones */
+    .product-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .product-card-body {
+        padding: 10px 12px 14px;
+    }
+
+    .product-card-title {
+        font-size: 14px;
+    }
+}
+
+/* Product photos are shown whole, never cropped, because glasses photos
+   are usually wide and cropping would cut off the arms of the frame */
+.product-card-image img,
+.product-detail-image img {
+    object-fit: contain;
+    padding: 12px;
+    background: var(--white);
+}
+
+.product-card-image:has(img),
+.product-detail-image:has(img) {
+    background: var(--white);
+}
+
+/* =====================================================================
+   CART
+   ===================================================================== */
+
+/* ---------- Cart icon in the header, with the number of items ---------- */
+.cart-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+}
+
+/* ---------- Quantity box (product page and cart) ---------- */
+.qty-input {
+    width: 80px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+}
+
+.add-to-cart {
+    margin: 4px 0 8px;
+}
+
+.add-to-cart .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---------- Cart page ---------- */
+.cart-page {
+    padding-top: 32px;
+    padding-bottom: 60px;
+}
+
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    align-items: start;
+}
+
+.cart-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+}
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 18px;
+    border-top: 1px solid #E5EDF3;
+}
+
+.cart-item:first-child {
+    border-top: none;
+}
+
+/* Hidden or sold-out products are faded, but the warning stays clear */
+.cart-item-unavailable .cart-item-image,
+.cart-item-unavailable .cart-item-title,
+.cart-item-unavailable .cart-item-meta {
+    opacity: 0.55;
+}
+
+.cart-item-image {
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    background: #F7FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.cart-item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+    background: var(--white);
+}
+
+.cart-item-image .product-no-image {
+    font-size: 40px;
+}
+
+.cart-item-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    margin: 0 0 4px;
+}
+
+.cart-item-title a {
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.cart-item-title a:hover {
+    text-decoration: underline;
+}
+
+.cart-item-meta {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.cart-item-problem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #B54708;
+}
+
+.cart-item-problem .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.cart-item-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.cart-item-actions form {
+    margin: 0;
+}
+
+.cart-qty-form {
+    display: flex;
+    gap: 6px;
+}
+
+.cart-qty-form .qty-input {
+    width: 70px;
+    padding: 8px;
+}
+
+.btn-update {
+    padding: 8px 12px;
+    border: 1px solid var(--pale-blue);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.cart-line-total {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 0;
+}
+
+.cart-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: none;
+    padding: 4px 0;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.cart-remove:hover {
+    color: var(--error);
+}
+
+.cart-remove .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* ---------- Order summary box ---------- */
+.cart-summary {
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+    padding: 22px;
+    position: sticky;
+    top: 110px;
+}
+
+.cart-summary h2 {
+    font-size: 20px;
+}
+
+.cart-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    margin: 0 0 16px;
+}
+
+.cart-totals dd {
+    margin: 0;
+    text-align: right;
+}
+
+.cart-total-label,
+.cart-total-value {
+    padding-top: 12px;
+    border-top: 1px solid #E5EDF3;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.cart-total-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+}
+
+.cart-summary-note {
+    display: flex;
+    gap: 6px;
+    font-size: 14px;
+    color: #B54708;
+}
+
+.cart-summary-note .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.cart-continue {
+    display: block;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 900px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 560px) {
+    /* Picture and name on top, quantity and price underneath */
+    .cart-item {
+        grid-template-columns: 72px 1fr;
+        gap: 12px;
+    }
+
+    .cart-item-image {
+        width: 72px;
+        height: 72px;
+    }
+
+    .cart-item-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+/* The cart picture is a link, but should never be underlined */
+.cart-item-image {
+    text-decoration: none;
+}
+
+/* One unbroken line above the subtotal */
+.cart-totals {
+    column-gap: 0;
+}
+
+.cart-totals dd {
+    padding-left: 12px;
+}
+
+/* ---------- Cart icon placement ---------- */
+
+/* Big screens: the cart icon sits in the menu, so hide the phone one */
+.cart-link-mobile {
+    display: none;
+    color: var(--navy);
+}
+
+/* Phones and tablets: show the cart icon beside the menu button,
+   and hide the copy inside the folded menu */
+@media (max-width: 1200px) {
+    .cart-link-mobile {
+        display: inline-flex;
+        margin-left: auto;
+        margin-right: 8px;
+    }
+
+    .main-nav .cart-link {
+        display: none;
+    }
+}
+
+.cart-link {
+    text-decoration: none;
+}
+
+/* =====================================================================
+   CHECKOUT AND ORDER CONFIRMATION
+   ===================================================================== */
+
+.checkout-box {
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: var(--radius);
+    padding: 22px;
+    margin: 0 0 20px;
+}
+
+.checkout-box legend,
+.checkout-box h2 {
+    float: left;  /* keeps the legend inside the box */
+    width: 100%;
+    padding: 0;
+    margin: 0 0 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.checkout-box legend + * {
+    clear: both;
+}
+
+/* Pickup / Delivery choices as clickable cards */
+.choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 2px solid #E5EDF3;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 400;
+}
+
+.choice-card:has(input:checked) {
+    border-color: var(--blue);
+    background: var(--light-blue);
+}
+
+.choice-card input {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--blue);
+}
+
+.choice-card strong {
+    display: block;
+    color: var(--navy);
+}
+
+.choice-card small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.checkout-box textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    resize: vertical;
+}
+
+.checkout-details {
+    margin: 0 0 8px;
+    border: none;
+    padding: 0;
+}
+
+/* Item lines in the summary and on the confirmation page */
+.checkout-lines {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+}
+
+.checkout-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #E5EDF3;
+    font-size: 15px;
+}
+
+.checkout-lines-total {
+    font-weight: 600;
+    color: var(--navy);
+    border-bottom: none !important;
+}
+
+.btn-pay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-pay:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.checkout-secure {
+    text-align: center;
+}
+
+/* ---------- Order placed / payment failed ---------- */
+.order-done {
+    padding-top: 40px;
+    padding-bottom: 60px;
+}
+
+.order-done-box {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--white);
+    border: 1px solid #E5EDF3;
+    border-radius: 16px;
+    padding: 36px;
+    text-align: center;
+}
+
+.order-done-box .product-facts,
+.order-done-box .checkout-lines {
+    text-align: left;
+}
+
+.order-done-box h2 {
+    font-size: 20px;
+    text-align: left;
+    margin-top: 8px;
+}
+
+.order-done-icon {
+    font-size: 64px;
+    color: var(--success);
+}
+
+.order-failed-icon {
+    color: var(--error);
+}
+
+@media (max-width: 560px) {
+    .order-done-box {
+        padding: 24px 18px;
+    }
+}
+
+/* Only the form legend needs to float; a normal heading must not,
+   or the details list flows up beside it */
+.checkout-box h2 {
+    float: none;
+}

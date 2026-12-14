@@ -4,17 +4,11 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AccountingController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/expenses.php');
-}
+require_post('views/admin/expenses.php');
 
 require_staff(['Accountant']);
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect('views/admin/expenses.php');
-}
+require_csrf('views/admin/expenses.php');
 
 $controller = new AccountingController();
 $result = $controller->deleteExpense((int) ($_POST['expense_id'] ?? 0), (int) $_SESSION['staff_id']);

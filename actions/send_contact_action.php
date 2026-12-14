@@ -3,12 +3,12 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ContactController.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/contact.php');
-}
+require_post('views/contact.php');
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
+require_csrf('views/contact.php');
+
+if (form_limit_reached('contact', 20, 3600)) {
+    set_flash('error', 'Too many tries. Please wait a while and try again.');
     redirect('views/contact.php');
 }
 

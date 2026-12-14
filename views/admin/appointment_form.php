@@ -35,7 +35,7 @@ require __DIR__ . '/../layout/admin_header.php';
         <div class="form-row">
             <div class="form-group">
                 <label for="pick-date">Date</label>
-                <input type="date" id="pick-date" name="date" value="<?= e($date) ?>" min="<?= date('Y-m-d') ?>" onchange="this.form.submit()">
+                <input type="date" id="pick-date" name="date" value="<?= e($date) ?>" min="<?= date('Y-m-d') ?>" data-auto-submit>
                 <noscript><button type="submit" class="btn btn-outline btn-small">Show times</button></noscript>
             </div>
         </div>

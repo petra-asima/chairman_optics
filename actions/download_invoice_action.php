@@ -51,6 +51,7 @@ if (isset($_GET['receipt'])) {
 // Invoices hold personal details, so browsers and proxies must not keep copies
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
+header_remove('Content-Security-Policy'); // page rules; they stop some browsers showing a PDF
 
 require __DIR__ . '/../views/invoice.php';
 exit;

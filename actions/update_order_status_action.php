@@ -5,10 +5,7 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
-// This page only accepts the form
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('views/admin/orders.php');
-}
+require_post('views/admin/orders.php');
 
 // Receptionists and Lab Technicians (and the Admin) work on orders
 require_staff(['Receptionist', 'Lab Technician']);
@@ -16,10 +13,7 @@ require_staff(['Receptionist', 'Lab Technician']);
 $orderId    = (int) ($_POST['order_id'] ?? 0);
 $detailPage = 'views/admin/order_detail.php?id=' . $orderId;
 
-if (!csrf_valid()) {
-    set_flash('error', 'Your session expired. Please try again.');
-    redirect($detailPage);
-}
+require_csrf($detailPage);
 
 $newStatus = (string) ($_POST['new_status'] ?? '');
 $note      = trim($_POST['note'] ?? '');

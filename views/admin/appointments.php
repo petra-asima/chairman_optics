@@ -30,7 +30,8 @@ require __DIR__ . '/../layout/admin_header.php';
         </a>
         <form method="GET" action="" class="day-pick">
             <label for="date" class="visually-hidden">Choose a day</label>
-            <input type="date" id="date" name="date" value="<?= e($date) ?>" onchange="this.form.submit()">
+            <input type="date" id="date" name="date" value="<?= e($date) ?>" data-auto-submit>
+            <noscript><button type="submit" class="btn btn-outline btn-small">Go to date</button></noscript>
         </form>
         <a href="<?= $dayUrl($nextDay) ?>" class="btn btn-outline btn-small" aria-label="Next day">
             <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
@@ -130,58 +131,63 @@ require __DIR__ . '/../layout/admin_header.php';
                         <?= $a['optometrist_name'] ? 'Seen by ' . e($a['optometrist_name']) : '' ?>
                     </p>
                 <?php else: ?>
-                    <form action="<?= url('actions/update_appointment_action.php') ?>" method="POST" class="appt-form" id="<?= $formId ?>">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="appointment_id" value="<?= (int) $a['appointment_id'] ?>">
-
-                        <label>
-                            <span class="appt-label">Status</span>
-                            <select name="appointment_status">
-                                <option value="<?= e($a['appointment_status']) ?>"><?= e($a['appointment_status']) ?></option>
-                                <?php foreach ($next as $status): ?>
-                                    <option value="<?= e($status) ?>"><?= e($status) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-
-                        <label>
-                            <span class="appt-label">Optometrist</span>
-                            <select name="optometrist_id">
-                                <option value="0">Not assigned</option>
-                                <?php foreach ($optometrists as $o): ?>
-                                    <option value="<?= (int) $o['staff_id'] ?>" <?= (int) $a['optometrist_id'] === (int) $o['staff_id'] ? 'selected' : '' ?>>
-                                        <?= e($o['staff_fname'] . ' ' . $o['staff_lname']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-
-                        <label>
-                            <span class="appt-label">Folder no.</span>
-                            <input type="text" name="folder_no" value="<?= e($a['folder_no'] ?? '') ?>" placeholder="e.g. CO-<?= date('Y') ?>-…" maxlength="20">
-                        </label>
-
-                        <label class="appt-notes">
-                            <span class="appt-label">Notes</span>
-                            <input type="text" name="notes" value="<?= e($a['notes'] ?? '') ?>" maxlength="255">
-                        </label>
-
-                        <?php if ($a['visit_type'] === 'Online'): ?>
-                            <label class="appt-notes">
-                                <span class="appt-label">Video link (optional)</span>
-                                <input type="url" name="meeting_link" value="<?= e($a['meeting_link'] ?? '') ?>" maxlength="255"
-                                       placeholder="https://meet.google.com/...">
-                            </label>
-                        <?php endif; ?>
-
-                        <button type="submit" class="btn btn-primary btn-small">Save</button>
-
+                    <div class="appt-card-actions">
                         <?php if ($a['patient_id'] && staff_can(['Optometrist'])): ?>
                             <a href="<?= url('views/admin/exam_form.php?appointment_id=' . (int) $a['appointment_id']) ?>" class="btn btn-outline btn-small">
                                 <span class="material-symbols-outlined" aria-hidden="true">visibility</span> Start Exam
                             </a>
                         <?php endif; ?>
-                    </form>
+                        <details class="appt-edit">
+                            <summary>Update appointment</summary>
+                            <form action="<?= url('actions/update_appointment_action.php') ?>" method="POST" class="appt-form" id="<?= $formId ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="appointment_id" value="<?= (int) $a['appointment_id'] ?>">
+
+                                <label>
+                                    <span class="appt-label">Status</span>
+                                    <select name="appointment_status">
+                                        <option value="<?= e($a['appointment_status']) ?>"><?= e($a['appointment_status']) ?></option>
+                                        <?php foreach ($next as $status): ?>
+                                            <option value="<?= e($status) ?>"><?= e($status) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    <span class="appt-label">Optometrist</span>
+                                    <select name="optometrist_id">
+                                        <option value="0">Not assigned</option>
+                                        <?php foreach ($optometrists as $o): ?>
+                                            <option value="<?= (int) $o['staff_id'] ?>" <?= (int) $a['optometrist_id'] === (int) $o['staff_id'] ? 'selected' : '' ?>>
+                                                <?= e($o['staff_fname'] . ' ' . $o['staff_lname']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    <span class="appt-label">Folder no.</span>
+                                    <input type="text" name="folder_no" value="<?= e($a['folder_no'] ?? '') ?>" placeholder="e.g. CO-<?= date('Y') ?>-…" maxlength="20">
+                                </label>
+
+                                <label class="appt-notes">
+                                    <span class="appt-label">Notes</span>
+                                    <input type="text" name="notes" value="<?= e($a['notes'] ?? '') ?>" maxlength="255">
+                                </label>
+
+                                <?php if ($a['visit_type'] === 'Online'): ?>
+                                    <label class="appt-notes">
+                                        <span class="appt-label">Video link (optional)</span>
+                                        <input type="url" name="meeting_link" value="<?= e($a['meeting_link'] ?? '') ?>" maxlength="255"
+                                               placeholder="https://meet.google.com/...">
+                                    </label>
+                                <?php endif; ?>
+
+                                <button type="submit" class="btn btn-primary btn-small">Save</button>
+
+                            </form>
+                        </details>
+                    </div>
                 <?php endif; ?>
             </li>
         <?php endforeach; ?>

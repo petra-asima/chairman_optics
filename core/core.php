@@ -2,25 +2,49 @@
 // Included at the top of every page and action.
 // Sets up errors, the session, settings and shared helper functions.
 
-// Errors: show them on localhost, hide them on the live server, always log them
-$isLocal = strpos($_SERVER['HTTP_HOST'] ?? 'localhost', 'localhost') === 0;
+// The full address of the live site, ending with a slash.
+// TO TURN ON HTTPS: when the site has a working https address, write it here,
+// e.g. 'https://example.com/shop/'. Nothing else in the code needs changing:
+// visitors on http are then sent to https, and cookies only travel encrypted.
+// (Also change the addresses in robots.txt.)
+define('LIVE_SITE_URL', 'http://169.239.251.102:442/~petra.asima/e_com_final_project/');
 
+// Is this the developer's own computer? Both the address AND the visitor must
+// be local: the address alone comes from the browser and can be faked.
+define('IS_LOCAL', PHP_SAPI === 'cli'
+    || (preg_match('/^localhost(:\d+)?$/', $_SERVER['HTTP_HOST'] ?? '') === 1
+        && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+        && !isset($_SERVER['HTTP_X_FORWARDED_FOR'])));
+
+define('BASE_URL', IS_LOCAL ? '/chairmanoptics/' : parse_url(LIVE_SITE_URL, PHP_URL_PATH));
+
+// Errors: show them on localhost, hide them on the live server, always log them
 error_reporting(E_ALL);
-ini_set('display_errors', $isLocal ? '1' : '0');
+ini_set('display_errors', IS_LOCAL ? '1' : '0');
 ini_set('log_errors', '1');
 ini_set('error_log', __DIR__ . '/../error/error.log');
+
+require_once __DIR__ . '/security.php';
+redirect_to_https();
+send_security_headers();
 
 // Session with safer cookie settings
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', '1');
     ini_set('session.cookie_samesite', 'Lax');
     ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+
+    // Our own cookie name, sent only to our own folder. The school server
+    // hosts many projects: with the normal name, a login on another project
+    // would be shared with this one.
+    session_name('CO_SESSION');
+    ini_set('session.cookie_path', BASE_URL);
 
     // Only mark the cookie as secure when the page is really on HTTPS.
-    // The school server uses plain HTTP, so a secure-only cookie would
-    // never be sent back and every page would start a new session.
-    $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    if ($isHttps) {
+    // On plain HTTP a secure-only cookie would never be sent back, and
+    // every page would start a new session.
+    if (is_https()) {
         ini_set('session.cookie_secure', '1');
     }
     session_start();
@@ -28,12 +52,16 @@ if (session_status() === PHP_SESSION_NONE) {
 
 date_default_timezone_set('Africa/Accra');
 
-define('BASE_URL', $isLocal ? '/chairmanoptics/' : '/~petra.asima/e_com_final_project/');
-
-// The full address of the live site, for links inside emails. A link in an
-// email needs the whole address, and the reminder script (cron) has no
-// web address of its own to work it out from.
-define('LIVE_SITE_URL', 'http://169.239.251.102:442/~petra.asima/e_com_final_project/');
+// The start of the address the visitor is using, e.g. http://169.239.251.102:442
+// Only localhost uses the visited address. It comes from the browser and can
+// be faked, so the live site always uses its own address.
+function site_origin(): string
+{
+    if (IS_LOCAL) {
+        return 'http://' . $_SERVER['HTTP_HOST'];
+    }
+    return preg_replace('#^(https?://[^/]+).*$#', '$1', LIVE_SITE_URL);
+}
 
 // Options for the gender dropdown on the registration form
 const GENDERS = ['Female', 'Male', 'Prefer not to say'];
@@ -114,9 +142,8 @@ function appointment_status_badge(string $status): string
 // the visited address used, so links work while testing.
 function site_link(string $path): string
 {
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    if (preg_match('/^localhost(:\d+)?$/', $host)) {
-        return 'http://' . $host . BASE_URL . ltrim($path, '/');
+    if (IS_LOCAL && isset($_SERVER['HTTP_HOST'])) {
+        return site_origin() . url($path);
     }
     return LIVE_SITE_URL . ltrim($path, '/');
 }
@@ -124,6 +151,8 @@ function site_link(string $path): string
 // Write a timestamped line to error/error.log
 function log_error(string $message): void
 {
+    // One line per entry, so nobody can add fake lines to the log
+    $message = preg_replace('/[\r\n]+/', ' ', $message);
     error_log('[' . date('Y-m-d H:i:s') . '] ' . $message . PHP_EOL, 3, __DIR__ . '/../error/error.log');
 }
 
@@ -204,7 +233,29 @@ function csrf_field(): string
 function csrf_valid(): bool
 {
     $sent = $_POST['csrf_token'] ?? '';
-    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $sent);
+    return isset($_SESSION['csrf_token']) && is_string($sent) && hash_equals($_SESSION['csrf_token'], $sent);
+}
+
+// ---------------------------------------------------------------
+// Checks at the top of every action that receives a form.
+// Both send the visitor to $page when the check fails.
+// ---------------------------------------------------------------
+
+// Only continue if a form was sent (not if the link was typed in)
+function require_post(string $page): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect($page);
+    }
+}
+
+// Only continue if the form came from our own site
+function require_csrf(string $page): void
+{
+    if (!csrf_valid()) {
+        set_flash('error', 'Your session expired. Please try again.');
+        redirect($page);
+    }
 }
 
 // ---------------------------------------------------------------
@@ -225,12 +276,28 @@ function require_login(): void
     }
 }
 
-// Logged-in customers do not need the login or register pages
+// Anyone already logged in does not need the login or register pages:
+// staff go to the back office, customers to the home page
 function redirect_if_logged_in(): void
 {
+    if (is_staff_logged_in()) {
+        // They pressed something only customers can do, such as saving a product
+        if (isset($_SESSION['flash'])) {
+            set_flash('error', 'That needs a customer account. You are logged in as staff.');
+        }
+        unset($_SESSION['after_login']);
+        redirect('views/admin/dashboard.php');
+    }
     if (is_logged_in()) {
         redirect('index.php');
     }
+}
+
+// Remove only the customer details from the session
+function clear_customer_session(): void
+{
+    unset($_SESSION['customer_id'], $_SESSION['customer_name'], $_SESSION['customer_email'],
+          $_SESSION['login_mark'], $_SESSION['login_at'], $_SESSION['last_active']);
 }
 
 // ---------------------------------------------------------------
@@ -272,7 +339,7 @@ function cart_owner(bool $create = false): array
             'path'     => BASE_URL,
             'httponly' => true,       // JavaScript cannot read it
             'samesite' => 'Lax',
-            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure'   => is_https(),
         ]);
         $_COOKIE[CART_COOKIE] = $key; // so the rest of this request can use it
     }
@@ -289,12 +356,10 @@ function forget_guest_cart(): void
 
 // ---------------------------------------------------------------
 // Staff login checks (back office)
-// Staff use different session keys from customers, so a customer
-// login never gives access to staff pages.
+// Everybody logs in on the same page (views/login.php), but staff use
+// different session keys from customers, so a customer login never gives
+// access to staff pages.
 // ---------------------------------------------------------------
-
-// The five roles agreed with the owner. They match the co_roles table.
-const STAFF_ROLES = ['Admin', 'Receptionist', 'Optometrist', 'Lab Technician', 'Accountant'];
 
 // Staff are logged out after this many minutes without any activity
 const STAFF_TIMEOUT_MINUTES = 30;
@@ -327,16 +392,22 @@ function staff_can(array $allowedRoles = []): bool
 function clear_staff_session(): void
 {
     unset($_SESSION['staff_id'], $_SESSION['staff_name'],
-          $_SESSION['staff_role'], $_SESSION['staff_last_active']);
+          $_SESSION['staff_role'], $_SESSION['staff_last_active'], $_SESSION['must_change_pass'],
+          $_SESSION['login_mark'], $_SESSION['login_at'], $_SESSION['last_active']);
 }
 
 // Put this at the top of every staff page.
 // Example: require_staff(['Receptionist', 'Optometrist']);
 function require_staff(array $allowedRoles = []): void
 {
+    if (is_logged_in()) {
+        log_access_denied(null, 'Customer #' . (int) $_SESSION['customer_id']);
+        set_flash('error', 'That page is for staff only.');
+        redirect('index.php');
+    }
     if (!is_staff_logged_in()) {
-        set_flash('error', 'Please log in to the staff area.');
-        redirect('views/admin/login.php');
+        set_flash('error', 'Please log in to continue.');
+        redirect('views/login.php');
     }
 
     // Log out staff who have been inactive for too long
@@ -344,7 +415,7 @@ function require_staff(array $allowedRoles = []): void
     if (time() - $lastActive > STAFF_TIMEOUT_MINUTES * 60) {
         clear_staff_session();
         set_flash('error', 'You were logged out after ' . STAFF_TIMEOUT_MINUTES . ' minutes of inactivity.');
-        redirect('views/admin/login.php');
+        redirect('views/login.php');
     }
     $_SESSION['staff_last_active'] = time();
 
@@ -358,21 +429,32 @@ function require_staff(array $allowedRoles = []): void
     if (!$account || (int) $account['is_active'] !== 1) {
         clear_staff_session();
         set_flash('error', 'Your account has been disabled. Please contact the Admin.');
-        redirect('views/admin/login.php');
+        redirect('views/login.php');
     }
     $_SESSION['staff_role'] = $account['role_name'];
     $_SESSION['staff_name'] = $account['staff_fname'] . ' ' . $account['staff_lname'];
 
+    // The starter password is written in the project files, so nothing else
+    // can be opened until it is changed
+    if (!empty($_SESSION['must_change_pass']) && staff_role() === 'Admin'
+        && !in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['staff_form.php', 'reset_staff_pass_action.php'], true)) {
+        set_flash('error', 'You are using the starter password. Please set a new one under "Reset password" first.');
+        redirect('views/admin/staff_form.php?id=' . (int) $_SESSION['staff_id']);
+    }
+
     if (!staff_can($allowedRoles)) {
+        log_access_denied((int) $_SESSION['staff_id'], staff_role());
         set_flash('error', 'Your role does not have access to that page.');
         redirect('views/admin/dashboard.php');
     }
 }
 
-// Logged-in staff do not need the staff login page
-function redirect_if_staff_logged_in(): void
+// Record in the audit trail that somebody tried a page they may not use
+function log_access_denied(?int $staffId, string $who): void
 {
-    if (is_staff_logged_in()) {
-        redirect('views/admin/dashboard.php');
-    }
+    require_once __DIR__ . '/../classes/AuditClass.php';
+    (new AuditClass())->log($staffId, 'ACCESS_DENIED', $who . ' tried to open ' . basename($_SERVER['SCRIPT_NAME'] ?? ''));
 }
+
+// End logins that are too old, idle, or whose password has changed (core/security.php)
+check_login();
