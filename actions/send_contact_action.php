@@ -1,5 +1,4 @@
 <?php
-// Handles the form on the Contact page. Anyone may send it, logged in or not.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ContactController.php';
 
@@ -18,7 +17,7 @@ $data = [
     'sender_email' => trim((string) ($_POST['sender_email'] ?? '')),
     'subject'      => (string) ($_POST['subject'] ?? ''),
     'message'      => trim((string) ($_POST['message'] ?? '')),
-    'website'      => trim((string) ($_POST['website'] ?? '')),  // the hidden spam trap
+    'website'      => trim((string) ($_POST['website'] ?? '')),
 ];
 
 $result = (new ContactController())->sendMessage(

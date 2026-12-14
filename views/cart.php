@@ -1,6 +1,4 @@
 <?php
-// The shopping cart: what the customer has chosen, with quantities and total.
-// Works for guests and logged-in customers (see cart_owner() in core.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 require_once __DIR__ . '/../controllers/PrescriptionController.php';
@@ -31,13 +29,12 @@ require __DIR__ . '/layout/header.php';
         <?php $checkoutStep = 1; require __DIR__ . '/layout/checkout_steps.php'; ?>
         <div class="cart-layout">
 
-            <!-- ---------- The items ---------- -->
             <ul class="cart-items" aria-label="Items in your cart">
                 <?php foreach ($cart['items'] as $item): ?>
                     <?php $link = url('views/single_product.php?id=' . (int) $item['product_id']); ?>
                     <li class="cart-item <?= $item['available'] ? '' : 'cart-item-unavailable' ?>">
                         <a href="<?= $link ?>" class="cart-item-image" tabindex="-1" aria-hidden="true">
-                            <?php $lineImage = $item['colour_image'] ?: $item['product_image']; /* the photo in the chosen colour, if there is one */ ?>
+                            <?php $lineImage = $item['colour_image'] ?: $item['product_image'];   ?>
                             <?php if ($lineImage): ?>
                                 <img src="<?= url($lineImage) ?>" alt="">
                             <?php else: ?>
@@ -51,7 +48,7 @@ require __DIR__ . '/layout/header.php';
                             <?php endif; ?>
                             <h2 class="cart-item-title"><a href="<?= $link ?>"><?= e($item['product_title']) ?></a></h2>
                             <p class="cart-item-meta">
-                                <?php $isPair = $item['has_lenses']; /* a pair: the frame's price, then lenses below */ ?>
+                                <?php $isPair = $item['has_lenses'];   ?>
                                 <?= $isPair ? 'Frame ' : '' ?><?= money($item['product_price']) ?><?= $isPair ? '' : ' each' ?>
                                 <?php if ($item['colour_name']): ?>
                                     &middot; <span class="colour-dot" style="--swatch: <?= e($item['colour_hex']) ?>" aria-hidden="true"></span>
@@ -61,7 +58,6 @@ require __DIR__ . '/layout/header.php';
                                 <?php endif; ?>
                             </p>
                             <?php if ($item['has_lenses'] && $item['lens_type'] !== null): ?>
-                                <!-- A pair of prescription glasses: the lenses and the prescription -->
                                 <p class="cart-item-meta cart-item-lenses">
                                     <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                                     <?= e($item['lens_type']) ?> lenses<?= $item['lens_coating'] ? ' + ' . e($item['lens_coating']) : '' ?>
@@ -84,7 +80,6 @@ require __DIR__ . '/layout/header.php';
                             <?php if ($item['available'] && $item['has_lenses']): ?>
                                 <p class="cart-item-meta">1 pair</p>
                             <?php elseif ($item['available']): ?>
-                                <!-- Change the quantity (js/cart.js saves it as soon as it changes) -->
                                 <form action="<?= url('actions/update_qty_action.php') ?>" method="POST" class="cart-qty-form">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="cart_id" value="<?= (int) $item['cart_id'] ?>">
@@ -113,7 +108,6 @@ require __DIR__ . '/layout/header.php';
                 <?php endforeach; ?>
             </ul>
 
-            <!-- ---------- Summary ---------- -->
             <aside class="cart-summary" aria-labelledby="summary-heading">
                 <h2 id="summary-heading">Order summary</h2>
 

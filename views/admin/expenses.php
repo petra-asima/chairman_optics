@@ -1,6 +1,4 @@
 <?php
-// Expenses: record what the business spends, and see one month at a time
-// with a total for each category. Used by Reports for profit and loss.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AccountingController.php';
 require_staff(['Accountant']);
@@ -25,7 +23,6 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <div class="admin-split">
 
-    <!-- ---------- Record an expense ---------- -->
     <section class="admin-panel">
         <h2>Record an expense</h2>
         <form action="<?= url('actions/add_expense_action.php') ?>" method="POST" enctype="multipart/form-data" novalidate>
@@ -70,7 +67,6 @@ require __DIR__ . '/../layout/admin_header.php';
         </form>
     </section>
 
-    <!-- ---------- One month of expenses ---------- -->
     <section>
         <div class="admin-toolbar">
             <div class="day-nav">

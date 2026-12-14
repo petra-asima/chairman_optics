@@ -1,7 +1,4 @@
 <?php
-// Business Settings (Admin only): the details the owner can change
-// without editing code. One tab is shown and saved at a time.
-// The fields are drawn from settings_fields() in core/settings.php.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/SettingsController.php';
 require_staff(['Admin']);
@@ -14,7 +11,6 @@ $errors     = get_form_errors();
 $values     = array_merge($controller->getValues(), $_SESSION['old'] ?? []);
 $lastChange = $controller->getLastChange();
 
-// Where each setting shows up, so the owner knows what they are changing
 $usedOn = [
     'business' => 'These appear in the header and footer, the Contact and About pages, invoices and receipts, and every SMS and email.',
     'hours'    => 'These control the booking calendar (online and at the desk), the opening hours on the website, and reminders.',
@@ -55,7 +51,6 @@ require __DIR__ . '/../layout/admin_header.php';
             ?>
             <div class="form-group settings-field settings-<?= e($field['type']) ?>">
                 <?php if ($field['type'] === 'checkbox'): ?>
-                    <!-- A hidden 0 is sent when the box is not ticked -->
                     <input type="hidden" name="<?= e($key) ?>" value="0">
                     <label class="check-label">
                         <input type="checkbox" name="<?= e($key) ?>" value="1" <?= $value === '1' ? 'checked' : '' ?>>
@@ -102,7 +97,6 @@ require __DIR__ . '/../layout/admin_header.php';
                     <?php else: ?>
                         <?php
                         $inputType = ['phone' => 'tel', 'email' => 'email', 'url' => 'url', 'youtube' => 'url', 'time' => 'time', 'int' => 'number'][$field['type']] ?? 'text';
-                        // A [placeholder] default is shown empty, so the owner sees it still needs filling in
                         $shown = preg_match('/^\[.*\]$/', $value) ? '' : $value;
                         ?>
                         <input type="<?= $inputType ?>" id="<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($shown) ?>"

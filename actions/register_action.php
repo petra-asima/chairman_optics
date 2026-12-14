@@ -1,13 +1,9 @@
 <?php
-// Handles the registration form.
-// Reads $_POST, calls the controller, then redirects.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 
-// POST only
 require_post('views/register.php');
 
-// Reject forms that did not come from our own page
 require_csrf('views/register.php');
 
 if (form_limit_reached('register', 30, 3600)) {
@@ -29,7 +25,6 @@ $ctrl   = new CustomerController();
 $result = $ctrl->register($data);
 
 if (!$result['success']) {
-    // Send the errors back, and keep what was typed (never the passwords)
     $_SESSION['form_errors'] = $result['errors'];
     set_old([
         'customer_fname'   => $data['fname'],

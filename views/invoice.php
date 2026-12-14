@@ -1,22 +1,11 @@
 <?php
-// View: draws an invoice or a receipt as a PDF with FPDF.
-// It is a view like any other page, but its output is a PDF, not HTML.
-// The page layout and text helpers are in core/chairman_pdf.php.
-// The code that includes it sets:
-//   $order     an order from OrderClass::getOrderForStaff() (with items and payments)
-//   $document  'invoice' or 'receipt'
-//   $payment   (receipt only) the payment row this receipt is for
-//   $pdfAsString (optional) true to get the PDF back in $pdfString instead of
-//              showing it, e.g. to attach it to the order confirmation email
 require_once __DIR__ . '/../core/chairman_pdf.php';
 
-// =====================================================================
 // Build the document
-// =====================================================================
 
 $pdf = new ChairmanPdf('P', 'mm', 'A4');
 $pdf->docTitle = $document === 'receipt' ? 'RECEIPT' : 'INVOICE';
-$pdf->AliasNbPages(); // lets the footer say "Page 1 of 2"
+$pdf->AliasNbPages();
 $pdf->SetMargins(15, 15, 15);
 $pdf->SetAutoPageBreak(true, 25);
 $pdf->SetTitle(pdf_text($pdf->docTitle . ' ' . $order['invoice_no']));
@@ -27,7 +16,7 @@ $balance = round((float) $order['order_total'] - (float) $order['amount_paid'], 
 $buyer   = $order['buyer_name'] . ($order['folder_no'] ? '  (' . $order['folder_no'] . ')' : '');
 
 if ($document === 'invoice') {
-    // ---------- Invoice: who, what, how much, and what has been paid ----------
+    // Invoice: who, what, how much, and what has been paid
     $pdf->labelValue(15, 48, 60, 'Invoice no.', $order['invoice_no']);
     $pdf->labelValue(75, 48, 50, 'Date', date('d M Y', strtotime($order['order_date'])));
     $pdf->labelValue(125, 48, 35, 'Status', $order['order_status']);
@@ -43,18 +32,15 @@ if ($document === 'invoice') {
         $pdf->Cell(110, 5, pdf_text('Deliver to: ' . $order['delivery_address']), 0, 1);
     }
 
-    // Items table
     $pdf->SetY(88);
     $pdf->tableHead([['Description', 100, 'L'], ['Qty', 15, 'C'], ['Unit price', 32, 'R'], ['Amount', 33, 'R']]);
     foreach ($order['items'] as $item) {
-        // Frame or product + lenses, as paid
         $each = (float) $item['unit_price'] + (float) $item['lens_price'];
         $pdf->Cell(100, 7, $pdf->fit($item['product_title'] . ($item['colour_name'] ? ', ' . $item['colour_name'] : ''), 98), 'B');
         $pdf->Cell(15, 7, (string) (int) $item['qty'], 'B', 0, 'C');
         $pdf->Cell(32, 7, pdf_money($each), 'B', 0, 'R');
         $pdf->Cell(33, 7, pdf_money($each * (int) $item['qty']), 'B', 1, 'R');
 
-        // Lens details on a second, smaller line
         if ($item['lens_type']) {
             $lens = 'Lenses: ' . $item['lens_type'] . ($item['lens_coating'] ? ' + ' . $item['lens_coating'] : '')
                   . ' (' . pdf_money($item['lens_price']) . ' per pair)'
@@ -67,7 +53,6 @@ if ($document === 'invoice') {
         }
     }
 
-    // Totals
     $pdf->Ln(3);
     $pdf->totalLine('Total', pdf_money($order['order_total']), true);
     $pdf->totalLine('Paid', pdf_money($order['amount_paid']));
@@ -79,7 +64,6 @@ if ($document === 'invoice') {
         $pdf->totalLine('Balance due', pdf_money(0), true, [6, 118, 71]);
     }
 
-    // Payments received for this order
     $paid = array_filter($order['payments'], fn($p) => $p['pay_status'] === 'Success');
     if (!empty($paid)) {
         $pdf->Ln(6);
@@ -104,8 +88,6 @@ if ($document === 'invoice') {
 
     $fileName = $order['invoice_no'] . '.pdf';
 } else {
-    // ---------- Receipt: one payment, and the balance after it ----------
-    // Total paid up to and including this payment (payments are in date order)
     $paidSoFar = 0.0;
     foreach ($order['payments'] as $p) {
         if ($p['pay_status'] === 'Success') {
@@ -123,7 +105,6 @@ if ($document === 'invoice') {
     $pdf->labelValue(135, 48, 60, 'For invoice', $order['invoice_no']);
     $pdf->labelValue(15, 63, 120, 'Received from', $buyer);
 
-    // The amount, large, in a pale box
     $pdf->SetXY(15, 82);
     $pdf->SetFillColor(...ChairmanPdf::PALE);
     $pdf->SetFont('Helvetica', '', 10);
@@ -156,10 +137,8 @@ if ($document === 'invoice') {
 }
 
 if (!empty($pdfAsString)) {
-    // "S" returns the PDF as text, e.g. for an email attachment
     $pdfString   = $pdf->Output('S');
     $pdfFileName = $fileName;
 } else {
-    // "I" shows the PDF in the browser; the person can then print or save it
     $pdf->Output('I', $fileName);
 }

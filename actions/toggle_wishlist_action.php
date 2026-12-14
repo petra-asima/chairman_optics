@@ -1,5 +1,4 @@
 <?php
-// The "Save" (heart) button on a product page: save or un-save the product.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
@@ -9,7 +8,6 @@ $back      = ($_POST['back'] ?? '') === 'wishlist' ? 'views/account/wishlist.php
 
 require_post('views/all_products.php');
 if (!is_logged_in()) {
-    // Come back to this product after logging in
     $_SESSION['after_login'] = 'views/single_product.php?id=' . $productId;
     set_flash('error', 'Please log in to save products to your account.');
     redirect('views/login.php');

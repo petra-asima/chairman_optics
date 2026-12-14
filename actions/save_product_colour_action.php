@@ -1,6 +1,4 @@
 <?php
-// Handles the colour forms on the product edit page: "Add colour"
-// (colour_id 0) and "Save" on each colour.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 

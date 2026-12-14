@@ -1,11 +1,4 @@
 <?php
-// "Support needed at the visit" tick boxes plus an "Other" box.
-// Used on the online booking form, the desk booking form and the patient folder.
-// Set before including:
-//   $supportValues - the form's values: either support_needs[] + support_other
-//                    (sent back after an error) or access_needs (saved text)
-//   $supportLegend - the question shown above the boxes
-//   $errors        - the form errors (optional)
 require_once __DIR__ . '/../../controllers/AppointmentController.php';
 
 if (isset($supportValues['support_needs']) || isset($supportValues['support_other'])) {

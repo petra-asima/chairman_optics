@@ -3,9 +3,9 @@
 // Text size, high contrast and easier reading. js/ui.js applies the
 // choices and remembers them on this device; nothing is sent to the server.
 // Where it sits ($displayStyle):
-//   'strip'    - a labelled button in the slim strip above the customer header
-//   'icon'     - a round icon button in the staff top bar (the default)
-//   'floating' - a round button in the corner (login pages, which have no header)
+// 'strip'    - a labelled button in the slim strip above the customer header
+// 'icon'     - a round icon button in the staff top bar (the default)
+// 'floating' - a round button in the corner (login pages, which have no header)
 $displayStyle = $displayStyle ?? 'icon';
 ?>
 <div class="display-options is-<?= e($displayStyle) ?>">

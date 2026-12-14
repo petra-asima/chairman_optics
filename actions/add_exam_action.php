@@ -1,18 +1,15 @@
 <?php
-// Handles the eye exam form (views/admin/exam_form.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ExamController.php';
 
 require_post('views/admin/exams.php');
 
-// Only Optometrists (and the Admin) record eye exams
 require_staff(['Optometrist']);
 
 $patientId     = (int) ($_POST['patient_id'] ?? 0);
 $appointmentId = (int) ($_POST['appointment_id'] ?? 0);
 $formPage      = 'views/admin/exam_form.php?' . ($appointmentId > 0 ? 'appointment_id=' . $appointmentId : 'patient_id=' . $patientId);
 
-// If the files are bigger than the server allows, PHP empties the whole form
 if (empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     set_flash('error', 'The attachments are too large. Each file must be under 5 MB.');
     redirect('views/admin/exams.php');
@@ -43,7 +40,6 @@ $files  = ExamController::listUploads($_FILES['attachments'] ?? []);
 $result = $controller->saveExam($data, $files, (int) $_SESSION['staff_id']);
 
 if (!$result['success']) {
-    // Send the errors back and keep everything typed (files must be chosen again)
     $_SESSION['form_errors'] = $result['errors'];
     set_old($data);
     redirect($formPage);

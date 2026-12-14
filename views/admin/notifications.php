@@ -1,19 +1,24 @@
 <?php
 // Messages: every SMS, WhatsApp message and email the system has sent or prepared.
-//  - Emails are always automatic. Any that waited because email was not set
-//    up yet are sent by themselves when this page opens (once it is set up).
-//  - Waiting WhatsApp and SMS messages are sent by staff in one tap from the
-//    shop's phone (no paid gateway), then marked as sent.
-//  - "Failed" messages can be tried again.
-//  - The button at the top sends tomorrow's appointment reminders.
+// Emails are always automatic. Any that waited because email was not set
+// up yet are sent by themselves when this page opens (once it is set up).
+// Waiting WhatsApp and SMS messages are sent by staff in one tap from the
+// shop's phone (no paid gateway), then marked as sent.
+// "Failed" messages can be tried again.
+// The button at the top sends tomorrow's appointment reminders.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/NotificationController.php';
 require_staff(['Receptionist']);
 
 $controller = new NotificationController();
-$sentNow    = $controller->sendWaitingEmails();   // emails held back before email was set up
+$sentNow    = $controller->sendWaitingEmails();
 $page       = $controller->getMessagesPage($_GET);
 $setup      = $controller->getSetup();
+$smsMode = match ($setup['sms']) {
+    'arkesel' => 'Automatic via Arkesel',
+    'africastalking' => 'Sandbox only',
+    default => 'Manual',
+};
 
 $tabs = [
     ''       => ['All', array_sum($page['counts'])],
@@ -28,50 +33,39 @@ $pageTitle = 'Messages';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
 
-<!-- ---------- How messages are being sent right now ---------- -->
-<section class="admin-panel notif-setup">
-    <p>
-        <span class="material-symbols-outlined" aria-hidden="true">sms</span>
-        <strong>SMS:</strong>
-        <?php if ($setup['sms'] === 'arkesel'): ?>
-            sent automatically through Arkesel.
-        <?php elseif ($setup['sms'] === 'africastalking'): ?>
-            <!-- Test mode: make it impossible to mistake for real sending -->
-            TEST MODE. Sent automatically through the Africa's Talking Sandbox.
-            Messages appear on the online simulator at simulator.africastalking.com,
-            <strong>not on customers' real phones</strong>.
+<section class="admin-panel notif-setup" aria-label="Reminders and delivery">
+    <div class="notif-toolbar">
+        <?php if ($page['due'] > 0): ?>
+            <form action="<?= url('actions/send_reminders_action.php') ?>" method="POST" class="notif-remind">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn btn-primary btn-small">
+                    <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                    Send tomorrow’s reminders (<?= (int) $page['due'] ?> due)
+                </button>
+            </form>
         <?php else: ?>
-            sent by hand. Each SMS waits below with a WhatsApp and an SMS button.
+            <p class="muted notif-status">No reminders due tomorrow.</p>
         <?php endif; ?>
-    </p>
-    <p>
-        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
-        <strong>WhatsApp:</strong>
-        booking confirmations and reminders for customers who chose WhatsApp wait below.
-        Tap <strong>WhatsApp</strong> to send from the shop's phone, then <strong>Mark as Sent</strong>.
-    </p>
-    <p>
-        <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-        <strong>Email:</strong>
-        <?php if ($setup['email']): ?>
-            sent automatically. Nobody needs to send emails by hand.
-            <?php if ($sentNow > 0): ?>
-                <strong><?= (int) $sentNow ?> waiting email<?= $sentNow === 1 ? ' was' : 's were' ?> just sent.</strong>
-            <?php endif; ?>
-        <?php else: ?>
-            <span class="text-danger">not switched on yet.</span> Emails are saved below and will be sent
-            <strong>automatically</strong> as soon as the Admin fills in core/mail_keys.php. Nobody needs to send them by hand.
-        <?php endif; ?>
-    </p>
 
-    <form action="<?= url('actions/send_reminders_action.php') ?>" method="POST" class="notif-remind">
-        <?= csrf_field() ?>
-        <button type="submit" class="btn btn-primary btn-small" <?= $page['due'] === 0 ? 'disabled' : '' ?>>
-            <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
-            Send tomorrow's reminders (<?= $page['due'] ?> due)
-        </button>
-        <span class="field-hint">Run once a day. Anyone already reminded is skipped.</span>
-    </form>
+        <details class="notif-delivery">
+            <summary>Delivery details</summary>
+            <dl>
+                <div><dt>SMS</dt><dd><?= e($smsMode) ?></dd></div>
+                <div><dt>WhatsApp</dt><dd>Manual</dd></div>
+                <div><dt>Email</dt><dd><?= $setup['email'] ? 'Automatic' : 'Off' ?></dd></div>
+            </dl>
+        </details>
+    </div>
+
+    <?php if ($sentNow > 0): ?>
+        <p class="notif-feedback" role="status"><?= (int) $sentNow ?> queued email<?= $sentNow === 1 ? '' : 's' ?> sent.</p>
+    <?php endif; ?>
+    <?php if (!$setup['email']): ?>
+        <p class="notif-feedback text-danger">Email is off. Messages will queue until an admin enables it.</p>
+    <?php endif; ?>
+    <?php if ($setup['sms'] === 'africastalking'): ?>
+        <p class="notif-feedback">SMS test mode. Messages go to the sandbox simulator only.</p>
+    <?php endif; ?>
 </section>
 
 <nav class="admin-tabs" aria-label="Message status">
@@ -118,7 +112,6 @@ require __DIR__ . '/../layout/admin_header.php';
                                 <?php if (mb_strlen($n['message']) <= 150): ?>
                                     <?= nl2br(e($n['message'])) ?>
                                 <?php else: ?>
-                                    <!-- Long emails: the start, with the rest one click away -->
                                     <details>
                                         <summary><?= e(mb_substr(preg_replace('/\s+/', ' ', $n['message']), 0, 150)) ?>… <span class="notif-more">Show all</span></summary>
                                         <p><?= nl2br(e($n['message'])) ?></p>
@@ -133,11 +126,9 @@ require __DIR__ . '/../layout/admin_header.php';
                             </td>
                             <td class="notif-actions">
                                 <?php if ($n['notif_status'] === 'Queued' && $n['channel'] === 'Email'): ?>
-                                    <!-- Emails are automatic: no buttons for staff -->
                                     <small class="muted">Sends automatically<?= $setup['email'] ? '' : ' once email is switched on' ?></small>
                                 <?php elseif ($n['notif_status'] === 'Queued'): ?>
                                     <?php if ($n['channel'] === 'WhatsApp'): ?>
-                                        <!-- Opens WhatsApp with the number and the message filled in -->
                                         <a href="<?= e(NotificationController::whatsappLink($n)) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-small">
                                             <span class="material-symbols-outlined" aria-hidden="true">chat</span> WhatsApp
                                         </a>

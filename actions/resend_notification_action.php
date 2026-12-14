@@ -1,5 +1,4 @@
 <?php
-// "Try Again" on the Messages page, for a message that failed.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/NotificationController.php';
 

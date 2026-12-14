@@ -1,14 +1,10 @@
 <?php
-// Controller: checks product, brand, category, stock and lens data,
-// applies the business rules, then calls the ProductClass model.
-// Every change is written to the audit trail.
 require_once __DIR__ . '/../classes/ProductClass.php';
 require_once __DIR__ . '/../classes/ProductColourClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
 class ProductController
 {
-    // Options for the "Made for" dropdown on the product form
     public const PRODUCT_GENDERS = ['Men', 'Women', 'Unisex', 'Kids'];
 
     // Reasons staff can choose on the stock page. 'Sale' is not here
@@ -18,9 +14,6 @@ class ProductController
     // The two groups in co_lens_options (must match the ENUM)
     public const LENS_GROUPS = ['Lens type', 'Coating'];
 
-    // Product image rules: up to 2 MB, and only these file types.
-    // The key is the real type read from the file, the value is the
-    // extension the file is saved with.
     private const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
     private const IMAGE_TYPES = [
         'image/jpeg' => 'jpg',
@@ -29,20 +22,15 @@ class ProductController
     ];
     private const IMAGE_FOLDER = 'images/products/';
 
-    // A price such as 250 or 250.50 (up to 99,999,999.99)
     private const PRICE_PATTERN = '/^\d{1,8}(\.\d{1,2})?$/';
 
-    // A swatch colour from the colour picker, e.g. #1F2F5C
     private const HEX_PATTERN = '/^#[0-9A-Fa-f]{6}$/';
 
-    // Frame specifications (the "Specifications & Size" tab). All optional.
     public const FRAME_SIZES     = ['Small', 'Medium', 'Large'];
     public const FRAME_SHAPES    = ['Round', 'Oval', 'Square', 'Rectangle', 'Cat-eye', 'Aviator',
                                     'Browline', 'Geometric', 'Rimless'];
     public const FRAME_MATERIALS = ['Metal', 'Acetate', 'Plastic', 'TR90', 'Titanium', 'Metal and acetate'];
 
-    // Measurements in mm: label, the usual range shown to customers, and
-    // the smallest and largest number staff can enter
     public const FRAME_MEASUREMENTS = [
         'lens_width'    => ['label' => 'Lens Width',    'range' => '48-58 mm',   'min' => 30,  'max' => 80],
         'bridge_width'  => ['label' => 'Bridge Width',  'range' => '14-24 mm',   'min' => 10,  'max' => 30],
@@ -62,9 +50,7 @@ class ProductController
         $this->audit   = new AuditClass();
     }
 
-    // =================================================================
     // Reading data for the views
-    // =================================================================
 
     public function getCategories(): array
     {
@@ -119,14 +105,10 @@ class ProductController
         return $this->product->getAllLensOptions();
     }
 
-    // =================================================================
     // Online shop (customer pages)
-    // =================================================================
 
-    // Products on each page of the shop
     public const SHOP_PER_PAGE = 12;
 
-    // Sort choices shown to customers (the SQL is in ProductClass)
     public const SHOP_SORT_LABELS = [
         'newest'     => 'Newest first',
         'price_low'  => 'Price: low to high',
@@ -147,7 +129,6 @@ class ProductController
         $min = preg_match(self::PRICE_PATTERN, $min) ? (float) $min : null;
         $max = preg_match(self::PRICE_PATTERN, $max) ? (float) $max : null;
 
-        // If the prices are the wrong way round, swap them
         if ($min !== null && $max !== null && $min > $max) {
             [$min, $max] = [$max, $min];
         }
@@ -188,22 +169,13 @@ class ProductController
     {
         $total = $this->product->countShopProducts($filters);
         $pages = max(1, (int) ceil($total / self::SHOP_PER_PAGE));
-        $page  = min($filters['page'], $pages); // never past the last page
+        $page  = min($filters['page'], $pages);
 
         $products = $this->product->getShopProducts(
             $filters, $filters['sort'], self::SHOP_PER_PAGE, ($page - 1) * self::SHOP_PER_PAGE
         );
 
         return ['products' => $products, 'total' => $total, 'page' => $page, 'pages' => $pages];
-    }
-
-    /**
-     * A few shop products for the chatbot, e.g. ['brand' => 3] or ['q' => 'aviator'].
-     * The filters are cleaned the same way as on the shop page.
-     */
-    public function findShopProducts(array $filters, int $limit, string $sort = 'newest'): array
-    {
-        return $this->product->getShopProducts($this->cleanShopFilters($filters), $sort, $limit, 0);
     }
 
     /** @return array|false  a product customers may see, or false */
@@ -227,13 +199,11 @@ class ProductController
         return $this->product->getShopBrands();
     }
 
-    /** Services with prices, for the public Services page. */
     public function getServices(): array
     {
         return $this->product->getServices();
     }
 
-    /** The newest products in the shop, for the home page. */
     public function getNewestProducts(int $count): array
     {
         $filters = $this->cleanShopFilters([]);
@@ -245,16 +215,11 @@ class ProductController
         return $this->product->getShopColours();
     }
 
-    /** The colours of many products at once, for a grid of product cards. */
     public function getColoursForProducts(array $productIds): array
     {
         return $this->colours->getColoursForProducts($productIds);
     }
 
-    // =================================================================
-    // Categories
-    // Every method returns ['success' => bool, 'message' => text].
-    // =================================================================
 
     public function addCategory(string $name, int $staffId): array
     {
@@ -322,9 +287,7 @@ class ProductController
         return ['success' => true, 'message' => 'Category "' . $old['cat_name'] . '" deleted.'];
     }
 
-    // =================================================================
     // Brands (same rules as categories)
-    // =================================================================
 
     public function addBrand(string $name, int $staffId): array
     {
@@ -376,8 +339,6 @@ class ProductController
             return ['success' => false, 'message' => 'That brand no longer exists.'];
         }
 
-        // The database would quietly remove the brand from its products
-        // (ON DELETE SET NULL), so we stop it here and explain instead.
         $count = $this->product->countProductsInBrand($brandId);
         if ($count > 0) {
             return ['success' => false,
@@ -392,9 +353,7 @@ class ProductController
         return ['success' => true, 'message' => 'Brand "' . $old['brand_name'] . '" deleted.'];
     }
 
-    // =================================================================
     // Products
-    // =================================================================
 
     /**
      * Check every product field.
@@ -409,7 +368,6 @@ class ProductController
         if (!$this->product->getCategoryById((int) $data['product_cat'])) {
             $errors['product_cat'] = 'Please choose a category.';
         }
-        // Brand is optional (services have no brand), but must be real if chosen
         if ((int) $data['product_brand'] > 0 && !$this->product->getBrandById((int) $data['product_brand'])) {
             $errors['product_brand'] = 'Please choose a brand from the list.';
         }
@@ -432,7 +390,6 @@ class ProductController
             $errors['product_gender'] = 'Please choose an option from the list.';
         }
 
-        // Stock numbers only matter for things that are kept in stock
         if ($data['is_service'] !== '1') {
             if ($this->wholeNumber($data['reorder_level']) === null) {
                 $errors['reorder_level'] = 'Enter a whole number of 0 or more.';
@@ -457,7 +414,6 @@ class ProductController
             return ['success' => false, 'errors' => $errors];
         }
 
-        // Save the image (if one was chosen) before the database row
         $image = $this->chooseMainImage($file, $data['library_image'] ?? '');
         if (isset($image['error'])) {
             return ['success' => false, 'errors' => ['product_image' => $image['error']]];
@@ -467,13 +423,12 @@ class ProductController
         $newId = $this->product->addProduct($row);
 
         if ($newId === false) {
-            $this->deleteImage($image['path']); // do not leave an unused file behind
+            $this->deleteImage($image['path']);
             return ['success' => false, 'errors' => ['form' => "We couldn't save the product. Please try again."]];
         }
 
         $this->audit->log($staffId, 'CREATE', 'Added product ' . $row['product_title'], 'co_products', $newId);
 
-        // Opening stock goes through adjustStock() so it appears in the stock history
         $opening = $row['is_service'] ? 0 : (int) $this->wholeNumber($data['opening_stock']);
         if ($opening > 0) {
             $this->product->adjustStock($newId, $opening, 'Restock', $staffId, 'Opening stock');
@@ -482,9 +437,6 @@ class ProductController
         return ['success' => true, 'product_id' => $newId, 'message' => 'Product "' . $row['product_title'] . '" added.'];
     }
 
-    /**
-     * Update a product's details, and replace its image if a new one was chosen.
-     */
     public function updateProduct(int $productId, array $data, array $file, int $staffId): array
     {
         $old = $this->product->getProductById($productId);
@@ -502,7 +454,6 @@ class ProductController
             return ['success' => false, 'errors' => ['product_image' => $image['error']]];
         }
 
-        // Keep the old image unless a new one was uploaded
         $imagePath = $image['path'] ?? $old['product_image'];
         $row = $this->buildProductRow($data, $imagePath);
 
@@ -511,7 +462,6 @@ class ProductController
             return ['success' => false, 'errors' => ['form' => "We couldn't save the changes. Please try again."]];
         }
 
-        // The new image is saved, so the old file is no longer needed
         if ($image['path'] !== null && $image['path'] !== $old['product_image']) {
             $this->deleteImage($old['product_image']);
         }
@@ -527,8 +477,6 @@ class ProductController
             return ['success' => false, 'message' => 'That product no longer exists.'];
         }
 
-        // Business rule: a product that appears on an order is part of
-        // the sales records and invoices, so it can only be hidden.
         if ($this->product->productHasOrders($productId)) {
             return ['success' => false,
                     'message' => 'This product is on past orders, so it cannot be deleted. '
@@ -550,9 +498,7 @@ class ProductController
         return ['success' => true, 'message' => 'Product "' . $old['product_title'] . '" deleted.'];
     }
 
-    // =================================================================
     // Stock
-    // =================================================================
 
     /**
      * Record a manual stock change from the stock page.
@@ -578,8 +524,6 @@ class ProductController
             return ['success' => false, 'message' => 'The note can be up to 255 characters.'];
         }
 
-        // Restocks and returns always add stock. Only an adjustment
-        // (for example a broken or lost item) can take stock out.
         $change = $qty;
         if ($data['reason'] === 'Adjustment' && $data['direction'] === 'out') {
             $change = -$qty;
@@ -605,9 +549,7 @@ class ProductController
                 'message' => 'Stock updated. ' . $product['product_title'] . ' now has ' . $newStock . ' in stock.'];
     }
 
-    // =================================================================
     // Lens options
-    // =================================================================
 
     /** Check the lens option fields. @return string  an error message, or '' */
     private function checkLens(array $data, int $ignoreId = 0): string
@@ -675,10 +617,6 @@ class ProductController
         return ['success' => true, 'message' => 'Lens option "' . $data['lens_name'] . '" saved.'];
     }
 
-    // =================================================================
-    // Colours: the colours a product comes in (customers pick one)
-    // Every method returns ['success' => bool, 'message' => text].
-    // =================================================================
 
     public function getColours(int $productId): array
     {
@@ -724,7 +662,6 @@ class ProductController
             return ['success' => false, 'message' => $name . ': ' . $image['error']];
         }
 
-        // A new photo replaces the old one; "Remove photo" clears it
         $oldImage  = $old['image_path'] ?? null;
         $imagePath = $image['path'] ?? ($data['remove_image'] === '1' ? null : $oldImage);
         $hex       = strtoupper($data['colour_hex']);
@@ -753,10 +690,6 @@ class ProductController
         return ['success' => true, 'message' => 'Colour "' . $name . '" saved.'];
     }
 
-    /**
-     * Delete a colour. Past orders keep the colour's name; a cart that
-     * has it asks the customer to choose again.
-     */
     public function deleteColour(int $productId, int $colourId, int $staffId): array
     {
         $old = $this->colours->getColour($colourId);
@@ -772,9 +705,7 @@ class ProductController
         return ['success' => true, 'message' => 'Colour "' . $old['colour_name'] . '" deleted.'];
     }
 
-    // =================================================================
     // Frame specifications: size, shape, material and measurements
-    // =================================================================
 
     /**
      * Save the "Frame details" panel. Every field is optional; an empty
@@ -831,9 +762,7 @@ class ProductController
         return ['success' => true, 'message' => 'Frame details saved.'];
     }
 
-    // =================================================================
     // Helpers used only inside this controller
-    // =================================================================
 
     /** Check a brand or category name. @return string  an error message, or '' */
     private function checkName(string $name, string $label): string
@@ -844,17 +773,12 @@ class ProductController
         return '';
     }
 
-    /** Turn text into a whole number of 0 or more, or null if it is not one. */
     private function wholeNumber(string $value): ?int
     {
         $number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 99999]]);
         return $number === false ? null : $number;
     }
 
-    /**
-     * Turn the checked form data into the array the model expects.
-     * Empty optional text becomes NULL in the database.
-     */
     private function buildProductRow(array $data, ?string $imagePath): array
     {
         $isService = $data['is_service'] === '1' ? 1 : 0;
@@ -869,7 +793,6 @@ class ProductController
             'product_keywords' => $data['product_keywords'] === '' ? null : $data['product_keywords'],
             'product_colour'   => $data['product_colour'] === '' ? null : $data['product_colour'],
             'product_gender'   => $data['product_gender'] === '' ? null : $data['product_gender'],
-            // Services have no stock, so no reorder level and no lenses
             'reorder_level'    => $isService ? 0 : (int) $this->wholeNumber($data['reorder_level']),
             'is_service'       => $isService,
             'needs_lenses'     => (!$isService && $data['needs_lenses'] === '1') ? 1 : 0,
@@ -877,7 +800,6 @@ class ProductController
         ];
     }
 
-    /** Original frame photos available to the gallery and product editor. */
     public static function framePhotoNames(): array
     {
         $photos = glob(__DIR__ . '/../images/products/lens/frame_[0-9][0-9].jpg') ?: [];
@@ -916,8 +838,6 @@ class ProductController
             return ['error' => 'The image is too large. The limit is 2 MB.'];
         }
 
-        // Read the real file type from the file itself. The type the
-        // browser sends, and the file name, can both be faked.
         $finfo    = new finfo(FILEINFO_MIME_TYPE);
         $mimeType = $finfo->file($file['tmp_name']);
         if (!isset(self::IMAGE_TYPES[$mimeType])) {
@@ -927,9 +847,8 @@ class ProductController
         // A new random name, so files never overwrite each other and the
         // uploader cannot choose the name (or sneak in a .php file).
         $fileName = 'prod_' . bin2hex(random_bytes(8)) . '.' . self::IMAGE_TYPES[$mimeType];
-        $target   = __DIR__ . '/../' . self::IMAGE_FOLDER . $fileName;
-
-        if (!move_uploaded_file($file['tmp_name'], $target)) {
+        require_once __DIR__ . '/../core/upload_storage.php';
+        if (!store_uploaded_file($file['tmp_name'], __DIR__ . '/../' . self::IMAGE_FOLDER, $fileName)) {
             log_error('Could not save product image to ' . $target . '. Check the folder permissions.');
             return ['error' => "We couldn't save the image. Please tell the Admin."];
         }
@@ -937,10 +856,8 @@ class ProductController
         return ['path' => self::IMAGE_FOLDER . $fileName];
     }
 
-    /** Remove an old product image file, if there is one. */
     public function deleteImage(?string $path): void
     {
-        // Only uploaded product photos belong to an individual product.
         if ($path === null || $path !== self::IMAGE_FOLDER . basename($path) || strpos(basename($path), 'prod_') !== 0) {
             return;
         }

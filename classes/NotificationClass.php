@@ -1,6 +1,4 @@
 <?php
-// Model: all SQL for co_notifications (every SMS and email), plus the
-// contact details the messages need.
 require_once __DIR__ . '/../core/db_class.php';
 
 class NotificationClass extends Database
@@ -35,7 +33,6 @@ class NotificationClass extends Database
         }
     }
 
-    /** Save what happened when the message was sent (or tried). */
     public function setResult(int $notificationId, string $status, string $response): bool
     {
         $stmt = $this->conn->prepare(
@@ -60,10 +57,6 @@ class NotificationClass extends Database
         return $row ?: false;
     }
 
-    /**
-     * Emails that are still waiting (saved while email was not set up yet),
-     * oldest first, so they can be sent automatically once it is.
-     */
     public function getWaitingEmails(int $limit): array
     {
         $stmt = $this->conn->prepare(
@@ -79,9 +72,7 @@ class NotificationClass extends Database
         return $rows;
     }
 
-    // =================================================================
     // Who to send to
-    // =================================================================
 
     /**
      * An appointment with the person's first name, phone and email.
@@ -163,9 +154,7 @@ class NotificationClass extends Database
         return $ids;
     }
 
-    // =================================================================
     // The Messages page (staff)
-    // =================================================================
 
     /**
      * Messages, newest first, with the person's name.
@@ -200,7 +189,6 @@ class NotificationClass extends Database
         return $rows;
     }
 
-    /** How many messages have each status, e.g. ['Queued' => 3, 'Sent' => 20]. */
     public function countByStatus(): array
     {
         $counts = ['Queued' => 0, 'Sent' => 0, 'Failed' => 0];

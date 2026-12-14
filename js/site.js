@@ -1,8 +1,6 @@
-// Header menu: mobile menu button and dropdown menus.
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ---------- Mobile menu button ----------
     var menuButton = document.querySelector('.menu-toggle');
     var nav = document.getElementById('main-nav');
 
@@ -14,9 +12,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ---------- Dropdown menus ----------
-    // On a computer they open when you hover, and also when you click.
-    // On a phone you tap to open and close them.
     var dropdowns = document.querySelectorAll('.dropdown');
 
     function closeAll(except) {
@@ -39,16 +34,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Clicking anywhere else closes the open dropdown
     document.addEventListener('click', function () {
         closeAll(null);
     });
 
-    // ---------- Keyboard use of the dropdowns (accessibility) ----------
-    //  Down arrow on a menu button : open it and go to the first link
-    //  Up / Down arrows in a menu  : move between its links
-    //  Escape                      : close it and go back to its button
-    //  Tab out of a menu           : close it
+    // Keyboard use of the dropdowns (accessibility)
+    // Down arrow on a menu button : open it and go to the first link
+    // Up / Down arrows in a menu  : move between its links
+    // Escape                      : close it and go back to its button
+    // Tab out of a menu           : close it
     dropdowns.forEach(function (item) {
         var toggle = item.querySelector('.dropdown-toggle');
         var links  = function () { return Array.prototype.slice.call(item.querySelectorAll('.dropdown-menu a, .dropdown-menu button')); };
@@ -56,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
         toggle.addEventListener('keydown', function (event) {
             if (event.key === 'ArrowDown') {
                 event.preventDefault();
-                event.stopPropagation(); // handled here; the menu's own arrow keys must not move on again
+                event.stopPropagation();
                 closeAll(item);
                 item.classList.add('open');
                 toggle.setAttribute('aria-expanded', 'true');
@@ -80,7 +74,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Leaving the menu with Tab closes it
         item.addEventListener('focusout', function (event) {
             if (!item.contains(event.relatedTarget)) {
                 item.classList.remove('open');
@@ -89,7 +82,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // The Escape key closes any open dropdown
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
             closeAll(null);

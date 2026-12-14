@@ -1,7 +1,4 @@
 <?php
-// Contact Us: the clinic's details and a message form.
-// Messages are saved and read by the front desk on the
-// Website Enquiries page (views/admin/enquiries.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ContactController.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
@@ -10,7 +7,6 @@ require_once __DIR__ . '/../controllers/AppointmentController.php';
 [$openText, $closedText] = AppointmentController::openingHours();
 $errors  = get_form_errors();
 
-// A logged-in customer's details are filled in for them
 $values = $_SESSION['old'] ?? [];
 if (empty($values) && is_logged_in()) {
     $me = (new CustomerController())->getCustomerById((int) $_SESSION['customer_id']);
@@ -36,7 +32,6 @@ require __DIR__ . '/layout/header.php';
 
 <div class="container contact-page">
 
-    <!-- ---------- Details ---------- -->
     <aside class="contact-details">
         <h2>Reach us</h2>
         <dl class="home-card-facts">
@@ -55,7 +50,6 @@ require __DIR__ . '/layout/header.php';
         </dl>
     </aside>
 
-    <!-- ---------- Message form ---------- -->
     <section class="booking-box contact-form">
         <h2>Send us a message</h2>
         <?php if (isset($errors['form'])): ?>
@@ -65,7 +59,6 @@ require __DIR__ . '/layout/header.php';
         <form action="<?= url('actions/send_contact_action.php') ?>" method="POST" novalidate>
             <?= csrf_field() ?>
 
-            <!-- Spam trap: hidden from people (and screen readers); robots fill it in -->
             <div class="contact-trap" aria-hidden="true">
                 <label for="website">Leave this empty</label>
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
@@ -88,7 +81,7 @@ require __DIR__ . '/layout/header.php';
                     <?= field_error($errors, 'sender_email') ?>
                 </div>
             </div>
-            <?php if (!isset($errors['sender_phone'])): /* the error already says this */ ?>
+            <?php if (!isset($errors['sender_phone'])):   ?>
                 <p class="field-hint contact-hint">Add a phone number or email so we can reply.</p>
             <?php endif; ?>
             <div class="form-group">

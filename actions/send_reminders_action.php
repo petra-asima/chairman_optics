@@ -1,6 +1,4 @@
 <?php
-// The "Send tomorrow's reminders" button on the Messages page.
-// Does the same as cron/send_reminders.php, for when the server cannot run cron.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/NotificationController.php';
 

@@ -1,5 +1,4 @@
 <?php
-// A customer's own appointments, with a Cancel button for upcoming ones.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AppointmentController.php';
 require_login();

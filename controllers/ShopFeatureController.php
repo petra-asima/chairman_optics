@@ -1,12 +1,4 @@
 <?php
-// Controller: the shop's extra features, and their rules.
-//   Reviews         - only customers who received the product; staff approve first
-//   Wishlist        - saved frames, for logged-in customers
-//   Recently viewed - the last products this visitor opened (kept in the session)
-//   Compare         - up to 3 products side by side (kept in the session)
-//   Recommended     - products like the ones a customer bought, saved or viewed
-//   Extra photos    - more than one photo per product
-//   Insights        - views, sales and saves per product, for staff
 require_once __DIR__ . '/../classes/ShopFeatureClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
@@ -14,7 +6,7 @@ class ShopFeatureController
 {
     public const COMPARE_MAX   = 3;
     public const RECENT_MAX    = 8;
-    public const EXTRA_PHOTOS  = 6;    // most extra photos per product
+    public const EXTRA_PHOTOS  = 6;
     public const INSIGHT_DAYS  = 30;
 
     private $shop;
@@ -24,14 +16,8 @@ class ShopFeatureController
         $this->shop = new ShopFeatureClass();
     }
 
-    // =================================================================
     // Product page
-    // =================================================================
 
-    /**
-     * Everything extra the product page shows, and note the visit
-     * (for "recently viewed" and the insights).
-     */
     public function getProductPageExtras(array $product, ?int $customerId): array
     {
         $productId = (int) $product['product_id'];
@@ -41,7 +27,6 @@ class ShopFeatureController
         $reviews = $this->shop->getApprovedReviews($productId);
         $average = empty($reviews) ? null : round(array_sum(array_column($reviews, 'rating')) / count($reviews), 1);
 
-        // Can this customer review it? (logged in, received it, not reviewed yet)
         $reviewState = 'login';
         $myReview = false;
         if ($customerId !== null) {
@@ -67,7 +52,6 @@ class ShopFeatureController
         ];
     }
 
-    /** Add a product to the front of this visitor's "recently viewed" list. */
     private function rememberRecent(int $productId): array
     {
         $list = array_values(array_diff($_SESSION['recently_viewed'] ?? [], [$productId]));
@@ -76,15 +60,12 @@ class ShopFeatureController
         return $_SESSION['recently_viewed'];
     }
 
-    /** The products this visitor opened most recently (for the home page). */
     public function getRecentlyViewed(int $limit = 4): array
     {
         return array_slice($this->shop->getShopProductsByIds($_SESSION['recently_viewed'] ?? []), 0, $limit);
     }
 
-    // =================================================================
     // Reviews
-    // =================================================================
 
     /**
      * Save a review. It is shown only after staff approve it.
@@ -120,7 +101,6 @@ class ShopFeatureController
         return ['status' => $status, 'counts' => $this->shop->countReviewsByStatus(), 'reviews' => $this->shop->getReviewsForStaff($status)];
     }
 
-    /** Approve or hide a review. */
     public function moderateReview(int $reviewId, string $newStatus, int $staffId): array
     {
         if (!in_array($newStatus, ['Approved', 'Hidden'], true)) {
@@ -134,11 +114,8 @@ class ShopFeatureController
         return ['success' => true, 'message' => 'Review ' . ($newStatus === 'Approved' ? 'approved: it now shows on the product page.' : 'hidden from the shop.')];
     }
 
-    // =================================================================
     // Wishlist
-    // =================================================================
 
-    /** Save or un-save a product. */
     public function toggleWish(int $customerId, int $productId, string $productTitle): array
     {
         if ($this->shop->isWished($customerId, $productId)) {
@@ -154,9 +131,12 @@ class ShopFeatureController
         return $this->shop->getWishlist($customerId);
     }
 
-    // =================================================================
+    public function getWishedProductIds(int $customerId): array
+    {
+        return $this->shop->getWishedProductIds($customerId);
+    }
+
     // Compare (kept in the session, up to COMPARE_MAX products)
-    // =================================================================
 
     public function toggleCompare(int $productId, string $productTitle): array
     {
@@ -176,7 +156,7 @@ class ShopFeatureController
     public function getCompareProducts(): array
     {
         $products = $this->shop->getShopProductsByIds($_SESSION['compare'] ?? []);
-        $_SESSION['compare'] = array_map(fn($p) => (int) $p['product_id'], $products); // drop any that left the shop
+        $_SESSION['compare'] = array_map(fn($p) => (int) $p['product_id'], $products);
         return $products;
     }
 
@@ -185,16 +165,8 @@ class ShopFeatureController
         return count($_SESSION['compare'] ?? []);
     }
 
-    // =================================================================
     // Recommended for you
-    // =================================================================
 
-    /**
-     * Products like the ones this customer bought, saved or looked at:
-     * each candidate scores the weight of its category plus its brand,
-     * and the highest scores come first. Things they bought or saved are
-     * left out. Returns [] when there is nothing to go on yet.
-     */
     public function getRecommendations(int $customerId, int $limit = 4): array
     {
         $interests = $this->shop->getInterests($customerId);
@@ -206,7 +178,6 @@ class ShopFeatureController
             if (in_array((int) $p['product_id'], $interests['exclude'], true)) {
                 continue;
             }
-            // A product may have no category or brand
             $p['score'] = ($interests['cat'][$p['product_cat'] ?? ''] ?? 0)
                         + ($interests['brand'][$p['product_brand'] ?? ''] ?? 0);
             $scored[] = $p;
@@ -215,9 +186,7 @@ class ShopFeatureController
         return array_slice($scored, 0, $limit);
     }
 
-    // =================================================================
     // Extra product photos (staff, on the product form)
-    // =================================================================
 
     public function getProductImages(int $productId): array
     {
@@ -232,37 +201,39 @@ class ShopFeatureController
      */
     public function updateExtraPhotos(int $productId, array $uploads, array $removeIds, ProductController $products): string
     {
-        foreach ($removeIds as $imageId) {
-            $path = $this->shop->deleteProductImage((int) $imageId, $productId);
-            if ($path !== false) {
-                $products->deleteImage($path);
-            }
+        if (!$uploads && !$removeIds) {
+            return '';
         }
-
-        $have = count($this->shop->getProductImages($productId));
-        if ($have + count($uploads) > self::EXTRA_PHOTOS) {
+        if (count($uploads) > self::EXTRA_PHOTOS) {
             return 'A product can have up to ' . self::EXTRA_PHOTOS . ' extra photos.';
         }
-        foreach ($uploads as $i => $file) {
+
+        $paths = [];
+        foreach ($uploads as $file) {
             $saved = $products->saveImage($file);
             if (isset($saved['error'])) {
+                foreach ($paths as $path) {
+                    $products->deleteImage($path);
+                }
                 return 'Extra photo "' . $file['name'] . '": ' . $saved['error'];
             }
             if ($saved['path'] !== null) {
-                $this->shop->addProductImage($productId, $saved['path'], $have + $i + 1);
+                $paths[] = $saved['path'];
             }
+        }
+
+        $result = $this->shop->updateProductImages($productId, $paths, $removeIds, self::EXTRA_PHOTOS);
+        foreach ($result['removed'] ?? $paths as $path) {
+            $products->deleteImage($path);
+        }
+        if (isset($result['error'])) {
+            return $result['error'];
         }
         return '';
     }
 
-    // =================================================================
     // Product insights (staff)
-    // =================================================================
 
-    /**
-     * The insights page: every product's views, sales and saves in the
-     * last INSIGHT_DAYS days, plus three short lists for decisions.
-     */
     public function getInsights(): array
     {
         $since = date('Y-m-d H:i:s', strtotime('-' . self::INSIGHT_DAYS . ' days'));
@@ -271,7 +242,6 @@ class ShopFeatureController
             $r['views'] = (int) $r['views'];
             $r['sold']  = (int) $r['sold'];
             $r['saved'] = (int) $r['saved'];
-            // Of every 100 views, how many units were sold (null without views)
             $r['conversion'] = $r['views'] > 0 ? round($r['sold'] / $r['views'] * 100, 1) : null;
         }
         unset($r);
@@ -285,7 +255,6 @@ class ShopFeatureController
             'days'        => self::INSIGHT_DAYS,
             'rows'        => $byViews,
             'most_viewed' => array_slice(array_filter($byViews, fn($r) => $r['views'] > 0), 0, 8),
-            // Many people look but few buy: maybe the price, photos or description need work
             'not_selling' => array_slice(array_values(array_filter($byViews, fn($r) => $r['views'] >= 5 && $r['sold'] === 0)), 0, 8),
             'most_saved'  => array_slice(array_filter($bySaves, fn($r) => $r['saved'] > 0), 0, 8),
             'total_views' => array_sum(array_column($rows, 'views')),

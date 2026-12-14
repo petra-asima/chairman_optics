@@ -1,25 +1,4 @@
-// Shared interface helpers, loaded on every page (customer site, staff
-// area, login pages). Each part is based on a usability principle:
-//
-//  1. Confirm dialog   - figure-ground and error prevention: the page behind
-//                        is dimmed so the question stands out, and the buttons
-//                        say what will happen ("Cancel Order" / "Go back")
-//                        instead of "OK" / "Cancel".
-//  2. Busy buttons     - feedback and error prevention: a pressed button shows
-//                        a spinner and cannot be pressed twice.
-//  3. First error      - error recovery: after a form comes back with errors,
-//                        the cursor goes to the first wrong field.
-//  4. Display options  - accessibility: larger text, high contrast and easier
-//                        reading, remembered on this device.
-//  5. Listen           - accessibility: reads text aloud with the device's voice.
-//  6. Staff timeout    - accessibility (time limits): a warning two minutes
-//                        before the automatic logout, with "Stay logged in".
-//  7. Message notices  - the one-time "saved" / "error" message closes by
-//                        itself, pauses while you point at it, and has an X.
-//  11. Tabs           - the product page's "Specifications & Size",
-//                        "Description" and "Reviews" (arrow keys move).
-//
-// Everything still works without JavaScript; the server checks everything.
+// Shared interface behavior for storefront and staff pages.
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -48,12 +27,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // =================================================================
-    // 1. Confirm dialog
-    // =================================================================
-    // Any form with data-confirm="Question?" asks before it is sent.
-    // The "yes" button repeats the words on the form's own button
-    // (e.g. "Delete"), or data-confirm-yes if the form sets one.
     var dialog = null;
 
     function buildDialog() {
@@ -82,20 +55,19 @@ document.addEventListener('DOMContentLoaded', function () {
         dialog.querySelector('.confirm-message').textContent = form.dataset.confirm;
         yes.textContent = form.dataset.confirmYes || buttonText || 'Yes';
 
-        // Deleting or cancelling looks dangerous (red), everything else normal
         var isDanger = (submitter && /danger/.test(submitter.className)) || form.dataset.danger === '1';
         yes.className = 'btn confirm-yes ' + (isDanger ? 'btn-danger btn-danger-site' : 'btn-primary');
 
         dialog.returnValue = '';
         dialog.showModal();
-        // The safe choice has the focus, so pressing Enter by accident does nothing harmful
+        // Focus the cancel action so Enter does not confirm by default.
         dialog.querySelector('.confirm-no').focus();
 
         dialog.addEventListener('close', function onClose() {
             dialog.removeEventListener('close', onClose);
             if (dialog.returnValue === 'yes') {
                 form.dataset.confirmed = '1';
-                // requestSubmit keeps the value of the button that was pressed
+                // Preserve the original submit button’s value.
                 if (submitter) {
                     form.requestSubmit(submitter);
                 } else {
@@ -111,7 +83,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         if (typeof HTMLDialogElement === 'undefined') {
-            // A very old browser: fall back to the plain question box
             if (!window.confirm(form.dataset.confirm)) {
                 event.preventDefault();
             }
@@ -119,14 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         event.preventDefault();
         askFirst(form, event.submitter);
-    }, true); // "true" so this runs before the busy-button code below
+    }, true); // Run confirmation before the busy-button handler.
 
-    // =================================================================
-    // 2. Busy buttons
-    // =================================================================
-    // When a POST form is sent, its button shows a spinner and is disabled
-    // a moment later (after the browser has read the button's value), so
-    // a double click cannot send the form twice.
     document.addEventListener('submit', function (event) {
         var form = event.target;
         if (event.defaultPrevented || (form.method || '').toLowerCase() !== 'post' || form.target === '_blank') {
@@ -143,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 0);
     });
 
-    // Coming back with the browser's Back button: wake the buttons up again
+    // Restore buttons when the browser restores the page from its back-forward cache.
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {
             document.querySelectorAll('.is-busy').forEach(function (button) {
@@ -157,12 +122,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // =================================================================
-    // 3. First error
-    // =================================================================
-    // field_error() in core.php prints <p class="field-error" id="NAME-error">.
-    // Link each message to its field (so screen readers read it out), mark
-    // the field as invalid, and put the cursor in the first one.
     var firstField = null;
 
     document.querySelectorAll('.field-error[id$="-error"]').forEach(function (message) {
@@ -185,9 +144,6 @@ document.addEventListener('DOMContentLoaded', function () {
         firstField.scrollIntoView({ block: 'center' });
     }
 
-    // =================================================================
-    // 4. Display options (text size, high contrast, easier reading)
-    // =================================================================
     var displayToggle = document.querySelector('.display-toggle');
     var displayPanel  = document.getElementById('display-panel');
     var root          = document.documentElement;
@@ -207,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
         root.classList.toggle('easy-read', !!d.reading);
         try {
             localStorage.setItem('co_display', JSON.stringify(d));
-        } catch (e) { /* storage blocked: still works for this page */ }
+        } catch (e) {   }
     }
 
     function fillPanel(d) {
@@ -259,7 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // "Open Display Options" buttons elsewhere (the Accessibility page)
         document.querySelectorAll('.js-open-display').forEach(function (button) {
             button.addEventListener('click', function () {
                 setPanelOpen(true);
@@ -267,14 +222,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // =================================================================
-    // 5. Listen: read text aloud
-    // =================================================================
+    // Listen: read text aloud
     var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 
     document.querySelectorAll('.js-listen').forEach(function (button) {
         if (!canSpeak) {
-            return; // stays hidden
+            return;
         }
         button.hidden = false;
         var label = button.querySelector('.listen-label');
@@ -294,7 +247,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!target) {
                 return;
             }
-            // Read the text only, not the words on the Listen button itself
             var copy = target.cloneNode(true);
             copy.querySelectorAll('.js-listen').forEach(function (b) { b.remove(); });
             var speech = new SpeechSynthesisUtterance(copy.textContent.replace(/\s+/g, ' ').trim());
@@ -309,18 +261,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (canSpeak) {
-        // Never keep talking after leaving the page
         window.addEventListener('pagehide', function () {
             window.speechSynthesis.cancel();
         });
     }
 
-    // =================================================================
-    // 6. Staff timeout warning
-    // =================================================================
-    // Staff are logged out after a set time with no activity (core.php).
-    // Two minutes before that, a dialog offers to stay logged in, so a
-    // half-filled form (like an eye exam) is not lost.
     var body = document.body;
     var sessionSeconds = Number(body.dataset.sessionSeconds || 0);
 
@@ -371,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (response.status === 204) {
                         startTimers();
                     } else {
-                        window.location.href = body.dataset.loginUrl; // already logged out
+                        window.location.href = body.dataset.loginUrl;
                     }
                 })
                 .catch(function () {
@@ -382,9 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
         startTimers();
     }
 
-    // =================================================================
-    // 7. Message notices (views/layout/flash_toast.php)
-    // =================================================================
+    // Message notices (views/layout/flash_toast.php)
     document.querySelectorAll('.toast[data-autohide]').forEach(function (toast) {
         var timeLeft = Number(toast.dataset.autohide);
         var started  = Date.now();
@@ -394,14 +337,13 @@ document.addEventListener('DOMContentLoaded', function () {
         function close() {
             clearTimeout(timer);
             toast.classList.add('is-leaving');
-            // Remove it after the slide-out animation (or at once if motion is reduced)
             setTimeout(function () {
                 var region = toast.parentElement;
                 toast.remove();
                 if (region && !region.children.length) {
                     region.remove();
                 }
-            }, 180);   // the length of the slide-out animation
+            }, 180);
         }
 
         function run() {
@@ -417,7 +359,6 @@ document.addEventListener('DOMContentLoaded', function () {
             bar.style.animationPlayState = 'paused';
         }
 
-        // Pointing at it, or tabbing to its X, gives more time to read it
         toast.addEventListener('mouseenter', pause);
         toast.addEventListener('mouseleave', run);
         toast.addEventListener('focusin', pause);
@@ -427,9 +368,7 @@ document.addEventListener('DOMContentLoaded', function () {
         run();
     });
 
-    // =================================================================
-    // 8. "Copy link" on the share buttons (views/layout/share_buttons.php)
-    // =================================================================
+    // "Copy link" on the share buttons (views/layout/share_buttons.php)
     document.querySelectorAll('.js-copy-link').forEach(function (button) {
         button.addEventListener('click', function () {
             var label = button.querySelector('.js-copy-label');
@@ -445,30 +384,33 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // =================================================================
-    // 9. Product photo gallery: a thumbnail shows its photo in the big frame
-    // =================================================================
+    // Product photo gallery: a thumbnail shows its photo in the big frame
+    function markGalleryPhoto(gallery, src) {
+        gallery.querySelectorAll('.gallery-thumb').forEach(function (thumb) {
+            var active = thumb.getAttribute('href') === src;
+            thumb.classList.toggle('is-active', active);
+            if (active) {
+                thumb.setAttribute('aria-current', 'true');
+            } else {
+                thumb.removeAttribute('aria-current');
+            }
+        });
+    }
+
     document.querySelectorAll('.js-gallery').forEach(function (gallery) {
         var main = gallery.querySelector('.js-gallery-main');
         gallery.querySelectorAll('.gallery-thumb').forEach(function (thumb) {
             thumb.addEventListener('click', function (event) {
                 event.preventDefault(); // without JavaScript the link simply opens the photo
-                main.src = thumb.getAttribute('href');
+                var src = thumb.getAttribute('href');
+                main.src = src;
                 main.alt = thumb.dataset.alt;
-                gallery.querySelectorAll('.gallery-thumb').forEach(function (t) {
-                    t.classList.toggle('is-active', t === thumb);
-                    t.toggleAttribute('aria-current', t === thumb);
-                });
+                markGalleryPhoto(gallery, src);
             });
         });
     });
 
-    // =================================================================
-    // 10. Colour picker (views/layout/colour_picker.php): picking a colour
-    //     shows its name, its photo (or the main photo if it has none),
-    //     and adds it to the "Add Prescription Lenses" link.
-    //     Without JavaScript the colour is still sent with the form.
-    // =================================================================
+    // Update the photo and prescription link when the selected colour changes.
     document.querySelectorAll('.js-colour-picker').forEach(function (picker) {
         var nameText = picker.querySelector('.js-colour-name');
         var photo    = picker.dataset.imageTarget ? document.querySelector(picker.dataset.imageTarget) : null;
@@ -484,9 +426,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     var src = radio.dataset.image || photo.dataset.defaultSrc;
                     if (src) {
                         photo.src = src;
+                        var gallery = photo.closest('.js-gallery');
+                        if (gallery) {
+                            markGalleryPhoto(gallery, src);
+                        }
                     }
                     if (picker.dataset.title) {
-                        photo.alt = picker.dataset.title + ' in ' + radio.dataset.name;
+                        photo.alt = picker.dataset.title + (radio.dataset.image ? ' in ' + radio.dataset.name : '');
                     }
                 }
 
@@ -497,11 +443,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // =================================================================
-    // 11. Tabs (product page). Without JavaScript the panels are simply
-    //     shown one after another. A link to a panel (#reviews, or a
-    //     review form sending you back to #reviews) opens that tab.
-    // =================================================================
+    // Tab panels remain readable without JavaScript.
     document.querySelectorAll('.js-tabs').forEach(function (box) {
         var list   = box.querySelector('[role="tablist"]');
         var tabs   = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
@@ -520,7 +462,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        // Which panel holds this #link (the panel itself or something inside it)
         function panelFor(hash) {
             if (!hash || hash.length < 2) {
                 return -1;
@@ -531,7 +472,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         return i;
                     }
                 } catch (error) {
-                    return -1;  // not a usable selector
+                    return -1;
                 }
             }
             return -1;
@@ -561,8 +502,6 @@ document.addEventListener('DOMContentLoaded', function () {
             box.scrollIntoView();
         }
 
-        // Links on the page to a panel, e.g. the star rating to #reviews.
-        // The tab opens first, then the browser scrolls to it as usual.
         document.querySelectorAll('a[href^="#"]').forEach(function (link) {
             var index = panelFor(link.getAttribute('href'));
             if (index >= 0) {

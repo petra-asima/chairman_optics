@@ -1,10 +1,8 @@
 <?php
-// Model: all SQL for co_settings (the Business Settings page).
 require_once __DIR__ . '/../core/db_class.php';
 
 class SettingsClass extends Database
 {
-    /** Every saved setting as key => value. */
     public function getAll(): array
     {
         $values = [];
@@ -15,7 +13,6 @@ class SettingsClass extends Database
         return $values;
     }
 
-    /** When each setting was last changed, and by whom (for the settings page). */
     public function getLastChange()
     {
         $result = $this->conn->query(

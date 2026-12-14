@@ -1,5 +1,4 @@
 <?php
-// Handles the Change Password form (views/account/change_pass.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 
@@ -22,9 +21,8 @@ if (!$result['success']) {
     redirect('views/account/change_pass.php');
 }
 
-// A new session id after a password change, so an old stolen session id stops working
 session_regenerate_id(true);
-mark_login(); // this device stays logged in; every other device is logged out
+mark_login();
 
 set_flash('success', $result['message']);
 redirect('views/account/my_account.php');

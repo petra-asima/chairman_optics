@@ -1,7 +1,4 @@
 <?php
-// The heading at the top of every "My Account" page: where you are
-// (Home > My Account > page), the page name and one line about it.
-// Set $accountTitle and $accountIntro before including this file.
 $onOverview = basename($_SERVER['PHP_SELF']) === 'my_account.php';
 ?>
 <div class="account-head">

@@ -1,6 +1,4 @@
 <?php
-// One saved eye exam: visual acuity, the prescription, findings and attachments.
-// Exams are medical records, so this page only shows them; they are not edited.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ExamController.php';
 require_once __DIR__ . '/../../controllers/PatientController.php';

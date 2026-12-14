@@ -1,14 +1,10 @@
 <?php
-// Admin only. One form for adding a staff account and for editing one.
-//   staff_form.php       → add a new account (with a first password)
-//   staff_form.php?id=3  → edit account 3, plus a "Reset password" box
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/StaffController.php';
 require_staff(['Admin']);
 
 $controller = new StaffController();
 
-// Edit mode: load the account, or go back if it does not exist
 $staffId = (int) ($_GET['id'] ?? 0);
 $member  = false;
 if ($staffId > 0) {
@@ -24,7 +20,6 @@ $isMe   = $isEdit && (int) $member['staff_id'] === (int) $_SESSION['staff_id'];
 $roles  = $controller->getRoles();
 $errors = get_form_errors();
 
-// Show what was just typed (after an error), else the saved account
 $values = $_SESSION['old'] ?? ($isEdit ? $member : []);
 $val    = fn(string $key): string => e($values[$key] ?? '');
 
@@ -40,7 +35,6 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <div class="admin-form">
 
-    <!-- ---------- Details ---------- -->
     <form action="<?= url($isEdit ? 'actions/update_staff_action.php' : 'actions/add_staff_action.php') ?>"
           method="POST" novalidate>
         <?= csrf_field() ?>
@@ -100,7 +94,6 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
 
             <?php if (!$isEdit): ?>
-                <!-- First password (only when adding) -->
                 <div class="form-row">
                     <div class="form-group">
                         <label for="staff_pass">Password <span class="required">*</span></label>
@@ -133,7 +126,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </form>
 
     <?php if ($isEdit): ?>
-        <!-- ---------- Reset password (a separate form) ---------- -->
         <form action="<?= url('actions/reset_staff_pass_action.php') ?>" method="POST" class="admin-form-gap" novalidate>
             <?= csrf_field() ?>
             <input type="hidden" name="staff_id" value="<?= (int) $member['staff_id'] ?>">

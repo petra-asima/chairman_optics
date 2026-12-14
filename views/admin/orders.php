@@ -1,6 +1,4 @@
 <?php
-// Orders and Lab: every order, online and in the shop, with tabs by status.
-// Receptionists see everything; a Lab Technician starts on "In the lab".
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
 require_staff(['Receptionist', 'Lab Technician']);
@@ -10,14 +8,11 @@ $filters    = $controller->cleanStaffFilters($_GET, staff_role());
 $result     = $controller->getStaffOrderPage($filters);
 $counts     = $controller->countByStatus();
 
-// The address of this page with some filters changed (empty ones left out)
 $listUrl = function (array $changes = []) use ($filters): string {
     $query = array_merge($filters, $changes);
     if (!isset($changes['page'])) {
         $query['page'] = 1;
     }
-    // status is always kept, even when empty ("All"), so a Lab Technician's
-    // default tab ("In the lab") does not take over on the next page
     $query = array_filter($query, function ($value, $key) {
         if ($key === 'status') {
             return true;
@@ -27,8 +22,7 @@ $listUrl = function (array $changes = []) use ($filters): string {
     return url('views/admin/orders.php') . '?' . http_build_query($query);
 };
 
-// The tabs: All, In the lab, then one per status
-$labCount = $controller->countInLab();   // only orders with lenses to make
+$labCount = $controller->countInLab();
 $tabs = ['' => ['All', array_sum($counts)], 'lab' => ['In the lab', $labCount]];
 foreach (OrderController::ORDER_STATUSES as $status) {
     $tabs[$status] = [$status, $counts[$status] ?? 0];

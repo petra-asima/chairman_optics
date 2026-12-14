@@ -1,5 +1,4 @@
 <?php
-// "Mark as Answered" on the Website Enquiries page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ContactController.php';
 

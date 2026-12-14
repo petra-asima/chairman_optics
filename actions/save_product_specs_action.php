@@ -1,6 +1,4 @@
 <?php
-// Handles the "Frame details" form on the product edit page: size,
-// shape, material, measurements, spring hinges and polarized lenses.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 

@@ -1,11 +1,9 @@
 <?php
-// Handles the "Add brand" form on the Brand page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_post('views/admin/brand.php');
 
-// Only Receptionists (and the Admin) manage products
 require_staff(['Receptionist']);
 
 require_csrf('views/admin/brand.php');

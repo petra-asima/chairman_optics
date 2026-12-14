@@ -1,7 +1,4 @@
 <?php
-// Top of the login and register pages.
-// These pages use their own simple layout, without the main menu and footer.
-// Set $pageTitle before including this file.
 $pageTitle = $pageTitle ?? SITE_NAME;
 ?>
 <!DOCTYPE html>
@@ -22,6 +19,5 @@ $pageTitle = $pageTitle ?? SITE_NAME;
 </a>
 
     <?php
-    // One-time success or error message from the last action
     require __DIR__ . '/flash_toast.php';
     ?>

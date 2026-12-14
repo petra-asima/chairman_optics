@@ -1,11 +1,5 @@
-/* =====================================================================
-   CUSTOMER PAGES: SIZES AND SPACING
-   One calm scale for every customer page, on laptops and phones. Kept at
-   the end so it wins over the older, larger sizes above. Staff pages
-   (body.admin-body) are not changed. Home page only: css/home.css.
-   ===================================================================== */
 
-/* ---------- Page headings ---------- */
+/* Page headings */
 body:not(.admin-body) .shop-banner {
     padding: 22px 0 20px;
 }
@@ -40,9 +34,8 @@ body:not(.admin-body):not(.clinic-home) .home-section {
     padding: clamp(32px, 4.5vw, 56px) 0;
 }
 
-/* ---------- Product cards: same photo shape, aligned names and prices ---------- */
+/* Product cards: same photo shape, aligned names and prices */
 
-/* Photos are still shown whole. Most are wide, so a wide box wastes less space. */
 body:not(.admin-body) .product-card-image {
     aspect-ratio: 4 / 3;
     background: #F4F8FB;
@@ -61,7 +54,6 @@ body:not(.admin-body) .product-card .product-card-brand {
     font-size: 11px;
 }
 
-/* Long names end in "..." so the cards line up */
 body:not(.admin-body) .product-card-title {
     margin: 0;
     overflow: hidden;
@@ -86,7 +78,6 @@ body:not(.admin-body) .card-swatches .colour-dot {
     height: 16px;
 }
 
-/* Rows of four products fill the width (home page, You Might Also Like) */
 @media (min-width: 801px) {
     .clinic-home .product-grid,
     .related-products .product-grid {
@@ -94,7 +85,7 @@ body:not(.admin-body) .card-swatches .colour-dot {
     }
 }
 
-/* ---------- Product page ---------- */
+/* Product page */
 body:not(.admin-body) .product-detail {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: clamp(20px, 3.5vw, 44px);
@@ -211,22 +202,11 @@ body:not(.admin-body) .related-head {
     margin-bottom: 16px;
 }
 
-/* ---------- The chat note: only on the home page of a larger screen, so it
-   never covers prices and buttons. The round chat button is always there. ---------- */
-body:not(.clinic-home) .chatbot-teaser {
-    display: none;
-}
-
 @media (max-width: 800px) {
-    .chatbot .chatbot-teaser {
-        display: none;
-    }
-
     body:not(.admin-body) .product-detail {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* The three tabs share one line */
     body:not(.admin-body) .pd-tablist:not([hidden]) {
         display: flex;
         flex-wrap: nowrap;
@@ -244,12 +224,6 @@ body:not(.clinic-home) .chatbot-teaser {
 }
 
 @media (max-width: 560px) {
-    .chatbot .chatbot-launcher {
-        width: 50px;
-        height: 50px;
-    }
-
-    /* A heading and its button share a line */
     body:not(.admin-body) :is(.section-head-row, .related-head) {
         flex-flow: row nowrap;
         align-items: center;
@@ -275,7 +249,6 @@ body:not(.clinic-home) .chatbot-teaser {
         font-size: 15px;
     }
 
-    /* Stock sits beside the colour, and Add to Cart beside Buy Now */
     body:not(.admin-body) .pd-option-row {
         flex-direction: row;
     }
@@ -284,7 +257,6 @@ body:not(.clinic-home) .chatbot-teaser {
         grid-template-columns: 1fr 1fr;
     }
 
-    /* Footer: the two lists of links side by side */
     .site-footer {
         padding-top: 28px;
     }
@@ -301,7 +273,7 @@ body:not(.clinic-home) .chatbot-teaser {
     }
 }
 
-/* ---------- Services and About pages ---------- */
+/* Services and About pages */
 body:not(.admin-body) .btn:not(.btn-small):not(.btn-small-site):not(.btn-block) {
     padding: 9px 18px;
     font-size: 14.5px;
@@ -356,7 +328,6 @@ body:not(.admin-body) .about-visit .btn {
 }
 
 @media (max-width: 560px) {
-    /* A small photo on the left and the words on the right */
     body:not(.admin-body) .services-grid {
         gap: 12px;
     }
@@ -384,7 +355,6 @@ body:not(.admin-body) .about-visit .btn {
         border-radius: 0 13px 13px 0;
     }
 
-    /* Names use up to two lines, and every card keeps room for two */
     body:not(.admin-body) .product-card-title {
         display: -webkit-box;
         min-height: 2.7em;
@@ -433,7 +403,6 @@ body:not(.admin-body) .about-visit .btn {
     }
 }
 
-/* Headings that stand alone, now that the intro lines are gone */
 body:not(.admin-body) .shop-banner h1:last-child,
 body:not(.admin-body) .blog-masthead h1,
 body:not(.admin-body) .service-tile-title {
@@ -446,7 +415,7 @@ body:not(.admin-body) .blog-masthead {
 
 body:not(.admin-body) .service-tile-copy {
     padding-block: 16px;
-    background: none;  /* white corners would cover the card's border */
+    background: none;
 }
 
 @media (max-width: 720px) {

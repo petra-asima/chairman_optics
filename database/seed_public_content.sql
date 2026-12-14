@@ -1,6 +1,4 @@
--- Publish the first Chairman Optics articles and fill in a blank About story.
--- Run after update_public_pages.sql and update_settings.sql on existing sites.
--- Safe to rerun. An existing post or an edited About story is kept.
+-- Seed starter articles and fill in a blank About story. Existing content is preserved.
 
 ALTER TABLE co_blog_posts ADD COLUMN IF NOT EXISTS post_image VARCHAR(255) NULL;
 

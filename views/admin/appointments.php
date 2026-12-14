@@ -1,7 +1,4 @@
 <?php
-// Appointments day view for the front desk and optometrists.
-// One card per appointment, each with its own small Save form
-// (status, optometrist, patient folder, notes).
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AppointmentController.php';
 require_staff(['Receptionist', 'Optometrist']);
@@ -46,7 +43,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </a>
 </div>
 
-<!-- Seven days around the chosen day, with how many are booked on each -->
 <nav class="week-strip" aria-label="This week">
     <?php for ($i = 0; $i < 7; $i++): ?>
         <?php
@@ -103,7 +99,6 @@ require __DIR__ . '/../layout/admin_header.php';
                         <?= $a['reason'] ? ' &middot; ' . e($a['reason']) : '' ?>
                     </p>
                     <?php if ($a['visit_type'] === 'Online'): ?>
-                        <!-- Online consultation: how staff reach the patient -->
                         <p class="appt-online">
                             <span class="badge badge-info"><span class="material-symbols-outlined" aria-hidden="true">videocam</span> Online consultation</span>
                             <?php if ($a['meeting_link']): ?>
@@ -120,7 +115,6 @@ require __DIR__ . '/../layout/admin_header.php';
                         <p class="appt-meta"><em><?= e($a['notes']) ?></em></p>
                     <?php endif; ?>
                     <?php
-                    // Needs from the patient folder and from this booking together
                     $supportList = AppointmentController::combinedSupport($a['folder_needs'], $a['access_needs']);
                     require __DIR__ . '/../layout/support_badge.php';
                     ?>

@@ -1,11 +1,9 @@
 <?php
-// Handles the blog post form (views/admin/blog_form.php) when writing a new post.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/BlogController.php';
 
 require_post('views/admin/blog.php');
 
-// Optometrists (and the Admin) write the Blog
 require_staff(['Optometrist']);
 
 $postId   = (int) ($_POST['post_id'] ?? 0);
@@ -21,7 +19,7 @@ $data = [
 ];
 
 $controller = new BlogController();
-$result = $controller->addPost($data, (int) $_SESSION['staff_id']);
+$result = $controller->addPost($data, (int) $_SESSION['staff_id'], $_FILES['post_media'] ?? []);
 
 if (!$result['success']) {
     $_SESSION['form_errors'] = $result['errors'];

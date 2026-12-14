@@ -1,7 +1,4 @@
 <?php
-// Controller: the one login for everybody.
-// Customers and staff use the same page (views/login.php). The email and
-// password decide who they are, so nobody has to choose a role.
 require_once __DIR__ . '/StaffController.php';
 require_once __DIR__ . '/CustomerController.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
@@ -18,8 +15,6 @@ class AuthController
 
     private const LOCKED = 'Too many wrong passwords. Please wait 15 minutes and try again.';
 
-    // Checked when the email does not exist, so the answer takes just as long
-    // and nobody can find out by timing which emails have an account
     private const DUMMY_HASH = '$2y$10$tNj0rQ.3mKnWdDAmnn5ym.kNdhfbmUFwrAj4Fm5qfJtxhQPurOG/a';
 
     /**
@@ -40,7 +35,6 @@ class AuthController
             return ['success' => false, 'message' => self::LOCKED];
         }
 
-        // 1. Staff: Admin, Receptionist, Optometrist, Lab Technician, Accountant
         $staff = (new StaffController())->login($email, $pass);
         if ($staff['success']) {
             clear_tries('login', $here);
@@ -50,7 +44,6 @@ class AuthController
             return ['success' => false, 'message' => $staff['message']];
         }
 
-        // 2. Customers
         $customers = new CustomerController();
         $customer  = $customers->login($email, $pass);
         if (!isset($customer['error'])) {
@@ -58,8 +51,6 @@ class AuthController
             return ['success' => true, 'type' => 'customer', 'user' => $customer];
         }
 
-        // Neither. Recorded in the audit trail, except when a customer
-        // only mistyped their own password.
         $isCustomer = $customers->emailExists($email);
         if ($staff['staff_id'] === null && !$isCustomer) {
             password_verify($pass, self::DUMMY_HASH);
@@ -77,7 +68,6 @@ class AuthController
             return ['success' => false, 'message' => self::LOCKED];
         }
 
-        // The same message for every case, so nobody can find out which emails exist
         return ['success' => false, 'message' => 'Incorrect email or password.'];
     }
 }

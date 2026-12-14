@@ -1,11 +1,9 @@
 <?php
-// Handles the "New patient" form (views/admin/patient_form.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PatientController.php';
 
 require_post('views/admin/patient_form.php');
 
-// Receptionists and Optometrists (and the Admin) work with patients
 require_staff(['Receptionist', 'Optometrist']);
 
 require_csrf('views/admin/patient_form.php');

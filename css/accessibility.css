@@ -1,9 +1,5 @@
-/* =====================================================================
-   USABILITY AND GESTALT PRINCIPLES (applied across the whole site)
-   Each rule says which principle it serves, for the HCI write-up.
-   ===================================================================== */
 
-/* ---------- Accessibility: keyboard users ---------- */
+/* Accessibility: keyboard users */
 
 /* A "Skip to main content" link, hidden until it gets keyboard focus */
 .skip-link {
@@ -25,7 +21,7 @@
 }
 
 main:focus {
-    outline: none;  /* the skip link moves focus here; no ring needed on the whole page */
+    outline: none;
 }
 
 /* Every control shows a clear ring when reached with the keyboard */
@@ -36,10 +32,8 @@ summary:focus-visible,
     outline-offset: 2px;
 }
 
-/* ---------- Proximity: a label and hint belong to their own field ---------- */
+/* Proximity: a label and hint belong to their own field */
 
-/* The space between fields (22px) is clearly bigger than the space inside one
-   field (6px label, 4px hint), so each label, box and hint read as one group. */
 .form-group {
     margin-bottom: 22px;
 }
@@ -53,9 +47,8 @@ summary:focus-visible,
     margin-bottom: 26px;
 }
 
-/* ---------- Similarity: one look per kind of button ---------- */
+/* Similarity: one look per kind of button */
 
-/* Invalid fields look the same everywhere: red border */
 textarea.is-invalid,
 input[aria-invalid="true"],
 select[aria-invalid="true"],
@@ -63,8 +56,6 @@ textarea[aria-invalid="true"] {
     border-color: var(--error) !important;
 }
 
-/* Messages: every kind has its own icon as well as its colour (never colour alone).
-   The icon is placed in the left padding, so the text inside is not changed. */
 .alert-error {
     position: relative;
     padding-left: 48px;
@@ -85,13 +76,12 @@ textarea[aria-invalid="true"] {
     content: 'error';
 }
 
-/* ---------- Visibility of status: "you are here" ---------- */
+/* Visibility of status: "you are here" */
 .main-nav .nav-link.is-current {
     color: var(--blue);
-    box-shadow: inset 0 -3px 0 var(--cyan);  /* an underline that does not move the text */
+    box-shadow: inset 0 -3px 0 var(--cyan);
 }
 
-/* ---------- Common region + Hick's law: grouped staff menu ---------- */
 .admin-nav-group {
     margin: 18px 12px 6px;
     font-size: 0.72rem;
@@ -110,7 +100,7 @@ textarea[aria-invalid="true"] {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ---------- Continuity: checkout progress line ---------- */
+/* Continuity: checkout progress line */
 .progress-steps {
     list-style: none;
     margin: 0 0 24px;
@@ -131,7 +121,6 @@ textarea[aria-invalid="true"] {
     text-align: center;
 }
 
-/* The line joining one step to the next leads the eye along the steps */
 .progress-steps li + li::before {
     content: '';
     position: absolute;
@@ -188,9 +177,8 @@ textarea[aria-invalid="true"] {
     margin: 0 auto 24px;
 }
 
-/* ---------- Figure-ground: the confirm dialog ---------- */
+/* Figure-ground: the confirm dialog */
 
-/* The page behind is dimmed, so the question is the only thing in focus */
 .confirm-dialog {
     width: min(440px, calc(100% - 32px));
     padding: 26px;
@@ -237,10 +225,8 @@ textarea[aria-invalid="true"] {
     border-color: var(--error);
 }
 
-/* ---------- Closure + feedback: busy spinner ---------- */
+/* Closure + feedback: busy spinner */
 
-/* A three-quarter ring: the eye completes the circle, and the turning shows
-   the system is working. The button text stays, so the user knows what is happening. */
 .btn.is-busy,
 button.is-busy {
     position: relative;
@@ -266,9 +252,8 @@ button.is-busy::after {
     to { transform: rotate(360deg); }
 }
 
-/* ---------- Common fate: things that belong together move together ---------- */
+/* Common fate: things that belong together move together */
 
-/* A dropdown and all its links slide in as one unit */
 .dropdown-menu {
     animation: drop-in 0.16s ease-out;
 }
@@ -284,7 +269,7 @@ button.is-busy::after {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- Fitts's law: big enough to tap on a phone ---------- */
+/* Fitts's law: big enough to tap on a phone */
 @media (pointer: coarse) {
     .btn,
     .btn-small,
@@ -308,7 +293,7 @@ button.is-busy::after {
     }
 }
 
-/* ---------- Respect people who ask for less motion ---------- */
+/* Respect people who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -320,7 +305,6 @@ button.is-busy::after {
     }
 }
 
-/* A stat tile's icon stays next to its words (proximity) */
 .stat-note {
     flex-wrap: nowrap;
     align-items: flex-start;
@@ -331,14 +315,10 @@ button.is-busy::after {
     margin-top: 1px;
 }
 
-/* =====================================================================
-   ACCESSIBILITY MODULE
-   ===================================================================== */
+/* ACCESSIBILITY MODULE */
 
-/* ---------- Contrast (WCAG 1.4.11): edges of fields and controls ---------- */
+/* Contrast (WCAG 1.4.11): edges of fields and controls */
 
-/* The light cyan edge (1.9:1) was too faint for people with low vision.
-   This blue-grey reaches at least 3.3:1 on every background used. */
 :root {
     --control-border: #5F8AA6;
 }
@@ -362,10 +342,8 @@ textarea {
     border-color: var(--control-border);
 }
 
-/* ---------- Display options button and panel ---------- */
+/* Display options button and panel */
 
-/* In the header (customer site) and the top bar (staff); floating in the
-   corner only on the short login pages, where it cannot cover anything. */
 .display-options {
     position: relative;
 }
@@ -437,7 +415,6 @@ textarea {
     bottom: 64px;
 }
 
-/* The slim accessibility strip above the customer header */
 .utility-bar {
     background: var(--navy);
     color: var(--white);
@@ -542,10 +519,8 @@ textarea {
     margin-top: 6px;
 }
 
-/* ---------- 1. Larger text ---------- */
+/* Larger text */
 
-/* zoom scales the whole page like the browser's own zoom: text, buttons
-   and spacing grow together and the layout rearranges itself. */
 html.text-lg body {
     zoom: 1.15;
 }
@@ -554,7 +529,7 @@ html.text-xl body {
     zoom: 1.3;
 }
 
-/* ---------- 2. High contrast ---------- */
+/* 2. High contrast */
 html.high-contrast {
     --text: #0B1220;
     --muted: #26324A;
@@ -601,9 +576,8 @@ html.high-contrast :focus-visible {
     outline-offset: 2px;
 }
 
-/* ---------- 15. Easier reading ---------- */
+/* Easier reading */
 
-/* More space between lines, words and letters (WCAG 1.4.12 text spacing) */
 html.easy-read body {
     line-height: 1.9;
     letter-spacing: 0.03em;
@@ -616,7 +590,7 @@ html.easy-read dd {
     line-height: 1.9;
 }
 
-/* ---------- 5. Listen button ---------- */
+/* Listen button */
 .listen-button {
     display: inline-flex;
     align-items: center;
@@ -632,7 +606,7 @@ html.easy-read dd {
     font-size: 20px;
 }
 
-/* ---------- 13. Support needed at a visit ---------- */
+/* Support needed at a visit */
 .support-fields {
     border: 0;
     margin: 4px 0 18px;
@@ -661,7 +635,6 @@ html.easy-read dd {
     flex-shrink: 0;
 }
 
-/* The note staff see: an icon, a bold heading and a coloured edge (never colour alone) */
 .support-note {
     display: flex;
     gap: 8px;
@@ -680,7 +653,7 @@ html.easy-read dd {
     font-size: 20px;
 }
 
-/* ---------- 14. Accessibility page ---------- */
+/* Accessibility page */
 .access-page {
     max-width: 820px;
     padding-top: 32px;
@@ -691,13 +664,12 @@ html.easy-read dd {
     margin-bottom: 34px;
 }
 
-/* The floating button must never cover the last lines of a page */
 body {
     padding-bottom: 0;
 }
 
 .auth-copyright {
-    padding-bottom: 76px;  /* room for the floating Display options button */
+    padding-bottom: 76px;
 }
 
 @media print {
@@ -708,10 +680,6 @@ body {
     }
 }
 
-/* ---------- Larger text: fold the menu earlier ----------
-   When the page is enlarged with Display options, the screen is in effect
-   narrower, so the phone-style menu is used sooner and nothing overflows.
-   (Copies of the 1200px rules above: 1200 x 1.15 = 1380 and 1200 x 1.3 = 1560.) */
 @media (max-width: 1380px) {
     html.text-lg .header-bar {
         flex-wrap: wrap;
@@ -752,7 +720,6 @@ body {
         padding: 10px 8px;
     }
 
-    /* On small screens dropdowns open by tapping, not hovering */
     html.text-lg .dropdown:hover > .dropdown-menu,
     html.text-lg .dropdown:focus-within > .dropdown-menu {
         display: none;
@@ -831,7 +798,6 @@ body {
         padding: 10px 8px;
     }
 
-    /* On small screens dropdowns open by tapping, not hovering */
     html.text-xl .dropdown:hover > .dropdown-menu,
     html.text-xl .dropdown:focus-within > .dropdown-menu {
         display: none;
@@ -870,14 +836,10 @@ body {
     }
 }
 
-/* =====================================================================
-   MESSAGE NOTICES (flash_toast.php): a small notice in the top corner
-   that closes itself, instead of a wide banner across the page
-   ===================================================================== */
 
 .toast-region {
     position: fixed;
-    bottom: 20px;  /* bottom corner: it never covers the menu or the accessibility strip */
+    bottom: 20px;
     right: 20px;
     z-index: 1100;
     width: min(380px, calc(100% - 32px));
@@ -945,7 +907,6 @@ body {
     font-size: 20px;
 }
 
-/* A thin bar along the bottom shows how long until it closes */
 .toast-timer {
     position: absolute;
     left: 0;

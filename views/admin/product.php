@@ -1,10 +1,8 @@
 <?php
-// Staff list of every product, with search, filters and low-stock badges.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ProductController.php';
 require_staff(['Receptionist']);
 
-// Filters come from the search form (GET, so the page can be bookmarked)
 $search  = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '';
 $catId   = is_scalar($_GET['cat'] ?? null) ? (int) $_GET['cat'] : 0;
 $lowOnly = isset($_GET['low']);

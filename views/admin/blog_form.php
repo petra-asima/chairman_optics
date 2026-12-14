@@ -1,12 +1,10 @@
 <?php
-// Write or edit a blog post.
-//   blog_form.php        → a new post
-//   blog_form.php?id=N   → edit post N
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/BlogController.php';
 require_staff(['Optometrist']);
 
-$post   = isset($_GET['id']) ? (new BlogController())->getPost((int) $_GET['id']) : false;
+$blog = new BlogController();
+$post   = isset($_GET['id']) ? $blog->getPost((int) $_GET['id']) : false;
 $isEdit = $post !== false;
 if (isset($_GET['id']) && !$isEdit) {
     set_flash('error', 'That post no longer exists.');
@@ -16,6 +14,9 @@ if (isset($_GET['id']) && !$isEdit) {
 $errors = get_form_errors();
 $values = $_SESSION['old'] ?? ($post ?: []);
 $val    = fn(string $key): string => e($values[$key] ?? '');
+$currentImage = $isEdit ? BlogController::coverPath($post, true) : null;
+$currentVideo = $isEdit ? BlogController::videoPath($post, true) : null;
+$mediaAvailable = $blog->supportsMedia();
 
 $pageTitle = $isEdit ? 'Edit Post' : 'Write a Post';
 require __DIR__ . '/../layout/admin_header.php';
@@ -27,7 +28,7 @@ require __DIR__ . '/../layout/admin_header.php';
     <div class="alert alert-error" role="alert"><?= e($errors['form']) ?></div>
 <?php endif; ?>
 
-<form action="<?= url($isEdit ? 'actions/update_post_action.php' : 'actions/add_post_action.php') ?>" method="POST" novalidate class="admin-form blog-form">
+<form action="<?= url($isEdit ? 'actions/update_post_action.php?id=' . (int) $post['post_id'] : 'actions/add_post_action.php') ?>" method="POST" enctype="multipart/form-data" novalidate class="admin-form blog-form">
     <?= csrf_field() ?>
     <?php if ($isEdit): ?>
         <input type="hidden" name="post_id" value="<?= (int) $post['post_id'] ?>">
@@ -51,9 +52,33 @@ require __DIR__ . '/../layout/admin_header.php';
 
         <div class="form-group">
             <label for="post_body">Article <span class="required">*</span></label>
-            <textarea id="post_body" name="post_body" rows="16" maxlength="20000" required><?= $val('post_body') ?></textarea>
-            <p class="field-hint">Plain text. Leave an empty line between paragraphs. Links and formatting are not supported, to keep the site safe.</p>
+            <textarea id="post_body" name="post_body" rows="16" aria-describedby="post-body-hint" required><?= $val('post_body') ?></textarea>
+            <p class="field-hint" id="post-body-hint">Type or paste your article here. Paragraph breaks are kept, and formatting is pasted as plain text. The article can be up to 20,000 characters.</p>
             <?= field_error($errors, 'post_body') ?>
+        </div>
+
+        <div class="form-group">
+            <?php if ($mediaAvailable): ?>
+                <label for="post_media">Article image or video</label>
+            <?php endif; ?>
+            <?php if ($currentImage): ?>
+                <img class="blog-media-preview" src="<?= e(url($currentImage)) ?>" alt="Current article image">
+            <?php elseif ($currentVideo): ?>
+                <video class="blog-media-preview" src="<?= e(url($currentVideo)) ?>" controls preload="metadata" playsinline aria-label="Current article video"></video>
+            <?php endif; ?>
+            <?php if ($mediaAvailable): ?>
+                <input type="file" id="post_media" name="post_media" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-describedby="post-media-hint">
+                <p class="field-hint" id="post-media-hint">JPG, PNG or WebP up to 5 MB. MP4 or WebM up to 12 MB. A new upload replaces the current one.</p>
+            <?php else: ?>
+                <p class="field-hint">You can save the article now. Ask the administrator to import <code>database/update_blog_media.sql</code> to enable uploads.</p>
+            <?php endif; ?>
+            <?= field_error($errors, 'post_media') ?>
+            <?php if ($currentImage || $currentVideo): ?>
+                <label class="check-label">
+                    <input type="checkbox" name="remove_media" value="1" <?= ($values['remove_media'] ?? '') === '1' ? 'checked' : '' ?>>
+                    Remove current media
+                </label>
+            <?php endif; ?>
         </div>
 
         <div class="form-group">

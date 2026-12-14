@@ -1,8 +1,4 @@
 <?php
-// Services: eye exams, prescription glasses, lenses, children's eye care and repairs.
-// Prices come from the database: lens options from co_lens_options, and
-// services (such as the eye exam fee) from co_products where is_service = 1.
-// So when staff change a price in the back office, this page changes too.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/PrescriptionController.php';
@@ -18,7 +14,6 @@ require_once __DIR__ . '/../controllers/SettingsController.php';
 $videoId = SettingsController::youtubeId(setting('services_video'));
 require __DIR__ . '/layout/header.php';
 
-// A price, or a note when staff have not set one yet (0.00)
 $price = fn($amount): string => (float) $amount > 0 ? money($amount) : 'Ask in the shop';
 $serviceSummary = function (string $title, string $photo): void { ?>
     <summary class="service-tile-summary">
@@ -57,8 +52,6 @@ $serviceSummary = function (string $title, string $photo): void { ?>
                     <li>Your prescription, saved for ordering glasses</li>
                 </ul>
                 <?php if ($videoId !== ''): ?>
-                    <!-- The owner's video (Business Settings). youtube-nocookie.com does not set
-                         tracking cookies until the visitor presses play. -->
                     <div class="video-frame">
                         <iframe src="https://www.youtube-nocookie.com/embed/<?= e($videoId) ?>" title="Video: <?= e(SITE_NAME) ?>"
                                 loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
@@ -134,7 +127,6 @@ $serviceSummary = function (string $title, string $photo): void { ?>
     </div>
 
     <?php if (!empty($servicePrices)): ?>
-        <!-- The clinic's own price list, straight from the back office -->
         <section class="service-prices" aria-labelledby="services-prices-title">
             <h2 id="services-prices-title">Service prices</h2>
             <dl class="price-list">

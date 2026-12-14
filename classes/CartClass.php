@@ -1,14 +1,4 @@
 <?php
-// Model: all SQL for the co_cart table lives here.
-// Column names are kept from the shoppn lab: p_id (product), c_id
-// (customer) and ip_add. ip_add now holds a guest's random cart code
-// instead of their IP address (see cart_owner() in core.php).
-//
-// Every method takes an $owner array from cart_owner():
-//   ['customer_id' => 5,    'guest_key' => null]    a logged-in customer
-//   ['customer_id' => null, 'guest_key' => 'a1b2…'] a guest
-// The owner is always part of the WHERE, so nobody can change or
-// remove a row in someone else's cart, even by changing a cart_id.
 require_once __DIR__ . '/../core/db_class.php';
 
 class CartClass extends Database
@@ -62,7 +52,6 @@ class CartClass extends Database
         return $rows;
     }
 
-    /** Total number of items (adds up the quantities), for the header badge. */
     public function countItems(array $owner): int
     {
         [$where, $types, $params] = $this->ownerWhere($owner);
@@ -86,7 +75,6 @@ class CartClass extends Database
     {
         [$where, $types, $params] = $this->ownerWhere($owner);
 
-        // <=> is "equal, where NULL equals NULL"
         $stmt = $this->conn->prepare(
             'SELECT ct.cart_id, ct.qty FROM co_cart ct
              WHERE ' . $where . ' AND ct.p_id = ? AND ct.colour_id <=> ? AND ct.lens_type_id IS NULL'
@@ -165,15 +153,12 @@ class CartClass extends Database
         }
     }
 
-    /** Change the quantity of a line in this owner's cart. */
     public function updateQty(array $owner, int $cartId, int $qty): bool
     {
         [$where, $types, $params] = $this->ownerWhere($owner);
 
-        // "ct" is the table's short name, so the shared WHERE works here too
         $stmt = $this->conn->prepare('UPDATE co_cart ct SET ct.qty = ? WHERE ' . $where . ' AND ct.cart_id = ?');
 
-        // The values must be in the same order as the ? marks: qty, owner, cart_id
         $allTypes  = 'i' . $types . 'i';
         $allValues = array_merge([$qty], $params, [$cartId]);
         $stmt->bind_param($allTypes, ...$allValues);
@@ -182,7 +167,6 @@ class CartClass extends Database
         return $ok;
     }
 
-    /** Remove a line from this owner's cart. */
     public function removeItem(array $owner, int $cartId): bool
     {
         [$where, $types, $params] = $this->ownerWhere($owner);
@@ -196,7 +180,6 @@ class CartClass extends Database
         return $ok;
     }
 
-    /** Empty the whole cart (used after a successful order in Module 4c). */
     public function clearCart(array $owner): bool
     {
         [$where, $types, $params] = $this->ownerWhere($owner);
@@ -234,7 +217,6 @@ class CartClass extends Database
                                             $row['colour_id'] !== null ? (int) $row['colour_id'] : null);
 
                 if ($existing) {
-                    // Same product already in the account: add the quantities
                     $stmt = $this->conn->prepare('UPDATE co_cart SET qty = qty + ? WHERE cart_id = ?');
                     $stmt->bind_param('ii', $row['qty'], $existing['cart_id']);
                     $stmt->execute();
@@ -245,7 +227,6 @@ class CartClass extends Database
                     $stmt->execute();
                     $stmt->close();
                 } else {
-                    // New to the account: hand the line over to the customer
                     $stmt = $this->conn->prepare('UPDATE co_cart SET c_id = ?, ip_add = NULL WHERE cart_id = ?');
                     $stmt->bind_param('ii', $customerId, $row['cart_id']);
                     $stmt->execute();

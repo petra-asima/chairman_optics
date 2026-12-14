@@ -1,6 +1,4 @@
 <?php
-// A prescription as a small table: SPH, CYL, Axis and Add for each eye, then PD.
-// Set $rxTable (a row with re_sphere ... le_add and pd) before including this file.
 require_once __DIR__ . '/../../controllers/ExamController.php';
 ?>
 <table class="exam-grid exam-grid-read rx-table">

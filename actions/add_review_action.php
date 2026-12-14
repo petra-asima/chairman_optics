@@ -1,6 +1,4 @@
 <?php
-// The review form on a product page. Only logged-in customers who received
-// the product can send it; staff approve it before it is shown.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';

@@ -1,5 +1,4 @@
 <?php
-// Opens one database connection that every Model class shares.
 
 class Database
 {
@@ -11,7 +10,6 @@ class Database
         if (self::$sharedConn === null) {
             require_once __DIR__ . '/db_cred.php';
 
-            // Turn MySQL errors into exceptions so they can be caught
             mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
             try {

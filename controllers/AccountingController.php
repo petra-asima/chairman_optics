@@ -1,6 +1,4 @@
 <?php
-// Controller: payments received (this module), and later expenses,
-// debtors and profit-and-loss reports.
 require_once __DIR__ . '/../classes/AccountingClass.php';
 require_once __DIR__ . '/../classes/OrderClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
@@ -19,7 +17,6 @@ class AccountingController
         $this->audit      = new AuditClass();
     }
 
-    /** Is this a real date written as YYYY-MM-DD? */
     private function isValidDate(string $date): bool
     {
         $d = DateTime::createFromFormat('!Y-m-d', $date);
@@ -55,7 +52,6 @@ class AccountingController
         ];
     }
 
-    // Age groups for debts, in days: label => [from, to]
     public const AGE_GROUPS = [
         '0-30 days'    => [0, 30],
         '31-60 days'   => [31, 60],
@@ -63,7 +59,6 @@ class AccountingController
         'Over 90 days' => [91, PHP_INT_MAX],
     ];
 
-    /** The age group a debt of this many days belongs to. */
     public static function ageGroup(int $days): string
     {
         foreach (self::AGE_GROUPS as $label => [$from, $to]) {
@@ -83,7 +78,6 @@ class AccountingController
         $q    = mb_substr(trim((string) ($get['q'] ?? '')), 0, 100);
         $sort = ($get['sort'] ?? '') === 'largest' ? 'largest' : 'oldest';
 
-        // Phone numbers are saved as +233..., but staff usually type 024...
         $digits     = str_replace(' ', '', $q);
         $phoneForms = preg_match('/^0[0-9]{2,}$/', $digits) ? ['+233' . substr($digits, 1)] : [];
 
@@ -100,9 +94,7 @@ class AccountingController
                 'total' => $total, 'count' => count($debtors), 'groups' => $groups];
     }
 
-    // =================================================================
     // Reports: profit and loss (cash basis)
-    // =================================================================
 
     /**
      * The profit-and-loss page for one year (this year by default).
@@ -134,7 +126,6 @@ class AccountingController
                 'sales'     => $sales[$m] ?? 0.0,
                 'received'  => $received[$m] ?? 0.0,
                 'expenses'  => $expenses[$m] ?? 0.0,
-                // A month that has not started yet is shown, but greyed out
                 'is_future' => $year === $thisYear && $m > (int) date('n'),
             ];
             $row['profit'] = round($row['received'] - $row['expenses'], 2);
@@ -146,12 +137,11 @@ class AccountingController
             $months[] = $row;
         }
 
-        // Money still owed today (the Debtors total)
         $stillOwed = array_sum(array_column($this->accounting->getDebtors('', [], 'oldest'), 'balance'));
 
         return [
             'year'       => $year,
-            'years'      => range($thisYear, $firstYear), // newest first
+            'years'      => range($thisYear, $firstYear),
             'months'     => $months,
             'totals'     => $totals,
             'categories' => $this->accounting->expenseTotalsByCategory($year . '-01-01', $year . '-12-31'),
@@ -160,13 +150,8 @@ class AccountingController
         ];
     }
 
-    // =================================================================
     // Expenses
-    // =================================================================
 
-    // Spending categories, set by the Admin on Business Settings > Shop and
-    // orders. Expenses keep the category name they were saved with, so
-    // renaming or removing a category never changes old records.
     public static function expenseCategories(): array
     {
         return setting_lines('expense_categories');
@@ -187,7 +172,7 @@ class AccountingController
             $month = date('Y-m');
         }
         $from = $month . '-01';
-        $to   = date('Y-m-t', strtotime($from)); // "t" = last day of that month
+        $to   = date('Y-m-t', strtotime($from));
 
         $category = (string) ($get['category'] ?? '');
         if (!in_array($category, self::expenseCategories(), true)) {
@@ -232,7 +217,6 @@ class AccountingController
             $errors['amount'] = 'Enter the amount in cedis, for example 350 or 350.50.';
         }
 
-        // The receipt is optional, but if one is chosen it must be a real PDF/JPG/PNG
         $hasFile = ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
         $fileExt = null;
         if ($hasFile) {
@@ -253,11 +237,11 @@ class AccountingController
             return ['success' => false, 'errors' => $errors];
         }
 
-        // Save the receipt under a random name inside uploads/ (blocked from direct access)
         $savedName = null;
         if ($hasFile) {
             $savedName = 'expense_' . bin2hex(random_bytes(8)) . '.' . $fileExt;
-            if (!move_uploaded_file($file['tmp_name'], self::RECEIPT_FOLDER . $savedName)) {
+            require_once __DIR__ . '/../core/upload_storage.php';
+            if (!store_uploaded_file($file['tmp_name'], self::RECEIPT_FOLDER, $savedName)) {
                 log_error('Could not save expense receipt. Check permissions on uploads/expense_receipts/.');
                 return ['success' => false, 'errors' => ['receipt' => "We couldn't save the receipt. Please tell the Admin."]];
             }
@@ -268,7 +252,7 @@ class AccountingController
                                                 $data['expense_date'], $savedName, $staffId);
         if ($newId === false) {
             if ($savedName !== null) {
-                unlink(self::RECEIPT_FOLDER . $savedName); // no file without a record
+                unlink(self::RECEIPT_FOLDER . $savedName);
             }
             return ['success' => false, 'errors' => ['form' => "We couldn't save the expense. Please try again."]];
         }
@@ -281,9 +265,6 @@ class AccountingController
                 'message' => money($amount) . ' for "' . $data['description'] . '" recorded.'];
     }
 
-    /**
-     * Delete a wrong expense. Its details are kept in the audit trail.
-     */
     public function deleteExpense(int $expenseId, int $staffId): array
     {
         $expense = $this->accounting->getExpense($expenseId);
@@ -298,7 +279,6 @@ class AccountingController
             }
         }
 
-        // The full details go in the audit trail, so a deletion can always be traced
         $this->audit->log($staffId, 'DELETE',
             'Deleted expense of ' . money($expense['amount']) . ' dated ' . $expense['expense_date']
             . ' (' . $expense['expense_category'] . '): ' . $expense['description'],

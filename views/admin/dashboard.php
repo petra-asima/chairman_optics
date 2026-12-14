@@ -1,6 +1,4 @@
 <?php
-// Back-office home page. Every staff role can open it.
-// It shows today's figures for the sections this role works in.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/DashboardController.php';
 require_staff();
@@ -11,9 +9,6 @@ $figures    = $controller->getDashboard();
 $pageTitle = 'Dashboard';
 require __DIR__ . '/../layout/admin_header.php';
 
-// Link a figure to its section only once that section's page is built.
-// A section counts as built when its menu item is ready. $href lets a
-// tile go to another page in that section (e.g. stock.php in Products).
 $readyPages = [];
 foreach ($menu as $item) {
     if ($item['ready']) {
@@ -50,7 +45,6 @@ $linkIfReady = function (string $menuPage, string $text, string $href = '') use 
     <?php endif; ?>
 <?php endif; ?>
 
-<!-- ---------- Today's figures (only the ones this role uses) ---------- -->
 <div class="stat-tiles">
 
     <?php if ($figures['sales'] !== null): ?>
@@ -155,7 +149,6 @@ $linkIfReady = function (string $menuPage, string $text, string $href = '') use 
             <details class="stat-details">
                 <summary>Stock status</summary>
                 <?php if ($lowCount > 0): ?>
-                    <!-- A status is shown with an icon and words, never colour alone -->
                     <p class="stat-note stat-warning">
                         <span class="material-symbols-outlined" aria-hidden="true">warning</span>
                         Product(s) need restocking
@@ -175,7 +168,6 @@ $linkIfReady = function (string $menuPage, string $text, string $href = '') use 
     <div class="dashboard-panels">
 
         <?php if ($figures['best_sellers'] !== null): ?>
-            <!-- ---------- Best sellers: ranked bars, largest first ---------- -->
             <section class="admin-panel">
                 <h2>Best sellers <small class="muted">last <?= DashboardController::BEST_SELLER_DAYS ?> days</small></h2>
 
@@ -183,7 +175,6 @@ $linkIfReady = function (string $menuPage, string $text, string $href = '') use 
                     <p class="admin-empty">No products sold in the last <?= DashboardController::BEST_SELLER_DAYS ?> days yet.</p>
                 <?php else: ?>
                     <?php
-                    // Each bar's length is its quantity compared with the top seller
                     $topQty = (int) $figures['best_sellers'][0]['qty_sold'];
                     ?>
                     <ol class="rank-list">
@@ -207,7 +198,6 @@ $linkIfReady = function (string $menuPage, string $text, string $href = '') use 
         <?php endif; ?>
 
         <?php if ($figures['low_stock'] !== null): ?>
-            <!-- ---------- The lowest five products ---------- -->
             <section class="admin-panel">
                 <h2>Restock soon</h2>
 

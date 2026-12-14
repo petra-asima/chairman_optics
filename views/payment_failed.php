@@ -1,6 +1,4 @@
 <?php
-// Shown when a payment was not completed or could not be confirmed.
-// The reason is in the flash message set by actions/payment_success.php.
 require_once __DIR__ . '/../core/core.php';
 
 $pageTitle = 'Payment not completed';

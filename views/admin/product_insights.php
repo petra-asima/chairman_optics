@@ -1,8 +1,4 @@
 <?php
-// Product Insights: what customers look at, save and buy (last 30 days).
-// Helps decide what to stock, promote or improve:
-//   "Viewed often, not bought" may need a better price, photo or description.
-// Uses the same ranked-bar style as the dashboard's best sellers.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ShopFeatureController.php';
 require_staff(['Receptionist']);
@@ -13,7 +9,6 @@ $pageTitle = 'Products and Stock';
 require __DIR__ . '/../layout/admin_header.php';
 require __DIR__ . '/../layout/product_tabs.php';
 
-// One ranked-bar list: $items, the value key, and the words after the number
 $bars = function (array $items, string $key, string $unit): void {
     if (empty($items)) {
         echo '<p class="admin-empty">Nothing yet.</p>';

@@ -1,5 +1,4 @@
 <?php
-// Add, rename and delete frame and lens brands.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ProductController.php';
 require_staff(['Receptionist']);
@@ -14,7 +13,6 @@ require __DIR__ . '/../layout/product_tabs.php';
 
 <div class="admin-split">
 
-    <!-- Add a brand -->
     <section class="admin-panel">
         <h2>Add a brand</h2>
         <form action="<?= url('actions/add_brand_action.php') ?>" method="POST" novalidate>
@@ -29,7 +27,6 @@ require __DIR__ . '/../layout/product_tabs.php';
         </form>
     </section>
 
-    <!-- All brands -->
     <section class="admin-panel">
         <h2>All brands</h2>
 
@@ -49,7 +46,6 @@ require __DIR__ . '/../layout/product_tabs.php';
                         <?php foreach ($brands as $brand): ?>
                             <tr>
                                 <td>
-                                    <!-- Rename: change the name and press Save -->
                                     <form action="<?= url('actions/update_brand_action.php') ?>" method="POST" class="inline-form">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="brand_id" value="<?= (int) $brand['brand_id'] ?>">

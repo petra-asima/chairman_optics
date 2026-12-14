@@ -1,5 +1,4 @@
 <?php
-// Handles the "Remove" button on each line of the cart page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 

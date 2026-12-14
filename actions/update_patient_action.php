@@ -1,11 +1,9 @@
 <?php
-// Handles the "Edit patient" form (views/admin/patient_form.php?id=N).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PatientController.php';
 
 require_post('views/admin/patients.php');
 
-// Receptionists and Optometrists (and the Admin) work with patients
 require_staff(['Receptionist', 'Optometrist']);
 
 $patientId = (int) ($_POST['patient_id'] ?? 0);

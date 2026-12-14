@@ -1,18 +1,13 @@
 <?php
-// Records a payment on an existing order: a deposit balance, or money
-// owed by a debtor. Used by views/admin/record_payment.php.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AccountingController.php';
 
 require_post('views/admin/payments.php');
 
-// The front desk and the Accountant (and the Admin) receive payments
 require_staff(['Receptionist', 'Accountant']);
 
 $orderId  = (int) ($_POST['order_id'] ?? 0);
 
-// Return to Debtors or Payments, whichever the person came from.
-// Only these two pages are allowed, so the form cannot send people elsewhere.
 $from     = ($_POST['from'] ?? '') === 'debtors' ? 'debtors' : 'payments';
 $formPage = 'views/admin/record_payment.php?order_id=' . $orderId . '&from=' . $from;
 

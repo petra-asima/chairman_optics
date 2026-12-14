@@ -1,16 +1,14 @@
 <?php
-// The fonts and stylesheets every page uses (included by the three headers).
-// The order matters: when two rules are equal, the one loaded last wins.
 $stylesheets = [
-    'base',          // colours, buttons, forms, messages, header and footer
-    'staff',         // staff area: layout, tables, forms, dashboard
-    'shop',          // shop, cart and checkout
-    'clinic',        // orders, patients, appointments, exams, sales, reports
-    'account',       // customer account, order tracking, prescription glasses
-    'public',        // home, services, about, blog, contact
-    'accessibility', // usability, accessibility and message notices
-    'features',      // reviews, wishlist, compare, product page, chatbot
-    'spacing',       // sizes and spacing of the customer pages
+    'base',
+    'staff',
+    'shop',
+    'clinic',
+    'account',
+    'public',
+    'accessibility',
+    'features',
+    'spacing',
 ];
 ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">

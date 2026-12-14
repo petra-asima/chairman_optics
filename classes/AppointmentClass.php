@@ -1,18 +1,10 @@
 <?php
-// Model: all SQL for the co_appointments table lives here.
-// An online booking has a customer_id. A front-desk booking has a
-// patient_id. Reception links an online booking to a patient folder
-// when the person arrives.
 require_once __DIR__ . '/../core/db_class.php';
 
 class AppointmentClass extends Database
 {
-    // Bookings that hold a place in a time slot. Cancelled and No-show
-    // appointments free the slot again.
     private const ACTIVE_STATUSES = "('Booked', 'Confirmed', 'Completed')";
 
-    // Columns used by the day view and the customer's list. The person's
-    // name comes from the patient folder if linked, else from the online account.
     private const LIST_COLUMNS =
         "a.appointment_id, a.customer_id, a.patient_id, a.optometrist_id,
          a.appointment_date, a.appointment_time, a.reason, a.access_needs, a.booked_via,
@@ -90,7 +82,6 @@ class AppointmentClass extends Database
             );
             $access    = $a['access_needs'] ?? null;
             $visitType = $a['visit_type'] ?? 'In person';
-            // How to send the confirmation and reminder (both, unless chosen otherwise)
             $byEmail    = (int) ($a['notify_email'] ?? 1);
             $byWhatsapp = (int) ($a['notify_whatsapp'] ?? 1);
             $stmt->bind_param(
@@ -112,7 +103,6 @@ class AppointmentClass extends Database
         }
     }
 
-    /** Every appointment on one day, in time order. */
     public function getDay(string $date): array
     {
         $stmt = $this->conn->prepare(
@@ -161,7 +151,6 @@ class AppointmentClass extends Database
         return $row ?: false;
     }
 
-    /** A customer's own appointments, newest first. */
     public function getCustomerAppointments(int $customerId): array
     {
         $stmt = $this->conn->prepare(
@@ -176,7 +165,6 @@ class AppointmentClass extends Database
         return $rows;
     }
 
-    /** How many upcoming Booked or Confirmed appointments a customer has. */
     public function countUpcomingForCustomer(int $customerId): int
     {
         $stmt = $this->conn->prepare(
@@ -191,7 +179,6 @@ class AppointmentClass extends Database
         return $total;
     }
 
-    /** Save the front desk's changes: status, optometrist, patient folder, notes. */
     public function updateAppointment(int $appointmentId, string $status, ?int $optometristId,
                                       ?int $patientId, ?string $notes, ?string $meetingLink = null): bool
     {
@@ -211,11 +198,6 @@ class AppointmentClass extends Database
         }
     }
 
-    /**
-     * A customer cancels their own booking. The WHERE checks the owner and
-     * that it is still Booked or Confirmed, so nobody can cancel someone
-     * else's appointment by changing the id.
-     */
     public function cancelByCustomer(int $appointmentId, int $customerId): bool
     {
         $stmt = $this->conn->prepare(

@@ -1,5 +1,4 @@
 <?php
-// Controller: validates customer data, then calls the CustomerClass model.
 require_once __DIR__ . '/../classes/CustomerClass.php';
 require_once __DIR__ . '/../classes/StaffClass.php';
 
@@ -76,9 +75,7 @@ class CustomerController
         return $errors;
     }
 
-    // =================================================================
     // My account: edit details, change password, delete account
-    // =================================================================
 
     /**
      * Update the customer's own details.
@@ -118,9 +115,6 @@ class CustomerController
                 'message' => 'Your details have been saved.'];
     }
 
-    /**
-     * Change the password: the current one must be right, and the new one strong.
-     */
     public function changePassword(int $customerId, string $currentPass, string $newPass, string $confirm): array
     {
         $errors = [];
@@ -150,10 +144,6 @@ class CustomerController
         return ['success' => true, 'message' => 'Your password has been changed. Other devices have been logged out.'];
     }
 
-    /**
-     * Delete the customer's account after checking their password and that
-     * they typed DELETE. Not allowed while an order is still in progress.
-     */
     public function deleteAccount(int $customerId, string $password, string $typed): array
     {
         $errors = [];
@@ -178,7 +168,6 @@ class CustomerController
             return ['success' => false, 'errors' => ['form' => "We couldn't delete your account. Please try again."]];
         }
 
-        // Recorded without a staff member: the customer did this themselves
         require_once __DIR__ . '/../classes/AuditClass.php';
         (new AuditClass())->log(null, 'ACCOUNT_DELETED', 'Customer #' . $customerId . ' deleted their own online account',
                                 'co_customer', $customerId);
@@ -186,7 +175,6 @@ class CustomerController
         return ['success' => true, 'message' => 'Your account has been deleted. Thank you for shopping with us.'];
     }
 
-    /** How many orders are still in progress (shown on the delete page). */
     public function countOpenOrders(int $customerId): int
     {
         return $this->customer->countOpenOrders($customerId);
@@ -203,13 +191,11 @@ class CustomerController
             return ['success' => false, 'errors' => $errors];
         }
 
-        // Everybody logs in on one page, so a staff email cannot be a customer too
         if ($this->emailExists($data['email']) || (new StaffClass())->emailExists($data['email'])) {
             return ['success' => false,
                     'errors'  => ['email' => 'An account with this email already exists. Please log in.']];
         }
 
-        // Save every phone number the same way: 0241234567 becomes +233241234567
         $contact = preg_replace('/^0/', '+233', $data['contact']);
         $hash    = password_hash($data['password'], PASSWORD_DEFAULT);
 
@@ -240,13 +226,11 @@ class CustomerController
         return $customer;
     }
 
-    /** Is this email already a customer account? */
     public function emailExists(string $email): bool
     {
         return $this->customer->emailExists($email);
     }
 
-    /** One customer's details, or false. */
     public function getCustomerById(int $id)
     {
         return $this->customer->getCustomerById($id);

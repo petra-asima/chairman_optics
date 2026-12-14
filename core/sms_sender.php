@@ -1,28 +1,15 @@
 <?php
-// Sends one SMS. Settings come from core/sms_keys.php (see core/sms_keys.sample.php).
-//
-// There is no free SMS gateway for real Ghanaian phones: every gateway (Arkesel,
-// Hubtel, mNotify ...) charges per message. So there are three modes:
-//   'none'           - free. Nothing is sent automatically; the message waits on
-//                      the Messages page with WhatsApp and SMS buttons for staff.
-//   'africastalking' - free TEST mode. Messages go through the Africa's Talking
-//                      Sandbox and appear on its online phone simulator, not on
-//                      real phones. Like Paystack test keys, it proves the
-//                      automatic sending works without spending money.
-//   'arkesel'        - sent automatically to real phones through Arkesel (paid credit).
-// No extra library is needed: each gateway is one HTTPS request with curl.
+// SMS can run in manual, sandbox, or live provider mode.
 
 if (is_file(__DIR__ . '/sms_keys.php')) {
     require_once __DIR__ . '/sms_keys.php';
 }
 
-/** True if a key is still the [placeholder] from the sample file. */
 function sms_key_missing(string $constant): bool
 {
     return !defined($constant) || constant($constant) === '' || strpos(constant($constant), '[') === 0;
 }
 
-/** Which SMS mode is in use: 'arkesel', 'africastalking' or 'none'. */
 function sms_provider(): string
 {
     $mode = defined('SMS_PROVIDER') ? SMS_PROVIDER : 'none';
@@ -39,10 +26,6 @@ function sms_provider(): string
     return 'none';
 }
 
-/**
- * A Ghana number in international form without the plus: +233241234567 or
- * 0241234567 become 233241234567. Returns '' if it is not a Ghana mobile number.
- */
 function sms_number(string $phone): string
 {
     $digits = preg_replace('/\D/', '', $phone);
@@ -89,16 +72,11 @@ function sms_post(string $url, string $body, array $headers): array
         CURLOPT_TIMEOUT        => 15,
     ]);
     $reply = curl_exec($ch);
-    // (curl_close is not needed: the handle is freed automatically, and it is deprecated in PHP 8.5)
     return [$reply, curl_getinfo($ch, CURLINFO_HTTP_CODE), curl_error($ch)];
 }
 
-/** Arkesel SMS API v2 (paid, real phones). */
 function sms_send_arkesel(string $number, string $message): array
 {
-    // [Confirm the address against the API page in your Arkesel dashboard
-    // before going live.] If Arkesel changes it, set ARKESEL_URL in
-    // core/sms_keys.php instead of editing this file.
     $url = defined('ARKESEL_URL') ? ARKESEL_URL : 'https://sms.arkesel.com/api/v2/sms/send';
     [$body, $code, $error] = sms_post(
         $url,
@@ -122,13 +100,10 @@ function sms_send_arkesel(string $number, string $message): array
 /** Africa's Talking Sandbox (free test mode: messages show on the online simulator). */
 function sms_send_africastalking(string $number, string $message): array
 {
-    // [Confirm the address against the SMS page of the Africa's Talking
-    // documentation.] It can be changed with AFRICASTALKING_URL in core/sms_keys.php.
     $url = defined('AFRICASTALKING_URL') ? AFRICASTALKING_URL
          : 'https://api.sandbox.africastalking.com/version1/messaging';
     [$body, $code, $error] = sms_post(
         $url,
-        // Africa's Talking takes an ordinary form post, not JSON
         http_build_query(['username' => AFRICASTALKING_USERNAME, 'to' => '+' . $number, 'message' => $message]),
         ['apiKey: ' . AFRICASTALKING_API_KEY, 'Content-Type: application/x-www-form-urlencoded', 'Accept: application/json']
     );
@@ -138,9 +113,6 @@ function sms_send_africastalking(string $number, string $message): array
         return ['status' => 'Failed', 'response' => "Could not reach Africa's Talking: " . $error];
     }
 
-    // A good reply is HTTP 201 with the recipient's statusCode 100 (processed),
-    // 101 (sent) or 102 (queued). Anything else (for example 403 for an
-    // invalid number) counts as failed.
     $reply  = json_decode($body, true);
     $status = $reply['SMSMessageData']['Recipients'][0]['statusCode'] ?? 0;
     $ok     = $code === 201 && in_array((int) $status, [100, 101, 102], true);

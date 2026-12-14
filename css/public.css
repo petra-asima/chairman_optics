@@ -1,8 +1,5 @@
-/* =====================================================================
-   PUBLIC PAGES: home, services, about, blog, contact
-   ===================================================================== */
+/* PUBLIC PAGES: home, services, about, blog, contact */
 
-/* Outlined button for the customer site (the admin has its own .btn-outline) */
 .btn-outline-site {
     background: transparent;
     color: var(--blue);
@@ -14,9 +11,8 @@
     color: var(--white);
 }
 
-/* ---------- Home: hero ---------- */
+/* Home: hero */
 
-/* Icon + label, then the value underneath (About and Contact) */
 .home-card-facts {
     margin: 20px 0 0;
 }
@@ -38,7 +34,7 @@
     margin: 2px 0 14px 25px;
 }
 
-/* ---------- Home: sections ---------- */
+/* Home: sections */
 .home-section {
     padding: 64px 0;
 }
@@ -78,14 +74,11 @@
     border-color: #D6E7F0;
 }
 
-/* Service cards (home page and About) */
 .service-cards {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    /* As many cards as fit (five on a wide screen); they wrap when the
-       window is narrower or the text is enlarged, so nothing overflows */
     grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
     gap: 16px;
 }
@@ -123,7 +116,6 @@ a.service-card:hover {
     flex-grow: 1;
 }
 
-/* Testimonials */
 .testimonial-cards {
     list-style: none;
     margin: 0;
@@ -229,7 +221,6 @@ a.service-card:hover {
     display: none;
 }
 
-/* A plus sign that turns into a minus when the answer is open */
 .faq-list summary::after {
     content: '+';
     font-size: 22px;
@@ -245,7 +236,6 @@ a.service-card:hover {
     margin: 0 0 16px;
 }
 
-/* Closing band */
 .home-cta {
     background: var(--blue);
     color: var(--white);
@@ -269,7 +259,7 @@ a.service-card:hover {
     color: #DCEEF5;
 }
 
-/* ---------- Blog ---------- */
+/* Blog */
 .blog-masthead {
     background: var(--light-blue);
     padding-block: clamp(2.25rem, 5vw, 4.5rem);
@@ -526,7 +516,7 @@ a.service-card:hover {
     line-height: 1.6;
 }
 
-/* ---------- Services ---------- */
+/* Services */
 .services-banner {
     padding-block: clamp(2.5rem, 5.8vw, 5.25rem);
     text-align: center;
@@ -800,7 +790,7 @@ a.service-card:hover {
     white-space: nowrap;
 }
 
-/* ---------- About ---------- */
+/* About */
 .about-page {
     padding-top: 40px;
     padding-bottom: 60px;
@@ -868,7 +858,7 @@ a.service-card:hover {
     margin-left: 8px;
 }
 
-/* ---------- Contact ---------- */
+/* Contact */
 .contact-page {
     display: grid;
     grid-template-columns: 1fr 1.5fr;
@@ -884,10 +874,9 @@ a.service-card:hover {
 }
 
 .contact-hint {
-    margin: -12px 0 22px;  /* close to the phone and email boxes it explains, away from the next question */
+    margin: -12px 0 22px;
 }
 
-/* The spam trap is moved off the screen, not just hidden, so robots still see it */
 .contact-trap {
     position: absolute;
     left: -9999px;
@@ -896,7 +885,7 @@ a.service-card:hover {
     overflow: hidden;
 }
 
-/* ---------- Admin: Website Enquiries ---------- */
+/* Admin: Website Enquiries */
 .enquiry-list {
     list-style: none;
     margin: 0;
@@ -926,7 +915,7 @@ a.service-card:hover {
     border-radius: 8px;
 }
 
-/* ---------- Tablets and phones ---------- */
+/* Tablets and phones */
 @media (max-width: 1000px) {
     .service-cards {
         grid-template-columns: repeat(3, 1fr);
@@ -970,7 +959,6 @@ a.service-card:hover {
     }
 }
 
-/* Message boxes on the public site match the other fields */
 .contact-form textarea {
     padding: 12px 14px;
     border: 1.5px solid var(--cyan);
@@ -986,9 +974,6 @@ a.service-card:hover {
     box-shadow: 0 0 0 3px rgba(128, 199, 217, 0.45);
 }
 
-/* =====================================================================
-   BUSINESS SETTINGS (views/admin/settings.php) and the parts they fill in
-   ===================================================================== */
 
 .settings-form {
     max-width: 760px;
@@ -1033,7 +1018,6 @@ a.service-card:hover {
     margin-top: 14px;
 }
 
-/* About page: the owner's photo, and the story on its own when there is no photo */
 .about-photo {
     width: 100%;
     max-height: 380px;
@@ -1069,7 +1053,6 @@ a.service-card:hover {
     margin: 0 1.2rem 1.25rem;
 }
 
-/* Social links in the footer */
 .footer-social {
     display: flex;
     flex-wrap: wrap;
@@ -1092,7 +1075,6 @@ a.service-card:hover {
     color: var(--navy);
 }
 
-/* Time and web-address boxes look like every other field */
 input[type="time"],
 input[type="url"] {
     width: 100%;
@@ -1107,4 +1089,21 @@ input[type="url"] {
 
 .settings-days + .field-hint {
     margin-bottom: 4px;
+}
+.blog-media-preview {
+    display: block;
+    width: auto;
+    max-width: min(100%, 360px);
+    max-height: 240px;
+    margin-bottom: 12px;
+    border-radius: var(--radius);
+}
+
+.blog-article-video {
+    display: block;
+    width: 100%;
+    max-height: 540px;
+    margin-bottom: 24px;
+    border-radius: var(--radius);
+    background: var(--navy);
 }

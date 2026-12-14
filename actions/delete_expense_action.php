@@ -1,6 +1,4 @@
 <?php
-// Handles the "Delete" button on views/admin/expenses.php.
-// The deleted expense's details are kept in the audit trail.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AccountingController.php';
 

@@ -1,6 +1,4 @@
 <?php
-// Blog Posts: every article, drafts too, with Edit and Delete.
-// Visitors only ever see published posts (views/blog.php).
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/BlogController.php';
 require_staff(['Optometrist']);

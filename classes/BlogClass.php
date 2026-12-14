@@ -1,12 +1,31 @@
 <?php
-// Model: all SQL for co_blog_posts (the public Blog's articles).
 require_once __DIR__ . '/../core/db_class.php';
 
 class BlogClass extends Database
 {
-    // =================================================================
+    private ?bool $mediaAvailable = null;
+
+    public function supportsMedia(): bool
+    {
+        if ($this->mediaAvailable === null) {
+            $result = $this->conn->query(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE()
+                   AND ((TABLE_NAME = 'co_blog_posts' AND COLUMN_NAME = 'post_image')
+                     OR (TABLE_NAME = 'co_blog_media' AND COLUMN_NAME IN ('post_id', 'media_type', 'media_data')))"
+            );
+            $this->mediaAvailable = (int) $result->fetch_row()[0] === 4;
+        }
+        return $this->mediaAvailable;
+    }
+
+    public function maxMediaBytes(): int
+    {
+        $packetSize = (int) $this->conn->query('SELECT @@max_allowed_packet')->fetch_row()[0];
+        return max(0, $packetSize - 1024);
+    }
+
     // Public pages: published posts only
-    // =================================================================
 
     /** Published posts, newest first. @param int $limit 0 = all */
     public function getPublishedPosts(int $limit = 0): array
@@ -45,11 +64,8 @@ class BlogClass extends Database
         return $row ?: false;
     }
 
-    // =================================================================
     // Staff: writing and editing posts
-    // =================================================================
 
-    /** Every post, drafts too, newest first. */
     public function getAllPosts(): array
     {
         $result = $this->conn->query(
@@ -63,10 +79,10 @@ class BlogClass extends Database
     }
 
     /** @return int|false the new post_id */
-    public function addPost(string $title, string $summary, string $body, int $published, int $authorId)
+    public function addPost(string $title, string $summary, string $body, int $published, int $authorId, ?array $media)
     {
+        $this->conn->begin_transaction();
         try {
-            // published_at is set the first time a post is published
             $stmt = $this->conn->prepare(
                 'INSERT INTO co_blog_posts (post_title, post_summary, post_body, is_published, author_id, published_at)
                  VALUES (?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL))'
@@ -75,17 +91,22 @@ class BlogClass extends Database
             $stmt->execute();
             $newId = $stmt->insert_id;
             $stmt->close();
+            if ($media !== null) {
+                $this->saveMedia($newId, $media);
+            }
+            $this->conn->commit();
             return $newId;
         } catch (mysqli_sql_exception $ex) {
+            $this->conn->rollback();
             log_error('addPost failed: ' . $ex->getMessage());
             return false;
         }
     }
 
-    public function updatePost(int $postId, string $title, string $summary, string $body, int $published): bool
+    public function updatePost(int $postId, string $title, string $summary, string $body, int $published, ?array $media, bool $removeMedia): bool
     {
+        $this->conn->begin_transaction();
         try {
-            // Keep the first publishing date; set it if this is the first time
             $stmt = $this->conn->prepare(
                 'UPDATE co_blog_posts
                  SET post_title = ?, post_summary = ?, post_body = ?, is_published = ?,
@@ -93,13 +114,63 @@ class BlogClass extends Database
                  WHERE post_id = ?'
             );
             $stmt->bind_param('sssiii', $title, $summary, $body, $published, $published, $postId);
-            $ok = $stmt->execute();
+            $stmt->execute();
             $stmt->close();
-            return $ok;
+            if ($media !== null) {
+                $this->saveMedia($postId, $media);
+            } elseif ($removeMedia) {
+                $this->setMediaMarker($postId, null);
+                if ($this->supportsMedia()) {
+                    $stmt = $this->conn->prepare('DELETE FROM co_blog_media WHERE post_id = ?');
+                    $stmt->bind_param('i', $postId);
+                    $stmt->execute();
+                    $stmt->close();
+                }
+            }
+            $this->conn->commit();
+            return true;
         } catch (mysqli_sql_exception $ex) {
+            $this->conn->rollback();
             log_error('updatePost failed: ' . $ex->getMessage());
             return false;
         }
+    }
+
+    private function saveMedia(int $postId, array $media): void
+    {
+        $stmt = $this->conn->prepare(
+            'INSERT INTO co_blog_media (post_id, media_type, media_data) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE media_type = VALUES(media_type), media_data = VALUES(media_data)'
+        );
+        $stmt->bind_param('iss', $postId, $media['type'], $media['data']);
+        $stmt->execute();
+        $stmt->close();
+        $this->setMediaMarker($postId, $media['marker']);
+    }
+
+    private function setMediaMarker(int $postId, ?string $marker): void
+    {
+        $stmt = $this->conn->prepare('UPDATE co_blog_posts SET post_image = ? WHERE post_id = ?');
+        $stmt->bind_param('si', $marker, $postId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    public function getMedia(int $postId, bool $publishedOnly): ?array
+    {
+        if (!$this->supportsMedia()) {
+            return null;
+        }
+        $stmt = $this->conn->prepare(
+            'SELECT m.media_type, m.media_data
+             FROM co_blog_media m JOIN co_blog_posts p ON p.post_id = m.post_id
+             WHERE m.post_id = ?' . ($publishedOnly ? ' AND p.is_published = 1' : '')
+        );
+        $stmt->bind_param('i', $postId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $row ?: null;
     }
 
     public function deletePost(int $postId): bool

@@ -15,8 +15,12 @@ Built with plain PHP (MVC), MySQL, HTML, CSS and JavaScript. No framework.
    (the folder name must match `BASE_URL` in `core/core.php`).
 2. In phpMyAdmin, create a database called `chairmanoptics`.
 3. Import `database/chairmanoptics.sql`. It creates every table.
-4. Optional: import `database/catalogue_products.sql` for products, and
-   `database/seed_demo_records.sql` for made-up patients and sales.
+4. For a demo site, import `database/sample_products.sql` then
+   `database/catalogue_products.sql` if the shop needs sample products.
+   Import `database/seed_public_content.sql` for starter articles and
+   `database/seed_demo_records.sql` for fictional staff, clinic, lab,
+   accounting, and review records. Demo staff can be enabled from Staff
+   Accounts after a test password is assigned. Use these records in a demo database.
 5. In `core/`, copy `db_cred.sample.php` to `db_cred.php` and fill in your
    database details. Do the same for `paystack_keys`, `mail_keys` and `sms_keys`
    if you need payments, emails or SMS.
@@ -25,6 +29,13 @@ Built with plain PHP (MVC), MySQL, HTML, CSS and JavaScript. No framework.
 
 The `database/update_*.sql` files are only for a database made from an older
 version. A new install does not need them.
+
+On an existing installation, import `database/update_blog_media.sql`
+to enable article uploads. Configure PHP to accept uploads up to 12 MB and
+allow a slightly larger POST body for the article text.
+
+After updating an existing installation that used the chatbot, import
+`database/update_remove_chatbot.sql` to remove its saved answers and questions.
 
 ## Folders
 

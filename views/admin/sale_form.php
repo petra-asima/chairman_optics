@@ -1,10 +1,4 @@
 <?php
-// In-store sale at the counter.
-// Step 1 (optional): enter the patient's folder number, so their
-// prescriptions can be used for lenses. Leave it empty for a walk-in.
-// Step 2: choose the products, then record what the customer pays now.
-// The total shown while typing is only a preview; the server works out
-// the real total from the database.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
 require_once __DIR__ . '/../../controllers/ExamController.php';
@@ -17,10 +11,8 @@ $folder     = strtoupper(trim($old['folder_no'] ?? ($_GET['folder'] ?? '')));
 $form       = $controller->getSaleFormData($folder);
 $patient    = $form['patient'];
 
-// The value a sale line had before the form came back with errors
 $lineValue = fn(int $n, string $key, string $default = ''): string => (string) ($old['lines'][$n][$key] ?? $default);
 
-// A short label for a prescription, e.g. "12 Nov 2026: RE -1.25 / -0.50 x 180, LE Plano / -0.75 x 90"
 $rxLabel = function (array $rx): string {
     $eye = function (string $e) use ($rx): string {
         $text = ExamController::formatPower($rx[$e . '_sphere'], true);
@@ -42,7 +34,6 @@ require __DIR__ . '/../layout/admin_header.php';
     <div class="alert alert-error" role="alert"><?= e($errors['form']) ?></div>
 <?php endif; ?>
 
-<!-- Step 1: who is buying -->
 <form method="GET" action="" class="admin-panel sale-who">
     <h2>1. Customer</h2>
     <div class="sale-who-row">
@@ -66,7 +57,6 @@ require __DIR__ . '/../layout/admin_header.php';
     <?= field_error($errors, 'folder_no') ?>
 </form>
 
-<!-- Step 2: what is being bought, and the payment -->
 <form action="<?= url('actions/add_sale_action.php') ?>" method="POST" id="sale-form" novalidate>
     <?= csrf_field() ?>
     <input type="hidden" name="folder_no" value="<?= $patient ? e($patient['folder_no']) : '' ?>">

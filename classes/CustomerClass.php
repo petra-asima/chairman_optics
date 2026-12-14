@@ -1,7 +1,4 @@
 <?php
-// Model: all SQL for the co_customer table lives here.
-// All Chairman Optics tables start with co_ so they can share a
-// database with other projects without name clashes.
 require_once __DIR__ . '/../core/db_class.php';
 
 class CustomerClass extends Database
@@ -92,7 +89,6 @@ class CustomerClass extends Database
         return $row ?: false;
     }
 
-    /** Is this email used by a DIFFERENT customer? (for changing email) */
     public function emailUsedByOther(string $email, int $customerId): bool
     {
         $stmt = $this->conn->prepare('SELECT customer_id FROM co_customer WHERE customer_email = ? AND customer_id <> ?');
@@ -115,7 +111,6 @@ class CustomerClass extends Database
         return $row ? $row['customer_pass'] : false;
     }
 
-    /** Update a customer's own details (not the password). */
     public function updateCustomer(int $customerId, string $fname, string $lname, string $gender,
                                    string $email, string $contact): bool
     {
@@ -135,7 +130,6 @@ class CustomerClass extends Database
         }
     }
 
-    /** Save a new password. $hash must already be made with password_hash(). */
     public function changePassword(int $customerId, string $hash): bool
     {
         $stmt = $this->conn->prepare('UPDATE co_customer SET customer_pass = ? WHERE customer_id = ?');
@@ -145,11 +139,6 @@ class CustomerClass extends Database
         return $ok;
     }
 
-    /**
-     * How many of this customer's orders are still being worked on
-     * (not yet Delivered or Cancelled). An account with orders in
-     * progress cannot be deleted.
-     */
     public function countOpenOrders(int $customerId): int
     {
         $stmt = $this->conn->prepare(

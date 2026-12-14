@@ -1,9 +1,4 @@
 <?php
-// "In person or online?" for a booking, as two cards to choose from.
-// Used on the customer booking page and the staff desk booking form.
-// Set $visitSelected ('In person' or 'Online') and $errors before including.
-// When online consultations are switched off (Business Settings), only the
-// in-person choice is sent, as a hidden field.
 require_once __DIR__ . '/../../controllers/AppointmentController.php';
 
 $visitSelected = $visitSelected ?? 'In person';

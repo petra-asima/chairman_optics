@@ -1,17 +1,4 @@
 <?php
-// Controller: ordering prescription glasses online, and the optometrist's
-// check of prescriptions that customers upload.
-//
-// How a customer orders a pair:
-//   1. choose a frame that can take lenses (needs_lenses = 1)
-//   2. choose a lens type and, if they like, a coating
-//   3. use a prescription from their eye exam here, or upload a photo/PDF
-// The pair goes into the cart as its own line. The price of the lenses is
-// added to the frame price, and the order is paid for at the normal checkout.
-//
-// Safety rule: an uploaded prescription is only a picture until the
-// optometrist has read it and typed in the values. The lab cannot start an
-// order until every upload in it is checked (OrderController::allowedStatuses).
 require_once __DIR__ . '/../classes/PrescriptionClass.php';
 require_once __DIR__ . '/../classes/ProductClass.php';
 require_once __DIR__ . '/../classes/CartClass.php';
@@ -22,21 +9,17 @@ require_once __DIR__ . '/ExamController.php';
 
 class PrescriptionController
 {
-    // Older prescriptions are not offered for new glasses. Set by the Admin
-    // on Business Settings > Shop and orders (24 months by default).
     public static function validMonths(): int
     {
         return setting_int('rx_valid_months');
     }
 
-    /** "2 years" or "18 months", for the website text. */
     public static function validPeriodText(): string
     {
         $months = self::validMonths();
         return $months % 12 === 0 ? ($months / 12) . ' year' . ($months === 12 ? '' : 's') : $months . ' months';
     }
 
-    // Upload rules (the same as exam attachments)
     public const MAX_FILE_MB = 5;
     private const FILE_TYPES = [
         'application/pdf' => 'pdf',
@@ -54,15 +37,12 @@ class PrescriptionController
         $this->product      = new ProductClass();
     }
 
-    /** The oldest date a prescription may have and still be used. */
     private function validSince(): string
     {
         return date('Y-m-d H:i:s', strtotime('-' . self::validMonths() . ' months'));
     }
 
-    // =================================================================
     // CUSTOMER: the order form
-    // =================================================================
 
     /**
      * A frame customers can order with lenses, or false.
@@ -85,7 +65,6 @@ class PrescriptionController
         return $frame;
     }
 
-    /** Frames that take lenses and are in stock, for "choose a frame". */
     public function getLensFrames(): array
     {
         $frames = $this->product->getShopProducts(
@@ -96,11 +75,9 @@ class PrescriptionController
             fn($p) => (int) $p['needs_lenses'] === 1 && (int) $p['product_stock'] > 0));
     }
 
-    /** The lens types and coatings customers can choose (switched-on ones only). */
     public function getLensChoices(): array
     {
         $active = array_filter($this->product->getAllLensOptions(), fn($l) => (int) $l['is_active'] === 1);
-        // Cheapest first, so the everyday choice (usually single vision) is at the top
         usort($active, fn($a, $b) => (float) $a['lens_price'] <=> (float) $b['lens_price']);
         return [
             'lens_types' => array_values(array_filter($active, fn($l) => $l['option_group'] === 'Lens type')),
@@ -108,16 +85,11 @@ class PrescriptionController
         ];
     }
 
-    /** The customer's prescriptions that are recent enough to use. */
     public function getCustomerPrescriptions(int $customerId): array
     {
         return $this->prescription->getCustomerPrescriptions($customerId, $this->validSince());
     }
 
-    /**
-     * A short description of a prescription for the customer, e.g.
-     * "Eye exam on 12 Nov 2026" or "Uploaded on 3 Dec 2026 (being checked)".
-     */
     public static function describe(array $rx): string
     {
         $date = date('j M Y', strtotime($rx['created_at'] ?? $rx['rx_date']));
@@ -144,7 +116,6 @@ class PrescriptionController
 
         $errors  = [];
 
-        // The frame's colour, if it comes in colours
         $colourChoice = (new CartController())->checkColour((int) $frame['product_id'], (int) $data['colour_id']);
         if ($colourChoice['error'] !== '') {
             $errors['colour_id'] = $colourChoice['error'];
@@ -155,7 +126,6 @@ class PrescriptionController
         $types   = array_column($choices['lens_types'], null, 'lens_id');
         $coats   = array_column($choices['coatings'], null, 'lens_id');
 
-        // Lens type is required; the coating is optional (0 = no coating)
         $lensTypeId = (int) $data['lens_type_id'];
         if (!isset($types[$lensTypeId])) {
             $errors['lens_type_id'] = 'Please choose a lens type.';
@@ -165,7 +135,6 @@ class PrescriptionController
             $errors['lens_coating_id'] = 'Please choose a coating from the list, or No coating.';
         }
 
-        // The prescription: one of theirs, or a new upload
         $rx = $this->checkPrescriptionChoice($customerId, $data, $file);
         $errors = array_merge($errors, $rx['errors']);
 
@@ -173,7 +142,6 @@ class PrescriptionController
             return ['success' => false, 'errors' => $errors];
         }
 
-        // Save the upload only once everything else is fine
         $rxId  = $rx['rx_id'];
         $saved = null;
         if ($rx['upload'] !== null) {
@@ -189,7 +157,6 @@ class PrescriptionController
                                                  $coatingId !== 0 ? $coatingId : null, $rxId,
                                                  $colour !== null ? (int) $colour['colour_id'] : null);
         if ($cartId === false) {
-            // Undo the upload, so no file is left without a cart line
             if ($saved !== null) {
                 $this->discardUpload($saved);
             }
@@ -204,9 +171,7 @@ class PrescriptionController
                            . ($saved !== null ? ' Our optometrist will check your prescription before the lenses are made.' : '')];
     }
 
-    // =================================================================
     // The prescription part of an order
-    // =================================================================
 
     /**
      * Check how the customer is giving us their prescription.
@@ -271,7 +236,6 @@ class PrescriptionController
         return ['rx_id' => (int) $rxId, 'saved_name' => $savedName];
     }
 
-    /** Undo saveUpload() when the cart line could not be saved. */
     public function discardUpload(array $saved): void
     {
         $this->prescription->deleteUnusedUpload($saved['rx_id']);
@@ -292,7 +256,6 @@ class PrescriptionController
         if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
             return 'The file did not upload. Please try again.';
         }
-        // The real type is read from the file, not from its name
         $type = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
         if (!isset(self::FILE_TYPES[$type])) {
             return 'The file must be a JPG or PNG photo, or a PDF.';
@@ -309,7 +272,8 @@ class PrescriptionController
     {
         $type      = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
         $savedName = 'rx_' . bin2hex(random_bytes(8)) . '.' . self::FILE_TYPES[$type];
-        if (!move_uploaded_file($file['tmp_name'], self::UPLOAD_FOLDER . $savedName)) {
+        require_once __DIR__ . '/../core/upload_storage.php';
+        if (!store_uploaded_file($file['tmp_name'], self::UPLOAD_FOLDER, $savedName)) {
             log_error('Could not save a prescription upload. Check permissions on uploads/prescriptions/.');
             return false;
         }
@@ -324,11 +288,8 @@ class PrescriptionController
         }
     }
 
-    // =================================================================
     // STAFF: checking uploaded prescriptions (Optometrist and Admin)
-    // =================================================================
 
-    /** Uploads waiting to be checked, and the ones checked recently. */
     public function getCheckPage(): array
     {
         return [
@@ -358,7 +319,6 @@ class PrescriptionController
         if (!$rx || !$rx['file_path']) {
             return false;
         }
-        // basename() keeps the path inside the uploads folder
         $fullPath = self::UPLOAD_FOLDER . basename($rx['file_path']);
         if (!is_file($fullPath)) {
             return false;

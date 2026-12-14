@@ -1,6 +1,4 @@
 <?php
-// "Compare" on a product page, and "Remove" on the compare page.
-// The list is kept in the session, so guests can compare too.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
@@ -13,7 +11,6 @@ require_csrf($back);
 
 $product = (new ProductController())->getShopProduct($productId);
 if (!$product) {
-    // A product that left the shop can still be removed from the list
     $_SESSION['compare'] = array_values(array_diff($_SESSION['compare'] ?? [], [$productId]));
     redirect('views/compare.php');
 }

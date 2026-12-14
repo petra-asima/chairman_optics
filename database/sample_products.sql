@@ -1,30 +1,11 @@
--- =====================================================================
--- SAMPLE CATALOGUE: demo products with photos, so the shop is not empty
---
--- The photos are in images/products/sample_*.jpg (free Pexels photos,
--- see images/products/IMAGE_CREDITS.md). Upload that folder too.
---
--- THESE ARE SAMPLE PRODUCTS, NOT THE SHOP'S REAL STOCK.
--- The names, prices, colours and stock levels are examples only.
--- [Confirm the real products and prices with the owner.] Edit or hide
--- them on Products and Stock (untick "Show in the shop").
--- Every sample product has the keyword "sample", so they are easy to find.
---
--- Safe to run more than once: a product whose name already exists is
--- skipped. It only adds rows; nothing is changed or deleted.
--- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
--- =====================================================================
+-- Demo products, categories, and brands.
 
--- The columns, in order, for every product below:
---   category, title, price, description, photo, keywords, colour, made for,
---   stock, reorder level, takes prescription lenses (1 = yes)
 INSERT INTO co_products (product_cat, product_brand, product_title, product_price, product_desc, product_image,
                          product_keywords, product_colour, product_gender, product_stock, reorder_level,
                          is_service, needs_lenses, is_active)
 SELECT c.cat_id, NULL, s.title, s.price, s.descr, s.image, s.keywords, s.colour, s.gender, s.stock, s.reorder_level,
        0, s.needs_lenses, 1
 FROM (
-    -- ---------- Eyeglass frames (they take prescription lenses) ----------
     SELECT 'Eyeglass Frames' AS cat, 'Classic Round Frame' AS title, 350.00 AS price,
            'A timeless round frame in light, comfortable acetate. Order it with your prescription lenses.' AS descr,
            'images/products/sample_classic_round_frame.jpg' AS image,
@@ -39,7 +20,6 @@ FROM (
            'images/products/sample_slim_metal_frame.jpg',
            'sample, metal, wire, thin, light, frame, glasses', 'Gold', 'Unisex', 5, 2, 1
 
-    -- ---------- Sunglasses (ready-made: guests can buy these too) ----------
     UNION ALL SELECT 'Sunglasses', 'Square Metal Sunglasses, Blue Lens', 280.00,
            'Square sunglasses with a silver metal frame, side shields and blue-tinted lenses.',
            'images/products/sample_square_metal_sunglasses.jpg',
@@ -65,7 +45,6 @@ FROM (
            'images/products/sample_tinted_fashion_sunglasses.jpg',
            'sample, sunglasses, tinted, pink, fashion, shades', 'Pink', 'Women', 8, 2, 0
 
-    -- ---------- Lens care ----------
     UNION ALL SELECT 'Lens Care', 'Contact Lens Cases', 25.00,
            'A screw-top case for storing contact lenses, with the left (L) and right (R) sides marked. Assorted colours.',
            'images/products/sample_contact_lens_cases.jpg',

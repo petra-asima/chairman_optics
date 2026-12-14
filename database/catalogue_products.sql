@@ -1,29 +1,5 @@
--- =====================================================================
--- SHOP CATALOGUE: the shop's own frames and accessories, plus more
--- products from free Pexels photos, in the categories the shop deals in
---
--- Photos: images/products/shop_*.jpg (the shop's own photos) and
--- images/products/sample_*.jpg (Pexels, see IMAGE_CREDITS.md).
--- Upload the images/products folder too.
---
--- [Confirm every price, stock level and description with the owner.]
--- The prices and stock are examples. Products from the shop's photos
--- have the keyword "shop photo"; products from Pexels have "sample".
--- Products are named by style and colour only: some frames in the shop's
--- photos carry designer names, and the owner should confirm any brand
--- before it is shown (Products and Stock > Brand).
---
--- Run AFTER database/sample_products.sql. Safe to run more than once:
--- existing categories and products (same name) are skipped.
--- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
--- =====================================================================
+-- Sample catalogue with shop and stock photography. Load after sample_products.sql.
 
--- ---------------------------------------------------------------------
--- Categories, to match what the shop deals in (from the shop's flyer):
--- optical frames, sunglasses, reading glasses, safety goggles,
--- photochromic glasses, lens cleaners and wipes (Lens Care), and lens
--- cases and frame ropes (Accessories).
--- ---------------------------------------------------------------------
 INSERT INTO co_categories (cat_name)
 SELECT n.cat_name FROM (
     SELECT 'Reading Glasses' AS cat_name
@@ -32,10 +8,6 @@ SELECT n.cat_name FROM (
 ) AS n
 WHERE NOT EXISTS (SELECT 1 FROM co_categories c WHERE c.cat_name = n.cat_name);
 
--- ---------------------------------------------------------------------
--- Products. Columns: category, title, price, description, photo,
--- keywords, colour, made for, stock, reorder level, takes lenses (1 = yes)
--- ---------------------------------------------------------------------
 INSERT INTO co_products (product_cat, product_brand, product_title, product_price, product_desc, product_image,
                          product_keywords, product_colour, product_gender, product_stock, reorder_level,
                          is_service, needs_lenses, is_active)
@@ -121,9 +93,6 @@ FROM (
 JOIN co_categories c ON c.cat_name = s.cat
 WHERE NOT EXISTS (SELECT 1 FROM co_products p WHERE p.product_title = s.title);
 
--- ---------------------------------------------------------------------
--- Extra photos (more angles of the same frames)
--- ---------------------------------------------------------------------
 INSERT INTO co_product_images (product_id, image_path, sort_order)
 SELECT p.product_id, x.image_path, x.sort_order
 FROM (

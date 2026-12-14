@@ -6,7 +6,6 @@
     </div>
 </div>
 
-<!-- validate.js gives password boxes the show/hide eye button -->
 <script src="<?= url('js/validate.js') ?>"></script>
 <script src="<?= url('js/admin.js') ?>"></script>
 <script src="<?= url('js/ui.js') ?>"></script>

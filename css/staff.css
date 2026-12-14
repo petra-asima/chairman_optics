@@ -1,6 +1,4 @@
-/* =====================================================================
-   STAFF AREA (back office)
-   ===================================================================== */
+/* STAFF AREA (back office) */
 
 .admin-body {
     margin: 0;
@@ -14,7 +12,7 @@
     min-height: 100vh;
 }
 
-/* ---------- Sidebar ---------- */
+/* Sidebar */
 .admin-sidebar {
     width: 250px;
     flex-shrink: 0;
@@ -74,7 +72,7 @@
     padding: 1px 7px;
 }
 
-/* ---------- Main area ---------- */
+/* Main area */
 .admin-main {
     flex: 1;
     display: flex;
@@ -160,7 +158,7 @@
     color: #6b7280;
 }
 
-/* ---------- Dashboard ---------- */
+/* Dashboard */
 .admin-welcome h2 {
     font-family: 'Outfit', sans-serif;
     color: var(--navy, #0C2B63);
@@ -171,7 +169,7 @@
     margin: 0 0 24px;
 }
 
-/* ---------- Small screens: sidebar goes on top ---------- */
+/* Small screens: sidebar goes on top */
 @media (max-width: 800px) {
     .admin-layout {
         flex-direction: column;
@@ -211,7 +209,7 @@
     }
 
     .admin-nav-soon {
-        display: none;  /* hide unfinished sections to save space */
+        display: none;
     }
 
     .admin-content,
@@ -220,18 +218,11 @@
     }
 }
 
-/* =====================================================================
-   STAFF AREA: shared pieces for the module pages
-   (tabs, panels, tables, badges, admin forms)
-   ===================================================================== */
 
-/* Elements with the hidden attribute must stay hidden, even when
-   another rule gives them display: flex or grid */
 [hidden] {
     display: none !important;
 }
 
-/* Text for screen readers only (labels the design does not show) */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -263,7 +254,7 @@
     color: var(--muted);
 }
 
-/* ---------- Tabs inside a section (e.g. Products | Brands | Stock) ---------- */
+/* Tabs inside a section (e.g. Products | Brands | Stock) */
 .admin-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -298,7 +289,7 @@
     font-size: 20px;
 }
 
-/* ---------- White boxes that hold forms and tables ---------- */
+/* White boxes that hold forms and tables */
 .admin-panel {
     background: #fff;
     border: 1px solid var(--pale-blue);
@@ -320,7 +311,6 @@
     margin: 0 0 16px;
 }
 
-/* A legend sits on the border by default; float puts it inside the box */
 .admin-panel > legend {
     float: left;
     width: 100%;
@@ -342,7 +332,6 @@
     color: #6b7280;
 }
 
-/* Two columns: a narrow form on the left, a wide list on the right */
 .admin-split {
     display: grid;
     grid-template-columns: minmax(260px, 1fr) 2fr;
@@ -350,7 +339,7 @@
     align-items: start;
 }
 
-/* ---------- Search and filter bar above a list ---------- */
+/* Search and filter bar above a list */
 .admin-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -379,11 +368,11 @@
     font-size: 0.9rem;
 }
 
-/* ---------- Tables ---------- */
+/* Tables */
 .table-wrap {
     position: relative;
     max-width: 100%;
-    overflow-x: auto;  /* tables scroll sideways on small screens */
+    overflow-x: auto;
 }
 
 .table-wrap:focus-visible {
@@ -513,14 +502,12 @@
     margin: 0;
 }
 
-/* Rename box and Save button side by side */
 .inline-form {
     display: flex;
     gap: 8px;
     align-items: center;
 }
 
-/* Small product picture in the list */
 .admin-thumb {
     width: 48px;
     height: 48px;
@@ -537,7 +524,7 @@
     background: #f3f4f6;
 }
 
-/* ---------- Badges (small coloured labels) ---------- */
+/* Badges (small coloured labels) */
 .badge {
     display: inline-block;
     padding: 2px 9px;
@@ -567,7 +554,7 @@
     color: #4b5563;
 }
 
-/* ---------- Extra button and message styles ---------- */
+/* Extra button and message styles */
 .admin-body .btn-danger {
     background: #fff;
     color: var(--error);
@@ -595,7 +582,7 @@
     color: #B54708;
 }
 
-/* ---------- Admin forms ---------- */
+/* Admin forms */
 .admin-form {
     max-width: 900px;
 }
@@ -626,7 +613,6 @@
     font-size: 0.95rem;
 }
 
-/* Text that looks like a label but is not linked to an input */
 .label-text {
     display: block;
     margin-bottom: 6px;
@@ -642,7 +628,6 @@
     margin: 0;
 }
 
-/* Checkboxes with their text beside them (not above) */
 .check-list {
     display: flex;
     flex-direction: column;
@@ -731,6 +716,13 @@
     text-align: center;
 }
 
+@media (max-width: 560px) {
+    .frame-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+    }
+}
+
 input[type="file"] {
     max-inline-size: 100%;
 }
@@ -748,7 +740,7 @@ input[type="file"] {
     gap: 12px;
 }
 
-/* ---------- Small screens ---------- */
+/* Small screens */
 @media (max-width: 900px) {
     .admin-split {
         grid-template-columns: 1fr;
@@ -761,14 +753,12 @@ input[type="file"] {
     }
 }
 
-/* ---------- Staff accounts ---------- */
+/* Staff accounts */
 
-/* Disabled accounts are greyed out in the list */
 .admin-table .row-disabled td {
     color: #9ca3af;
 }
 
-/* Space between the details form and the reset password form */
 .admin-form-gap {
     margin-top: 32px;
 }
@@ -779,7 +769,7 @@ input[type="file"] {
     min-width: 260px;
 }
 
-/* ---------- Dashboard: today's figures ---------- */
+/* Dashboard: today's figures */
 .stat-tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -869,7 +859,7 @@ input[type="file"] {
     }
 }
 
-/* ---------- Dashboard: best sellers and restock lists ---------- */
+/* Dashboard: best sellers and restock lists */
 .dashboard-panels {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
@@ -890,7 +880,6 @@ input[type="file"] {
     margin: 8px 0 14px;
 }
 
-/* Ranked bars: name, bar, figure on one line, bars on one baseline */
 .rank-list {
     list-style: none;
     margin: 0;
@@ -917,7 +906,6 @@ input[type="file"] {
     white-space: nowrap;
 }
 
-/* The track is a lighter step of the same blue, so the bar reads as a share */
 .rank-track {
     display: block;
     height: 10px;
@@ -925,7 +913,6 @@ input[type="file"] {
     border-radius: 0 4px 4px 0;
 }
 
-/* Square at the baseline (left), rounded at the data end (right) */
 .rank-bar {
     display: block;
     height: 100%;
@@ -946,7 +933,6 @@ input[type="file"] {
     white-space: nowrap;
 }
 
-/* On phones the bar drops under the product name */
 @media (max-width: 600px) {
     .rank-row {
         grid-template-columns: 1fr auto;
@@ -958,7 +944,6 @@ input[type="file"] {
     }
 }
 
-/* Inside the grid the gap already spaces the panels */
 .dashboard-panels {
     margin-bottom: 20px;
 }

@@ -1,7 +1,4 @@
 <?php
-// Handles the Delete Account form (views/account/delete_account.php).
-// Orders and invoices are kept for the shop's records, but unlinked
-// from the person (see CustomerClass::deleteCustomer()).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 
@@ -23,7 +20,6 @@ if (!$result['success']) {
     redirect('views/account/delete_account.php');
 }
 
-// The account is gone, so log the person out completely
 $_SESSION = [];
 session_regenerate_id(true);
 

@@ -1,9 +1,4 @@
 <?php
-// Checkout: confirm the items, choose pickup or delivery, then pay with Paystack.
-// Guests can buy ready-made items (sunglasses, lens cleaner ...) by giving
-// their name, email and phone. Prescription glasses need
-// an account, so a guest with those in the cart is sent to log in (the cart
-// moves into the account, see login_action.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
@@ -13,7 +8,6 @@ $cartController  = new CartController();
 $orderController = new OrderController();
 $cart = $cartController->getCartSummary(cart_owner());
 
-// Nothing to pay for, or something needs fixing first: back to the cart
 if (empty($cart['items'])) {
     set_flash('error', 'Your cart is empty.');
     redirect('views/cart.php');
@@ -61,7 +55,6 @@ require __DIR__ . '/layout/header.php';
         <?= csrf_field() ?>
 
         <div>
-            <!-- ---------- How to receive the order ---------- -->
             <fieldset class="checkout-box">
                 <legend>How would you like to receive your order?</legend>
 
@@ -73,7 +66,7 @@ require __DIR__ . '/layout/header.php';
                     </span>
                 </label>
 
-                <?php if (OrderController::deliveryOffered()): /* switched on or off in Business Settings */ ?>
+                <?php if (OrderController::deliveryOffered()):   ?>
                     <label class="choice-card">
                         <input type="radio" name="delivery_method" value="Delivery" <?= $method === 'Delivery' ? 'checked' : '' ?>>
                         <span>
@@ -85,7 +78,6 @@ require __DIR__ . '/layout/header.php';
                 <?= field_error($errors, 'delivery_method') ?>
 
                 <?php if (OrderController::deliveryOffered()): ?>
-                    <!-- Shown when Delivery is chosen (js/cart.js). Without JavaScript it is always shown. -->
                     <div class="form-group js-address">
                         <label for="delivery_address">Delivery address</label>
                         <textarea id="delivery_address" name="delivery_address" rows="3" maxlength="255"
@@ -102,9 +94,7 @@ require __DIR__ . '/layout/header.php';
                 </div>
             </fieldset>
 
-            <!-- ---------- Contact details ---------- -->
             <?php if ($isGuest): ?>
-                <!-- A guest: name, email and phone for this order only -->
                 <fieldset class="checkout-box">
                     <legend>Your details</legend>
                     <p class="field-hint">
@@ -146,7 +136,6 @@ require __DIR__ . '/layout/header.php';
             <?php endif; ?>
         </div>
 
-        <!-- ---------- Order summary and pay button ---------- -->
         <aside class="cart-summary" aria-labelledby="summary-heading">
             <h2 id="summary-heading">Your order</h2>
 

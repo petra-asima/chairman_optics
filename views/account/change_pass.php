@@ -1,5 +1,4 @@
 <?php
-// Change Password: the current password, then the new one twice.
 require_once __DIR__ . '/../../core/core.php';
 require_login();
 
@@ -8,7 +7,6 @@ $errors = get_form_errors();
 $pageTitle = 'Change Password';
 require __DIR__ . '/../layout/header.php';
 
-// One password box with its show/hide button (used three times below)
 $passwordBox = function (string $id, string $label, string $autocomplete, array $errors): void { ?>
     <div class="form-group">
         <label for="<?= $id ?>"><?= e($label) ?> <span class="required">*</span></label>

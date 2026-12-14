@@ -1,7 +1,4 @@
 <?php
-// Handles the "Pay with Paystack" button on the checkout page.
-// Checks the cart and delivery details, saves a snapshot of the order
-// in the session, then sends the customer to Paystack's payment page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
@@ -28,9 +25,6 @@ if (is_logged_in()) {
         'customer_email' => $_SESSION['customer_email'],
     ];
 } else {
-    // A guest (ready-made items only): a name, an email (for the receipt and
-    // invoice, and Paystack needs it) and a phone (to track the order and be
-    // reached about it)
     [$guest, $guestErrors] = $controller->validateGuest($_POST);
     if (!empty($guestErrors)) {
         $_SESSION['form_errors'] = $guestErrors;
@@ -58,11 +52,8 @@ if (!$result['success']) {
     redirect('views/checkout.php');
 }
 
-// Remember exactly what is being paid for, to create the order afterwards
 $_SESSION['checkout'] = $result['checkout'];
 clear_old();
 
-// Paystack's page is on another website, so redirect() (which adds
-// BASE_URL) is not used here
 header('Location: ' . $result['payment_url']);
 exit;

@@ -1,14 +1,10 @@
-/* =====================================================================
-   STAFF: ORDERS AND LAB
-   ===================================================================== */
+/* STAFF: ORDERS AND LAB */
 
-/* Blue badge for orders being worked on in the lab */
 .badge-info {
     background: var(--light-blue);
     color: var(--blue-dark);
 }
 
-/* Number of orders on each status tab */
 .tab-count {
     display: inline-block;
     min-width: 22px;
@@ -26,7 +22,6 @@
     color: #fff;
 }
 
-/* Order page: details on the left, summary and buttons on the right */
 .order-layout {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
@@ -186,7 +181,6 @@
     font-size: 0.9rem;
 }
 
-/* Status timeline: a line down the left with one stop per change */
 .timeline {
     list-style: none;
     margin: 0;
@@ -232,14 +226,11 @@
         grid-template-columns: 1fr;
     }
 
-    /* On narrow screens the status buttons come first */
     .order-layout aside {
         order: -1;
     }
 }
 
-/* Search boxes in a filter bar stay compact (this beats the general
-   "admin inputs are full width" rule above) */
 .admin-body .admin-filters input[type="search"] {
     width: auto;
     min-width: 240px;
@@ -254,11 +245,8 @@
     }
 }
 
-/* =====================================================================
-   STAFF: PATIENTS
-   ===================================================================== */
+/* STAFF: PATIENTS */
 
-/* Date boxes look like the other admin inputs */
 .admin-body input[type="date"] {
     width: 100%;
     padding: 12px 14px;
@@ -293,7 +281,6 @@
     margin: 18px 0 0;
 }
 
-/* Visit timeline: an icon and the event type on the first line */
 .timeline-head {
     display: flex;
     align-items: center;
@@ -322,16 +309,13 @@
     margin: 2px 0 0;
 }
 
-/* Space under the "Fields marked * are required" line at the top of a form */
 .admin-panel legend + .field-hint {
     margin: 0 0 18px;
 }
 
-/* =====================================================================
-   APPOINTMENTS
-   ===================================================================== */
+/* APPOINTMENTS */
 
-/* ---------- Customer booking page ---------- */
+/* Customer booking page */
 .booking-page {
     max-width: 820px;
     padding-top: 32px;
@@ -394,7 +378,6 @@
     background: var(--light-blue);
 }
 
-/* Free times as a grid of buttons; the chosen one is highlighted */
 .slot-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -439,7 +422,7 @@
     margin-top: 18px;
 }
 
-/* ---------- My Appointments ---------- */
+/* My Appointments */
 .my-appointments {
     list-style: none;
     margin: 0;
@@ -491,7 +474,7 @@
     font-size: 15px;
 }
 
-/* ---------- Staff day view ---------- */
+/* Staff day view */
 .day-nav {
     display: flex;
     align-items: center;
@@ -648,7 +631,6 @@
     }
 }
 
-/* "Seen by ..." on a finished appointment sits beside the name, not under the time */
 .appt-card > .appt-meta {
     grid-column: 2;
 }
@@ -659,9 +641,7 @@
     }
 }
 
-/* =====================================================================
-   EYE EXAMS
-   ===================================================================== */
+/* EYE EXAMS */
 
 .exam-form {
     max-width: 960px;
@@ -671,7 +651,6 @@
     margin: 0 0 4px;
 }
 
-/* Grids for visual acuity and refraction: one row per eye */
 .exam-grid {
     border-collapse: collapse;
     width: 100%;
@@ -708,7 +687,6 @@
     border-color: var(--error);
 }
 
-/* Read-only grids on the exam page: bigger, easier to read figures */
 .exam-grid-read td {
     font-family: 'Outfit', sans-serif;
     font-size: 1.1rem;
@@ -748,9 +726,7 @@
     color: var(--blue);
 }
 
-/* =====================================================================
-   PAYMENTS AND IN-STORE SALES
-   ===================================================================== */
+/* PAYMENTS AND IN-STORE SALES */
 
 .admin-filters label {
     margin: 0;
@@ -793,8 +769,6 @@
     padding: 8px;
 }
 
-/* Quantity boxes on the sale form keep a fixed width (this beats the
-   general "admin number inputs are full width" rule) */
 .admin-body .sale-lines .qty-input {
     width: 72px;
     min-width: 72px;
@@ -803,25 +777,21 @@
     text-align: center;
 }
 
-/* ---------- Debtors ---------- */
+/* Debtors */
 
-/* A small icon that sits inside a line of text (e.g. the phone icon) */
 .icon-inline {
     font-size: 16px;
     vertical-align: -3px;
     margin-right: 2px;
 }
 
-/* Invoice numbers, badges and buttons in tables never break in the middle */
 .admin-table .badge,
 .admin-actions .btn,
 .nowrap {
     white-space: nowrap;
 }
 
-/* =====================================================================
-   EXPENSES
-   ===================================================================== */
+/* EXPENSES */
 
 .month-title {
     margin: 0;
@@ -841,7 +811,6 @@
     color: var(--navy);
 }
 
-/* Total per category: name on the left, amount on the right */
 .category-totals {
     list-style: none;
     margin: 0;
@@ -861,16 +830,10 @@
     font-weight: 600;
 }
 
-/* =====================================================================
-   REPORTS: profit and loss chart
-   Profit bars rise above a zero line (blue); loss bars hang below it
-   (orange). The word "Loss" is always written in the table and tiles,
-   so colour is never the only clue.
-   ===================================================================== */
 
 :root {
-    --profit: #0B5A97;  /* brand blue */
-    --loss: #C2410C;  /* warm orange, clearly different from the blue */
+    --profit: #0B5A97;
+    --loss: #C2410C;
 }
 
 .text-loss {
@@ -919,8 +882,6 @@
     min-width: 0;
 }
 
-/* The top half holds profit bars, the bottom half loss bars.
-   The line between them is zero. */
 .pl-half {
     display: flex;
     justify-content: center;
@@ -928,7 +889,7 @@
 
 .pl-up {
     align-items: flex-end;
-    border-bottom: 1px solid #94a3b8;  /* the zero line */
+    border-bottom: 1px solid #94a3b8;
 }
 
 .pl-down {
@@ -941,7 +902,6 @@
     min-height: 3px;
 }
 
-/* Square where the bar meets the zero line, rounded at the end */
 .pl-bar-profit {
     background: var(--profit);
     border-radius: 4px 4px 0 0;
@@ -963,7 +923,6 @@
     padding-top: 4px;
 }
 
-/* Months that have not started yet */
 .pl-future {
     opacity: 0.35;
 }
@@ -979,8 +938,6 @@
     }
 }
 
-/* Big figures in tiles never split over two lines, and shrink a little on
-   narrower screens so they still fit */
 .stat-value {
     white-space: nowrap;
     font-size: clamp(1.35rem, 2.1vw, 2rem);
@@ -990,7 +947,6 @@
     font-size: clamp(1.15rem, 1.6vw, 1.4rem);
 }
 
-/* Row labels inside a table body look like normal cells, not headers */
 .admin-table tbody th {
     background: none;
     text-align: left;
@@ -998,11 +954,8 @@
     border-top: 1px solid #e5e7eb;
 }
 
-/* =====================================================================
-   AUDIT TRAIL
-   ===================================================================== */
+/* AUDIT TRAIL */
 
-/* Filters in a wrapping row of small boxes */
 .audit-filters {
     display: flex;
     flex-wrap: wrap;

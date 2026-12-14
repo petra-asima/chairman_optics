@@ -1,7 +1,4 @@
 <?php
-// Debtors: every order that still has money owed, oldest first, with
-// totals by how long the money has been owed. Each row links to
-// Record Payment, which comes back here afterwards.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AccountingController.php';
 require_staff(['Receptionist', 'Accountant']);
@@ -9,7 +6,6 @@ require_staff(['Receptionist', 'Accountant']);
 $controller = new AccountingController();
 $view       = $controller->getDebtorsView($_GET);
 
-// Colour for each age group (the label is always shown too)
 $groupBadge = [
     '0-30 days'    => 'badge-muted',
     '31-60 days'   => 'badge-warning',
@@ -21,7 +17,6 @@ $pageTitle = 'Debtors';
 require __DIR__ . '/../layout/admin_header.php';
 ?>
 
-<!-- Totals: everything owed, then the same amount split by age -->
 <div class="stat-tiles">
     <div class="stat-tile">
         <p class="stat-label"><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span> Total owed</p>

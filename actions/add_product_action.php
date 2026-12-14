@@ -1,11 +1,9 @@
 <?php
-// Handles the "Add product" form (views/admin/product_form.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_post('views/admin/product_form.php');
 
-// Only Receptionists (and the Admin) manage products
 require_staff(['Receptionist']);
 
 // If the upload is bigger than the server allows, PHP throws away the
@@ -17,7 +15,6 @@ if (empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
 
 require_csrf('views/admin/product_form.php');
 
-// Read the form. Ticked checkboxes send '1'; unticked ones send nothing.
 $data = [
     'product_cat'      => $_POST['product_cat'] ?? '',
     'product_brand'    => $_POST['product_brand'] ?? '',
@@ -39,13 +36,11 @@ $controller = new ProductController();
 $result = $controller->addProduct($data, $_FILES['product_image'] ?? [], (int) $_SESSION['staff_id']);
 
 if (!$result['success']) {
-    // Send the errors back and keep what was typed
     $_SESSION['form_errors'] = $result['errors'];
     set_old($data);
     redirect('views/admin/product_form.php');
 }
 
-// Extra photos (shown as a gallery on the product page)
 if ($result['success']) {
     require_once __DIR__ . '/../controllers/ShopFeatureController.php';
     require_once __DIR__ . '/../controllers/ExamController.php';

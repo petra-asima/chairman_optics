@@ -1,13 +1,5 @@
 <?php
-// Model: read-only summary queries for the staff dashboard.
-// These figures come from several tables (orders, payments,
-// appointments, patients, products), so they are kept together here
-// instead of being spread across the other model classes.
-// Nothing in this class changes data.
-//
-// Dates are passed in from PHP (which uses the Africa/Accra timezone set
-// in core.php) instead of using MySQL's CURDATE(), so "today" is always
-// the clinic's today, whatever timezone the database server uses.
+// Dashboard date ranges use the clinic’s timezone.
 require_once __DIR__ . '/../core/db_class.php';
 
 class DashboardClass extends Database
@@ -61,8 +53,6 @@ class DashboardClass extends Database
      */
     public function getAppointmentsOn(string $date): array
     {
-        // In MySQL a comparison such as (status = 'Completed') gives 1 or 0,
-        // so SUM() of it counts the matching rows.
         $stmt = $this->conn->prepare(
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(appointment_status = 'Completed'), 0) AS completed
@@ -77,7 +67,6 @@ class DashboardClass extends Database
         return ['total' => (int) $row['total'], 'completed' => (int) $row['completed']];
     }
 
-    /** How many new patient folders were opened between two date-times. */
     public function countNewPatientsBetween(string $from, string $to): int
     {
         $stmt = $this->conn->prepare(

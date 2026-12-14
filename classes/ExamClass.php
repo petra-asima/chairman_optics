@@ -1,12 +1,5 @@
 <?php
-// Model: all SQL for eye exams lives here.
-// Tables used: co_eye_exams, co_prescriptions (the prescription written
-// from an exam), co_exam_attachments, and co_appointments (marked
-// Completed when an exam is saved from an appointment).
-//
-// The prescription from an exam is saved here, not in PrescriptionClass,
-// so the exam and its prescription are saved in the same transaction.
-// PrescriptionClass is for prescriptions customers upload themselves.
+// Exams and their prescriptions are saved in the same transaction.
 require_once __DIR__ . '/../core/db_class.php';
 
 class ExamClass extends Database
@@ -24,7 +17,6 @@ class ExamClass extends Database
     {
         $this->conn->begin_transaction();
         try {
-            // 1. The exam
             $stmt = $this->conn->prepare(
                 'INSERT INTO co_eye_exams
                     (patient_id, appointment_id, optometrist_id, chief_complaint,
@@ -42,8 +34,6 @@ class ExamClass extends Database
             $examId = $stmt->insert_id;
             $stmt->close();
 
-            // 2. The prescription. It is written by the optometrist, so it is
-            //    verified from the start (is_verified = 1).
             if ($prescription !== null) {
                 $stmt = $this->conn->prepare(
                     "INSERT INTO co_prescriptions
@@ -53,8 +43,6 @@ class ExamClass extends Database
                          pd, notes, is_verified)
                      VALUES ('Exam', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
                 );
-                // Types: patient, customer, exam (iii), then for each eye
-                // sphere, cylinder, axis, add (ddid ddid), then pd, notes (ds)
                 $stmt->bind_param(
                     'iii' . 'ddid' . 'ddid' . 'ds',
                     $exam['patient_id'], $prescription['customer_id'], $examId,
@@ -66,7 +54,6 @@ class ExamClass extends Database
                 $stmt->close();
             }
 
-            // 3. Attachments (the files themselves are already in uploads/exam_attachments/)
             if (!empty($attachments)) {
                 $stmt = $this->conn->prepare(
                     'INSERT INTO co_exam_attachments (exam_id, file_name, file_path, uploaded_by) VALUES (?, ?, ?, ?)'
@@ -78,7 +65,6 @@ class ExamClass extends Database
                 $stmt->close();
             }
 
-            // 4. The appointment this exam came from is now Completed
             if ($exam['appointment_id'] !== null) {
                 $stmt = $this->conn->prepare(
                     "UPDATE co_appointments
@@ -184,7 +170,6 @@ class ExamClass extends Database
         return $rows;
     }
 
-    /** How many exams match a search (for the page numbers). */
     public function countExams(string $q): int
     {
         $sql = 'SELECT COUNT(*) AS total FROM co_eye_exams e JOIN co_patients p ON p.patient_id = e.patient_id';

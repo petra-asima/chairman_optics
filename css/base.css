@@ -1,10 +1,7 @@
-/* ==========================================================
-   Chairman Optics – customer site styles
-   ========================================================== */
+/* Chairman Optics – customer site styles */
 
-/* ---------- Colours and shared values ---------- */
+/* Colours and shared values */
 :root {
-    /* Colours taken from the Chairman Optics logo */
     --blue: #0B5A97;
     --blue-dark: #0A4B86;
     --navy: #0C2B63;
@@ -24,7 +21,7 @@
     --shadow: 0 10px 30px rgba(11, 42, 91, 0.10);
 }
 
-/* ---------- Basic reset ---------- */
+/* Basic reset */
 *,
 *::before,
 *::after {
@@ -71,7 +68,7 @@ img {
     padding: 0 20px;
 }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 .btn {
     display: inline-block;
     padding: 12px 22px;
@@ -123,7 +120,7 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
-/* ---------- Site header ---------- */
+/* Site header */
 .logo {
     display: flex;
     align-items: center;
@@ -156,7 +153,7 @@ button:focus-visible {
     background: var(--navy);
 }
 
-/* ---------- Messages ---------- */
+/* Messages */
 .alert {
     margin: 20px 0;
     padding: 14px 18px;
@@ -170,9 +167,9 @@ button:focus-visible {
     border: 1px solid #FECDCA;
 }
 
-/* ---------- Page hero (photo banner at the top of a page) ---------- */
+/* Page hero (photo banner at the top of a page) */
 
-/* ---------- Login and register pages (own layout, no menu) ---------- */
+/* Login and register pages (own layout, no menu) */
 .auth-page {
     min-height: 100vh;
     display: flex;
@@ -201,7 +198,6 @@ button:focus-visible {
     overflow: hidden;
 }
 
-/* The login card is narrower, so its link and message line up with it */
 .auth-card-small {
     max-width: 480px;
 }
@@ -235,7 +231,7 @@ button:focus-visible {
     color: var(--muted);
 }
 
-/* ---------- Forms ---------- */
+/* Forms */
 .form-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -283,7 +279,6 @@ select {
     margin: 6px 0 0;
 }
 
-/* Password box with a Show/Hide button inside it */
 .password-wrap {
     position: relative;
 }
@@ -300,7 +295,7 @@ select {
     cursor: pointer;
 }
 
-/* ---------- Footer ---------- */
+/* Footer */
 .site-footer {
     background: var(--navy);
     color: #C9D3E6;
@@ -360,7 +355,7 @@ select {
     margin: 0;
 }
 
-/* ---------- Small screens ---------- */
+/* Small screens */
 @media (max-width: 900px) {
     .main-nav {
         width: 100%;
@@ -406,7 +401,7 @@ select {
     }
 }
 
-/* ---------- Logo banner on the login and register cards ---------- */
+/* Logo banner on the login and register cards */
 .auth-banner {
     background: var(--white);
     border-bottom: 4px solid var(--cyan);
@@ -426,7 +421,7 @@ select {
     margin: 0;
 }
 
-/* ---------- Google icons ---------- */
+/* Google icons */
 .material-symbols-outlined {
     font-size: 22px;
     line-height: 1;
@@ -439,7 +434,7 @@ select {
     gap: 6px;
 }
 
-/* ---------- Form fields in the logo's light blue ---------- */
+/* Form fields in the logo's light blue */
 input[type="text"],
 input[type="email"],
 input[type="tel"],
@@ -461,7 +456,6 @@ select.is-invalid {
     box-shadow: none;
 }
 
-/* Eye button inside the password box */
 .password-wrap input {
     padding-right: 52px;
 }
@@ -481,9 +475,7 @@ select.is-invalid {
     background: var(--light-blue);
 }
 
-/* ==========================================================
-   Header: floating white bar with dropdown menus
-   ========================================================== */
+/* Header: floating white bar with dropdown menus */
 
 .site-header {
     position: sticky;
@@ -531,7 +523,6 @@ select.is-invalid {
     gap: 2px;
 }
 
-/* Links and dropdown buttons in the menu look the same */
 .main-nav .nav-link {
     display: flex;
     align-items: center;
@@ -560,7 +551,6 @@ select.is-invalid {
     transition: transform 0.2s;
 }
 
-/* The arrow turns over when its menu is open */
 .dropdown.open > .dropdown-toggle .material-symbols-outlined:last-child {
     transform: rotate(180deg);
 }
@@ -585,7 +575,6 @@ select.is-invalid {
     box-shadow: var(--shadow);
 }
 
-/* The account menu opens towards the left so it stays on screen */
 .dropdown-menu-right {
     left: auto;
     right: 0;
@@ -626,13 +615,11 @@ select.is-invalid {
     white-space: nowrap;
 }
 
-/* Keeps the button text white inside the menu */
 .main-nav .btn-primary,
 .main-nav .btn-primary:hover {
     color: var(--white);
 }
 
-/* Menu button: hidden on big screens */
 .menu-toggle {
     display: none;
     align-items: center;
@@ -655,9 +642,6 @@ select.is-invalid {
     font-size: 26px;
 }
 
-/* ---------- Header on tablets and phones ----------
-   1200px: the full menu needs about 1200px of window (measured), so below
-   that the folded phone menu is used. */
 @media (max-width: 1200px) {
     .header-bar {
         flex-wrap: wrap;
@@ -698,7 +682,6 @@ select.is-invalid {
         padding: 10px 8px;
     }
 
-    /* On small screens dropdowns open by tapping, not hovering */
     .dropdown:hover > .dropdown-menu,
     .dropdown:focus-within > .dropdown-menu {
         display: none;

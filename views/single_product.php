@@ -1,6 +1,4 @@
 <?php
-// One product's page in the shop: photo, details, price and stock.
-// Opened from the shop as single_product.php?id=N
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
@@ -9,7 +7,6 @@ $controller = new ProductController();
 $productId  = (int) ($_GET['id'] ?? 0);
 $product    = $productId > 0 ? $controller->getShopProduct($productId) : false;
 
-// A missing, hidden or service product shows a "not found" page
 if (!$product) {
     http_response_code(404);
     $pageTitle = 'Product not found';
@@ -29,8 +26,6 @@ if (!$product) {
 $related = $controller->getRelatedProducts((int) $product['product_cat'], $productId);
 $stock   = (int) $product['product_stock'];
 
-// The colours it comes in. The customer picks one; the page starts on the
-// colour in the link (?colour=N) if it is in stock, or the first in stock.
 $colours        = $controller->getColours($productId);
 $inStockColours = array_values(array_filter($colours, fn($c) => (int) $c['in_stock'] === 1));
 $chosenColour   = $inStockColours[0] ?? null;
@@ -39,18 +34,13 @@ foreach ($inStockColours as $c) {
         $chosenColour = $c;
     }
 }
-// Every colour sold out means nothing can be bought, whatever the stock count
 $canBuy = $stock > 0 && (empty($colours) || $chosenColour !== null);
 
-// A product with no colours added yet still shows one dot, made from its
-// "Colour" text (colour_id 0, which the cart treats as "no colour")
 $shownColours  = ProductColourClass::withFallback($colours, $product['product_colour']);
 $pickerStartId = $chosenColour ? (int) $chosenColour['colour_id'] : (int) ($shownColours[0]['colour_id'] ?? 0);
 $isLensFrame = (int) $product['needs_lenses'] === 1;
 $isNew       = strtotime($product['date_added']) >= strtotime('-30 days');
 
-// The "Specifications & Size" tab. Columns are missing until
-// database/update_product_details.sql is run, hence the ?? null.
 $measurements = [];
 foreach (ProductController::FRAME_MEASUREMENTS as $key => $rule) {
     if (($product[$key] ?? null) !== null) {
@@ -73,28 +63,29 @@ $features = array_filter([
     'Prescription lenses' => $isLensFrame ? 'Can be fitted' : null,
 ], fn($value) => $value !== null && $value !== '');
 
-// "Ask on WhatsApp" goes to the shop's own number (Settings), with the product named
-$askLink = whatsapp_link() !== ''
-    ? whatsapp_link() . '?text=' . rawurlencode('Hello, I am interested in ' . $product['product_title']
-                                                 . ' (' . site_link('views/single_product.php?id=' . $productId) . ')')
-    : '';
+$askLink = whatsapp_link();
+if ($askLink !== '') {
+    $askLink .= '?text=' . rawurlencode('Hello, I am interested in ' . $product['product_title']
+                                        . ' (' . site_link('views/single_product.php?id=' . $productId) . ')');
+}
+$showFooterWhatsApp = $askLink === '';
+$showWhatsAppShare = $askLink === '';
 
-// Reviews, saved/compare state, extra photos and "recently viewed".
-// This also counts the visit (for recommendations and the staff insights).
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 $extras = (new ShopFeatureController())->getProductPageExtras($product, is_logged_in() ? (int) $_SESSION['customer_id'] : null);
-$photos = array_merge($product['product_image'] ? [$product['product_image']] : [], array_column($extras['images'], 'image_path'));
-// The big photo starts on the chosen colour's photo, if it has one
+$photos = array_values(array_unique(array_filter(array_merge(
+    [$product['product_image']],
+    array_column($extras['images'], 'image_path'),
+    array_column($colours, 'image_path')
+))));
 $mainPhoto = ($chosenColour['image_path'] ?? null) ?: ($photos[0] ?? null);
 
-// For search engines and link previews (layout/header.php prints these)
 $pageTitle       = $product['product_title'];
 $pageDescription = mb_strimwidth(trim($product['product_desc'] ?: $product['product_title'] . ' from ' . SITE_FULL_NAME . ', ' . money($product['product_price']) . '.'), 0, 160, '…');
 $pageImage       = $product['product_image'];
 require __DIR__ . '/layout/header.php';
 ?>
 
-<!-- Product details for Google (schema.org), so search results can show price, stock and rating -->
 <script type="application/ld+json">
 <?= json_encode(array_filter([
     '@context'    => 'https://schema.org',
@@ -118,7 +109,6 @@ require __DIR__ . '/layout/header.php';
 
 <div class="container product-page">
 
-    <!-- Breadcrumb: where this page sits in the shop -->
     <nav class="breadcrumb" aria-label="Breadcrumb">
         <ol>
             <li><a href="<?= url('index.php') ?>">Home</a></li>
@@ -128,11 +118,16 @@ require __DIR__ . '/layout/header.php';
     </nav>
 
     <div class="product-detail">
-        <!-- Photos: the big photo, with the other photos beside it -->
         <div class="product-gallery js-gallery <?= count($photos) > 1 ? 'has-thumbs' : '' ?>">
             <div class="product-detail-image">
+                <?php
+                $wishProductId = $productId;
+                $wishProductTitle = $product['product_title'];
+                $isWished = $extras['wished'];
+                require __DIR__ . '/layout/wishlist_button.php';
+                ?>
                 <?php if ($mainPhoto): ?>
-                    <img src="<?= url($mainPhoto) ?>" alt="<?= e($product['product_title']) ?><?= $chosenColour ? ' in ' . e($chosenColour['colour_name']) : '' ?>"
+                    <img src="<?= url($mainPhoto) ?>" alt="<?= e($product['product_title']) ?><?= !empty($chosenColour['image_path']) ? ' in ' . e($chosenColour['colour_name']) : '' ?>"
                          class="js-gallery-main" data-default-src="<?= $photos ? e(url($photos[0])) : '' ?>">
                 <?php else: ?>
                     <span class="material-symbols-outlined product-no-image" aria-hidden="true">eyeglasses</span>
@@ -142,14 +137,14 @@ require __DIR__ . '/layout/header.php';
                 <?php endif; ?>
             </div>
             <?php if (count($photos) > 1): ?>
-                <!-- More photos: each thumbnail shows its photo in the big frame (or opens it without JavaScript) -->
                 <ul class="gallery-thumbs">
                     <?php foreach ($photos as $i => $photo): ?>
+                        <?php $activePhoto = $photo === $mainPhoto; ?>
                         <li>
-                            <a href="<?= url($photo) ?>" class="gallery-thumb <?= $i === 0 ? 'is-active' : '' ?>"
+                            <a href="<?= url($photo) ?>" class="gallery-thumb <?= $activePhoto ? 'is-active' : '' ?>"
                                data-alt="<?= e($product['product_title']) ?>, photo <?= $i + 1 ?> of <?= count($photos) ?>"
-                               <?= $i === 0 ? 'aria-current="true"' : '' ?>>
-                                <img src="<?= url($photo) ?>" alt="Show photo <?= $i + 1 ?>">
+                               <?= $activePhoto ? 'aria-current="true"' : '' ?>>
+                                <img src="<?= url($photo) ?>" alt="Show photo <?= $i + 1 ?>" loading="lazy" decoding="async">
                             </a>
                         </li>
                     <?php endforeach; ?>
@@ -167,20 +162,8 @@ require __DIR__ . '/layout/header.php';
                     <?php endif; ?>
                     <h1><?= e($product['product_title']) ?></h1>
                 </div>
-                <!-- Save for later (the heart) -->
-                <form action="<?= url('actions/toggle_wishlist_action.php') ?>" method="POST" class="pd-wish">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="product_id" value="<?= (int) $product['product_id'] ?>">
-                    <button type="submit" class="pd-wish-button <?= $extras['wished'] ? 'is-saved' : '' ?>"
-                            aria-pressed="<?= $extras['wished'] ? 'true' : 'false' ?>"
-                            title="<?= $extras['wished'] ? 'Saved. Press to remove from your wishlist' : 'Save to your wishlist' ?>">
-                        <span class="material-symbols-outlined" aria-hidden="true"><?= $extras['wished'] ? 'heart_check' : 'favorite' ?></span>
-                        <span class="visually-hidden"><?= $extras['wished'] ? 'Saved to your wishlist' : 'Save to your wishlist' ?></span>
-                    </button>
-                </form>
             </div>
 
-            <!-- Key facts as coloured tags -->
             <ul class="pd-tags">
                 <li class="pd-tag pd-tag-purple">Type: <?= e($product['cat_name']) ?></li>
                 <?php if (($product['frame_size'] ?? null) !== null): ?>
@@ -207,14 +190,12 @@ require __DIR__ . '/layout/header.php';
             <?php endif; ?>
 
             <?php if ($canBuy): ?>
-                <!-- Add to cart. Guests can add too; the cart moves into their account when they log in. -->
                 <form action="<?= url('actions/add_to_cart_action.php') ?>" method="POST" class="add-to-cart">
                     <?= csrf_field() ?>
                     <input type="hidden" name="product_id" value="<?= (int) $product['product_id'] ?>">
             <?php endif; ?>
 
-            <!-- Colour (left) and stock (right). Stock is an icon and words, not colour alone. -->
-            <div class="pd-option-row">
+            <div class="pd-option-row" id="product-options">
                 <?php if (!empty($shownColours)): ?>
                     <?php
                     $pickerColours  = $shownColours;
@@ -236,9 +217,8 @@ require __DIR__ . '/layout/header.php';
                 <?php endif; ?>
             </div>
 
-            <hr class="pd-divider">
-
             <?php if ($canBuy): ?>
+                    <hr class="pd-divider">
                     <div class="pd-qty">
                         <label for="qty">Quantity</label>
                         <input type="number" id="qty" name="qty" value="1" min="1"
@@ -250,8 +230,6 @@ require __DIR__ . '/layout/header.php';
                             <?= $isLensFrame ? 'Frame Only' : 'Add to Cart' ?>
                         </button>
                         <?php if ($isLensFrame): ?>
-                            <!-- The main way to buy a frame: made up with the customer's prescription.
-                                 js/ui.js adds the colour picked above to this link. -->
                             <?php $rxLink = 'views/prescription_order.php?id=' . (int) $product['product_id']; ?>
                             <a href="<?= url($rxLink . ($chosenColour ? '&colour=' . (int) $chosenColour['colour_id'] : '')) ?>"
                                class="btn btn-primary js-colour-link" data-base-href="<?= url($rxLink) ?>">
@@ -266,8 +244,6 @@ require __DIR__ . '/layout/header.php';
                         <?php endif; ?>
                     </div>
                 </form>
-            <?php else: ?>
-                <p class="pd-sold-out-note">Sold out. Ask us when it will be back.</p>
             <?php endif; ?>
 
             <?php if ($askLink !== ''): ?>
@@ -277,7 +253,6 @@ require __DIR__ . '/layout/header.php';
                 </a>
             <?php endif; ?>
 
-            <!-- Compare and share -->
             <div class="product-actions">
                 <form action="<?= url('actions/toggle_compare_action.php') ?>" method="POST">
                     <?= csrf_field() ?>
@@ -300,9 +275,6 @@ require __DIR__ . '/layout/header.php';
         </div>
     </div>
 
-    <!-- ---------- Tabs: Specifications & Size, Description, Reviews ----------
-         js/ui.js turns these into tabs. Without JavaScript all three are
-         shown one after another, each with its own heading. -->
     <div class="pd-tabs js-tabs">
         <div class="pd-tablist" role="tablist" aria-label="About <?= e($product['product_title']) ?>" hidden>
             <button type="button" role="tab" id="tab-specs" aria-controls="specs" class="pd-tab">Specifications &amp; Size</button>
@@ -312,7 +284,6 @@ require __DIR__ . '/layout/header.php';
             </button>
         </div>
 
-        <!-- Specifications & Size -->
         <section class="pd-panel" id="specs" role="tabpanel" aria-labelledby="tab-specs" tabindex="0">
             <h2>Frame Specifications</h2>
             <?php if (!empty($measurements)): ?>
@@ -358,19 +329,16 @@ require __DIR__ . '/layout/header.php';
             <?php endif; ?>
         </section>
 
-        <!-- Description -->
         <section class="pd-panel product-description" id="product-text" role="tabpanel" aria-labelledby="tab-description" tabindex="0">
             <h2>About this product</h2>
             <?php if ($product['product_desc']): ?>
                 <?php $listenTarget = '#product-text'; require __DIR__ . '/layout/listen_button.php'; ?>
-                <!-- nl2br keeps the line breaks staff typed; e() runs first so it stays safe -->
                 <p><?= nl2br(e($product['product_desc'])) ?></p>
             <?php else: ?>
                 <p class="muted">No description yet.</p>
             <?php endif; ?>
         </section>
 
-        <!-- Reviews -->
         <section class="pd-panel product-reviews" id="reviews" role="tabpanel" aria-labelledby="tab-reviews" tabindex="0">
             <h2 id="reviews-heading">Customer reviews</h2>
             <?php if ($extras['average'] !== null): ?>
@@ -421,7 +389,6 @@ require __DIR__ . '/layout/header.php';
             <?php elseif ($extras['review_state'] === 'login'): ?>
                 <p class="review-note">Bought this product? <a href="<?= url('views/login.php') ?>">Log in</a> to write a review.</p>
             <?php elseif ($extras['review_state'] === 'not_bought'): ?>
-                <!-- Logged in, but has not received this product yet -->
                 <p class="review-note">
                     <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
                     You can review this once your order is delivered.

@@ -1,7 +1,4 @@
--- Run this ONCE on a database created before the e-commerce features module
--- (the school server and your laptop). New installs from chairmanoptics.sql
--- already have all of this.
--- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
+-- Add reviews, wishlists, product views, and extra product photos.
 
 -- In person or online (video) appointments
 ALTER TABLE co_appointments
@@ -14,8 +11,8 @@ CREATE TABLE IF NOT EXISTS co_reviews (
     review_id     INT AUTO_INCREMENT PRIMARY KEY,
     product_id    INT           NOT NULL,
     customer_id   INT           NULL,
-    reviewer_name VARCHAR(60)   NOT NULL,              -- e.g. "Ama T." (first name and initial only)
-    rating        TINYINT       NOT NULL,              -- 1 to 5 stars
+    reviewer_name VARCHAR(60)   NOT NULL,
+    rating        TINYINT       NOT NULL,
     comment       VARCHAR(1000) NOT NULL,
     review_status ENUM('Pending', 'Approved', 'Hidden') NOT NULL DEFAULT 'Pending',
     moderated_by  INT           NULL,

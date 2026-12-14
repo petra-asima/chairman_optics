@@ -206,7 +206,7 @@ html.high-contrast .clinic-hero {
 
 .clinic-home .clinic-services + .home-collection,
 .clinic-home .home-collection + .home-section:not(.home-band):not(.clinic-process) {
-    padding-block-start: 0;  /* white follows white: no double gap */
+    padding-block-start: 0;
 }
 
 .clinic-home .section-head {
@@ -231,8 +231,6 @@ html.high-contrast .clinic-hero {
     gap: clamp(1.5rem, 5vw, 4.5rem);
 }
 
-/* A light blue band (the same as "Ready to book your eye exam?"),
-   running the full width of the screen, edge to edge */
 .clinic-home .clinic-about {
     width: 100%;
     margin-inline: 0;
@@ -371,7 +369,6 @@ html.high-contrast .clinic-testimonials {
     transform: scale(1.045);
 }
 
-/* A service card is a photo and a name; the details are on the Services page */
 .clinic-service-copy {
     display: flex;
     flex: 1;
@@ -394,7 +391,6 @@ html.high-contrast .clinic-testimonials {
     font-size: 1.15rem;
 }
 
-/* Product cards on the home page: photo, name, price and colours only */
 .clinic-home .product-card :is(.product-card-brand, .product-card-note, .stars) {
     display: none;
 }
@@ -603,7 +599,6 @@ html.high-contrast .clinic-testimonials {
     }
 }
 
-/* Phones: services and steps stay two to a row, so the page is short */
 @media (max-width: 560px) {
     .clinic-service-grid {
         gap: .75rem;

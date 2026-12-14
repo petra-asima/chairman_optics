@@ -1,12 +1,9 @@
 <?php
-// Handles the "Update stock" form on the Stock page.
-// Every change is saved in co_stock_movements with a reason.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_post('views/admin/stock.php');
 
-// Only Receptionists (and the Admin) manage stock
 require_staff(['Receptionist']);
 
 require_csrf('views/admin/stock.php');
@@ -23,7 +20,7 @@ $controller = new ProductController();
 $result = $controller->adjustStock($data, (int) $_SESSION['staff_id']);
 
 if (!$result['success']) {
-    set_old($data); // keep the choices so staff do not retype them
+    set_old($data);
 } else {
     clear_old();
 }

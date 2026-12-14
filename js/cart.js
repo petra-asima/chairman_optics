@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var qtyInputs = document.querySelectorAll('.js-qty');
 
     qtyInputs.forEach(function (input) {
-        // The button is not needed when the box saves by itself
         var button = input.form.querySelector('.btn-update');
         if (button) {
             button.hidden = true;
@@ -27,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ---------- Checkout: only show the address box for Delivery ----------
     var addressBox = document.querySelector('.js-address');
     var methodRadios = document.querySelectorAll('input[name="delivery_method"]');
 
@@ -43,7 +41,6 @@ document.addEventListener('DOMContentLoaded', function () {
         showAddressIfDelivery();
     }
 
-    // ---------- Checkout: stop a double click paying twice ----------
     var checkoutForm = document.getElementById('checkout-form');
 
     if (checkoutForm) {

@@ -1,5 +1,4 @@
 <?php
-// Customer registration page
 require_once __DIR__ . '/../core/core.php';
 redirect_if_logged_in();
 

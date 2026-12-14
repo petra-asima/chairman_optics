@@ -1,11 +1,9 @@
 <?php
-// Handles the "Add staff account" form (views/admin/staff_form.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/StaffController.php';
 
 require_post('views/admin/staff_form.php');
 
-// Only the Admin manages staff accounts
 require_staff(['Admin']);
 
 require_csrf('views/admin/staff_form.php');
@@ -24,7 +22,6 @@ $controller = new StaffController();
 $result = $controller->addStaff($data, (int) $_SESSION['staff_id']);
 
 if (!$result['success']) {
-    // Send the errors back and keep what was typed (never the passwords)
     $_SESSION['form_errors'] = $result['errors'];
     unset($data['staff_pass'], $data['confirm_pass']);
     set_old($data);

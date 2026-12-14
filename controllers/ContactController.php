@@ -1,8 +1,8 @@
 <?php
 // Controller: the Contact page form, and the front desk's list of enquiries.
 // Spam protection without a third-party CAPTCHA:
-//  - a hidden "website" box that people never see but spam robots fill in
-//  - one message per visitor every MIN_SECONDS_BETWEEN seconds
+// a hidden "website" box that people never see but spam robots fill in
+// one message per visitor every MIN_SECONDS_BETWEEN seconds
 require_once __DIR__ . '/../classes/ContactClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
@@ -26,7 +26,6 @@ class ContactController
      */
     public function sendMessage(array $data, ?int $customerId, ?int $lastSentAt): array
     {
-        // A robot filled in the hidden box: pretend it worked, save nothing
         if ($data['website'] !== '') {
             return ['success' => true, 'saved' => false, 'message' => 'Thank you. We will get back to you soon.'];
         }
@@ -72,7 +71,6 @@ class ContactController
                 'message' => 'Thank you, ' . $data['sender_name'] . '. Your message has been sent and we will get back to you soon.'];
     }
 
-    // ---------- Staff ----------
 
     public function getEnquiries(bool $handled): array
     {

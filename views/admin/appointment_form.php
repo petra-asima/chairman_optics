@@ -1,6 +1,4 @@
 <?php
-// Front-desk booking for walk-in and phone patients.
-// Opened from the day view, or from a patient's folder (?folder=CO-2026-0001).
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AppointmentController.php';
 require_staff(['Receptionist', 'Optometrist']);
@@ -28,7 +26,6 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <div class="admin-form">
 
-    <!-- Choosing the day reloads the page to show that day's free times -->
     <form method="GET" action="" class="admin-panel">
         <h2>1. Day</h2>
         <input type="hidden" name="folder" value="<?= e($folder) ?>">
@@ -114,7 +111,6 @@ require __DIR__ . '/../layout/admin_header.php';
         $supportLegend = 'Support needed at this visit (as well as anything in the patient folder)';
         require __DIR__ . '/../layout/support_fields.php';
 
-        // Email, WhatsApp or both for the patient's confirmation and reminder
         $notifyValues   = $old ?: null;
         $notifyForStaff = true;
         require __DIR__ . '/../layout/notify_fields.php';

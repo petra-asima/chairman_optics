@@ -1,19 +1,9 @@
 <?php
-// Model: all SQL for products and stock lives here.
-// Tables used: co_categories, co_brands, co_products,
-// co_stock_movements and co_lens_options.
-//
-// Note: the shoppn lab uses a separate class for brands and categories.
-// This project keeps them together in one class because they are only
-// ever used by the Products and Stock module. Each table has its own
-// section below.
 require_once __DIR__ . '/../core/db_class.php';
 
 class ProductClass extends Database
 {
-    // =================================================================
     // CATEGORIES (co_categories)
-    // =================================================================
 
     /**
      * Every category with how many products use it.
@@ -87,7 +77,6 @@ class ProductClass extends Database
         }
     }
 
-    /** Only call this after checking no products use the category. */
     public function deleteCategory(int $catId): bool
     {
         try {
@@ -102,7 +91,6 @@ class ProductClass extends Database
         }
     }
 
-    /** How many products are in this category? */
     public function countProductsInCategory(int $catId): int
     {
         $stmt = $this->conn->prepare('SELECT COUNT(*) AS total FROM co_products WHERE product_cat = ?');
@@ -114,9 +102,7 @@ class ProductClass extends Database
     }
 
 
-    // =================================================================
     // BRANDS (co_brands)
-    // =================================================================
 
     /**
      * Every brand with how many products use it.
@@ -145,7 +131,6 @@ class ProductClass extends Database
         return $row ?: false;
     }
 
-    /** Is this brand name already used by another brand? */
     public function brandNameExists(string $name, int $ignoreId = 0): bool
     {
         $stmt = $this->conn->prepare('SELECT brand_id FROM co_brands WHERE brand_name = ? AND brand_id <> ?');
@@ -187,7 +172,6 @@ class ProductClass extends Database
         }
     }
 
-    /** Only call this after checking no products use the brand. */
     public function deleteBrand(int $brandId): bool
     {
         try {
@@ -202,7 +186,6 @@ class ProductClass extends Database
         }
     }
 
-    /** How many products use this brand? */
     public function countProductsInBrand(int $brandId): int
     {
         $stmt = $this->conn->prepare('SELECT COUNT(*) AS total FROM co_products WHERE product_brand = ?');
@@ -214,9 +197,7 @@ class ProductClass extends Database
     }
 
 
-    // =================================================================
     // PRODUCTS (co_products)
-    // =================================================================
 
     /**
      * Products for the staff list, with brand and category names.
@@ -268,8 +249,6 @@ class ProductClass extends Database
 
     private function staffProductFilters(string $search, int $catId, bool $lowOnly): array
     {
-        // Build the WHERE part one filter at a time.
-        // Values still go through bind_param, never straight into the SQL.
         $where  = ' WHERE 1 = 1';
         $types  = '';
         $params = [];
@@ -327,8 +306,6 @@ class ProductClass extends Database
                      reorder_level, is_service, needs_lenses, is_active)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
-            // product_brand, product_image and the text columns may be NULL.
-            // bind_param sends a PHP null as SQL NULL.
             $stmt->bind_param(
                 'iisdsssssiiii',
                 $p['product_cat'], $p['product_brand'], $p['product_title'], $p['product_price'],
@@ -346,10 +323,6 @@ class ProductClass extends Database
         }
     }
 
-    /**
-     * Update a product's details. Stock is NOT changed here on purpose:
-     * stock only changes through adjustStock(), so every change is recorded.
-     */
     public function updateProduct(int $productId, array $p): bool
     {
         try {
@@ -377,7 +350,6 @@ class ProductClass extends Database
         }
     }
 
-    /** Show (1) or hide (0) a product in the shop. */
     /**
      * Save a product's frame specifications (the "Specifications & Size"
      * tab). Each value may be NULL (not known).
@@ -408,7 +380,6 @@ class ProductClass extends Database
         }
     }
 
-    /** Has this product ever been ordered? Ordered products must never be deleted. */
     public function productHasOrders(int $productId): bool
     {
         $stmt = $this->conn->prepare('SELECT COUNT(*) AS total FROM co_orderdetails WHERE product_id = ?');
@@ -449,9 +420,7 @@ class ProductClass extends Database
     }
 
 
-    // =================================================================
     // STOCK (co_products.product_stock and co_stock_movements)
-    // =================================================================
 
     /**
      * Change a product's stock and record why, as one transaction.
@@ -465,8 +434,6 @@ class ProductClass extends Database
     {
         $this->conn->begin_transaction();
         try {
-            // FOR UPDATE locks the row, so two staff changing the same
-            // product at the same moment cannot overwrite each other.
             $stmt = $this->conn->prepare(
                 'SELECT product_stock FROM co_products WHERE product_id = ? FOR UPDATE'
             );
@@ -563,15 +530,7 @@ class ProductClass extends Database
     }
 
 
-    // =================================================================
-    // ONLINE SHOP (what customers see)
-    // The shop only shows products that are switched on (is_active = 1)
-    // and are not services, such as an eye exam fee.
-    // =================================================================
 
-    // The sort orders customers can choose. ORDER BY cannot use a "?"
-    // placeholder, so the SQL comes from this fixed list and never from
-    // what the visitor typed.
     private const SHOP_SORTS = [
         'newest'     => 'p.date_added DESC, p.product_id DESC',
         'price_low'  => 'p.product_price ASC, p.product_title ASC',
@@ -591,7 +550,6 @@ class ProductClass extends Database
         $sql = ' WHERE p.is_active = 1 AND p.is_service = 0';
 
         if ($f['q'] !== '') {
-            // Escape % and _ so they are searched for as normal characters
             $like = '%' . addcslashes($f['q'], '%_\\') . '%';
             $sql .= ' AND (p.product_title LIKE ? OR p.product_keywords LIKE ? OR b.brand_name LIKE ?)';
             $types .= 'sss';
@@ -608,7 +566,6 @@ class ProductClass extends Database
             $params[] = $f['brand'];
         }
         if ($f['colour'] !== '') {
-            // The product's own colour, or one of the colours it comes in
             $sql .= ' AND (p.product_colour = ?
                           OR EXISTS (SELECT 1 FROM co_product_colours pc
                                      WHERE pc.product_id = p.product_id AND pc.colour_name = ?))';
@@ -617,7 +574,6 @@ class ProductClass extends Database
         }
         if ($f['gender'] !== '') {
             if ($f['gender'] === 'Men' || $f['gender'] === 'Women') {
-                // Unisex products suit adults of any gender, so they appear here too
                 $sql .= " AND (p.product_gender = ? OR p.product_gender = 'Unisex')";
             } else {
                 $sql .= ' AND p.product_gender = ?';
@@ -673,7 +629,6 @@ class ProductClass extends Database
         return $rows;
     }
 
-    /** How many shop products match the filters (for the page numbers). */
     public function countShopProducts(array $filters): int
     {
         $types  = '';
@@ -715,7 +670,6 @@ class ProductClass extends Database
         return $row ?: false;
     }
 
-    /** Other shop products in the same category, for "You may also like". */
     public function getRelatedProducts(int $catId, int $excludeId, int $limit = 4): array
     {
         $stmt = $this->conn->prepare(
@@ -739,10 +693,6 @@ class ProductClass extends Database
         return $rows;
     }
 
-    /**
-     * Categories that have at least one shop product, for the filters
-     * and the Shop menu. Empty categories are left out.
-     */
     public function getShopCategories(): array
     {
         $result = $this->conn->query(
@@ -756,7 +706,6 @@ class ProductClass extends Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    /** Brands that have at least one shop product. */
     public function getShopBrands(): array
     {
         $result = $this->conn->query(
@@ -788,7 +737,6 @@ class ProductClass extends Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    /** The clinic's services and their prices (e.g. the eye exam fee), for the Services page. */
     public function getServices(): array
     {
         $result = $this->conn->query(
@@ -800,10 +748,6 @@ class ProductClass extends Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    /**
-     * Every colour used by a shop product, for the colour filter: the
-     * products' own colours and the colours they come in.
-     */
     public function getShopColours(): array
     {
         $result = $this->conn->query(
@@ -822,12 +766,6 @@ class ProductClass extends Database
     }
 
 
-    // =================================================================
-    // LENS OPTIONS (co_lens_options)
-    // Lens types and coatings chosen when ordering prescription glasses.
-    // There is no delete: old orders and carts point to these rows, so
-    // an option that is no longer offered is switched off instead.
-    // =================================================================
 
     /** @return array */
     public function getAllLensOptions(): array
@@ -851,7 +789,6 @@ class ProductClass extends Database
         return $row ?: false;
     }
 
-    /** Is this lens name already used by another option? */
     public function lensNameExists(string $name, int $ignoreId = 0): bool
     {
         $stmt = $this->conn->prepare('SELECT lens_id FROM co_lens_options WHERE lens_name = ? AND lens_id <> ?');

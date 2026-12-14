@@ -1,6 +1,4 @@
 <?php
-// Stock page: low-stock alerts, a form to record stock changes,
-// and the history of recent changes.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ProductController.php';
 require_staff(['Receptionist']);
@@ -10,8 +8,6 @@ $lowStock   = $controller->getLowStock();
 $products   = $controller->getStockProducts();
 $movements  = $controller->getRecentMovements(50);
 
-// Pre-select a product: from the form that just came back with an
-// error, or from a "Restock" link (stock.php?product_id=N)
 $old        = $_SESSION['old'] ?? [];
 $selectedId = (int) ($old['product_id'] ?? ($_GET['product_id'] ?? 0));
 $oldReason  = $old['reason'] ?? 'Restock';
@@ -23,7 +19,6 @@ require __DIR__ . '/../layout/product_tabs.php';
 
 <div class="admin-split">
 
-    <!-- ---------- Record a stock change ---------- -->
     <section class="admin-panel">
         <h2>Update stock</h2>
 
@@ -64,7 +59,6 @@ require __DIR__ . '/../layout/product_tabs.php';
                     </div>
                 </div>
 
-                <!-- Only an adjustment can take stock out (shown by js/admin.js) -->
                 <div class="form-group js-direction" <?= $oldReason === 'Adjustment' ? '' : 'hidden' ?>>
                     <label for="direction">Add or remove?</label>
                     <select id="direction" name="direction">
@@ -86,7 +80,6 @@ require __DIR__ . '/../layout/product_tabs.php';
         <?php endif; ?>
     </section>
 
-    <!-- ---------- Low-stock alerts ---------- -->
     <section class="admin-panel">
         <h2>
             <span class="material-symbols-outlined icon-warning" aria-hidden="true">warning</span>
@@ -135,7 +128,6 @@ require __DIR__ . '/../layout/product_tabs.php';
     </section>
 </div>
 
-<!-- ---------- Stock history ---------- -->
 <details class="admin-panel admin-disclosure">
     <summary>Recent stock changes <span class="muted"><?= count($movements) ?> shown when expanded</span></summary>
     <div class="admin-disclosure-content">

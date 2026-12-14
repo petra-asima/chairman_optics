@@ -1,13 +1,9 @@
 <?php
-// Handles the status buttons on views/admin/order_detail.php.
-// Which statuses each role may choose is decided in
-// OrderController::allowedStatuses(), the same list that draws the buttons.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
 require_post('views/admin/orders.php');
 
-// Receptionists and Lab Technicians (and the Admin) work on orders
 require_staff(['Receptionist', 'Lab Technician']);
 
 $orderId    = (int) ($_POST['order_id'] ?? 0);

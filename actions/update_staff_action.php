@@ -1,12 +1,9 @@
 <?php
-// Handles the "Edit staff details" form (views/admin/staff_form.php?id=N).
-// The password is changed separately, by reset_staff_pass_action.php.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/StaffController.php';
 
 require_post('views/admin/staff.php');
 
-// Only the Admin manages staff accounts
 require_staff(['Admin']);
 
 require_csrf('views/admin/staff.php');

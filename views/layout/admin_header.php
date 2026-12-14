@@ -1,6 +1,4 @@
 <?php
-// Top of every back-office page: sidebar menu and top bar.
-// The page must call require_staff() and set $pageTitle before including this.
 $pageTitle   = $pageTitle ?? 'Staff Area';
 $menu        = require __DIR__ . '/admin_menu.php';
 $currentPage = basename($_SERVER['PHP_SELF']);
@@ -23,7 +21,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
 <div class="admin-layout">
 
-    <!-- Sidebar: only shows the sections this role can use -->
     <aside class="admin-sidebar">
         <a href="<?= url('views/admin/dashboard.php') ?>" class="admin-logo">
             <img src="<?= url('images/logo-white.png') ?>" alt="<?= e(SITE_NAME) ?> staff area">
@@ -33,8 +30,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             <summary>Staff menu</summary>
             <nav aria-label="Staff menu" class="admin-nav-wrap">
                 <?php
-                // Group the items this role can see under their headings
-                // (Overview, Clinic, Money ...). Groups with nothing to show are skipped.
                 $groups = [];
                 foreach ($menu as $item) {
                     if (staff_can($item['roles'])) {
@@ -75,7 +70,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
     <div class="admin-main">
 
-        <!-- Top bar: page title, who is logged in, and log out -->
         <header class="admin-topbar">
             <h1><?= e($pageTitle) ?></h1>
 
@@ -96,6 +90,5 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
         <main class="admin-content" id="main-content" tabindex="-1">
             <?php
-            // One-time success or error message from the last action
             require __DIR__ . '/flash_toast.php';
             ?>

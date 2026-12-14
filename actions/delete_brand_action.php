@@ -6,7 +6,6 @@ require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_post('views/admin/brand.php');
 
-// Only Receptionists (and the Admin) manage products
 require_staff(['Receptionist']);
 
 require_csrf('views/admin/brand.php');

@@ -1,6 +1,4 @@
 <?php
-// Record a payment on an existing order: the balance on a deposit,
-// or money owed by a debtor. Opened from an order page or from Debtors.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AccountingController.php';
 require_staff(['Receptionist', 'Accountant']);
@@ -17,7 +15,6 @@ $balance = round((float) $order['order_total'] - (float) $order['amount_paid'], 
 $errors  = get_form_errors();
 $old     = $_SESSION['old'] ?? [];
 
-// Go back to the page the person came from (only these two are allowed)
 $from     = ($_GET['from'] ?? '') === 'debtors' ? 'debtors' : 'payments';
 $backPage = $from === 'debtors' ? 'views/admin/debtors.php' : 'views/admin/payments.php';
 

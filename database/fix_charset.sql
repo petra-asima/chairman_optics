@@ -1,16 +1,4 @@
--- =====================================================================
--- Chairman Optics: one-time fix for tables created before every table
--- declared utf8mb4 (see the note at the top of chairmanoptics.sql).
---
--- What it fixes: the cedi sign (₵) and letters such as Ɔ and Ɛ could not
--- be saved in latin1 tables (for example in the audit trail).
---
--- HOW TO RUN (school server or local):
---   1. In phpMyAdmin, click your database in the left panel.
---   2. Open the SQL tab, paste this whole file, and click Go.
--- It is safe to run more than once. It keeps all data, and only changes
--- tables that start with co_.
--- =====================================================================
+-- Convert existing project tables to utf8mb4.
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

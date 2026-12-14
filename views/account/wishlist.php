@@ -1,6 +1,4 @@
 <?php
-// Saved Items: products the customer saved with the "Save" button,
-// and "Recommended for you" based on what they bought, saved and viewed.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ShopFeatureController.php';
 require_login();

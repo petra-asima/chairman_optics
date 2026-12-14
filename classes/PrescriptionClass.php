@@ -1,18 +1,9 @@
 <?php
-// Model: all SQL for prescriptions (co_prescriptions).
-// Prescriptions come from two places:
-//   'Exam'   - written by the optometrist at an eye exam. ExamClass saves
-//              these in the same transaction as the exam, already checked
-//              (is_verified = 1).
-//   'Upload' - a photo or PDF a customer uploads when ordering glasses
-//              online. These start unchecked (is_verified = 0). The
-//              optometrist reads the file, types the values in and marks
-//              it checked before the lab may cut lenses.
+// Exam prescriptions are already verified. Customer uploads need optometrist review.
 require_once __DIR__ . '/../core/db_class.php';
 
 class PrescriptionClass extends Database
 {
-    // The columns a customer's prescription list needs
     private const LIST_COLUMNS =
         'rx.prescription_id, rx.source, rx.re_sphere, rx.re_cylinder, rx.re_axis, rx.re_add,
          rx.le_sphere, rx.le_cylinder, rx.le_axis, rx.le_add, rx.pd, rx.notes,
@@ -38,9 +29,7 @@ class PrescriptionClass extends Database
         return $rows;
     }
 
-    // =================================================================
     // CUSTOMER: choosing a prescription when ordering glasses online
-    // =================================================================
 
     /**
      * A customer's prescriptions made on or after $since, newest first.
@@ -110,7 +99,6 @@ class PrescriptionClass extends Database
         }
     }
 
-    /** Remove an upload row again (only used if adding it to the cart failed). */
     public function deleteUnusedUpload(int $prescriptionId): bool
     {
         $stmt = $this->conn->prepare(
@@ -122,12 +110,8 @@ class PrescriptionClass extends Database
         return $ok;
     }
 
-    // =================================================================
     // STAFF: the optometrist checks uploaded prescriptions
-    // =================================================================
 
-    // Customer name and phone, and the open orders that use the prescription.
-    // GROUP_CONCAT joins the invoice numbers into one text, e.g. "INV-2026-00012, INV-2026-00015".
     private const STAFF_COLUMNS =
         "rx.*, c.customer_fname, c.customer_lname, c.customer_contact, pt.folder_no,
          (SELECT GROUP_CONCAT(DISTINCT o.invoice_no ORDER BY o.order_id SEPARATOR ', ')
@@ -156,7 +140,6 @@ class PrescriptionClass extends Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    /** The most recently checked uploads, newest first, so staff can look back. */
     public function getRecentlyChecked(int $limit = 20): array
     {
         $stmt = $this->conn->prepare(
@@ -175,7 +158,6 @@ class PrescriptionClass extends Database
         return $rows;
     }
 
-    /** How many uploads the optometrist still needs to check (for the dashboard). */
     public function countUploadsToCheck(): int
     {
         return count($this->getUploadsToCheck());
@@ -214,7 +196,6 @@ class PrescriptionClass extends Database
                  pd = ?, notes = ?, is_verified = 1
              WHERE prescription_id = ? AND source = 'Upload' AND is_verified = 0"
         );
-        // Types: each eye is sphere, cylinder (dd), axis (i), add (d); then pd (d), notes (s), id (i)
         $stmt->bind_param('ddid' . 'ddid' . 'dsi',
             $rx['re_sphere'], $rx['re_cylinder'], $rx['re_axis'], $rx['re_add'],
             $rx['le_sphere'], $rx['le_cylinder'], $rx['le_axis'], $rx['le_add'],

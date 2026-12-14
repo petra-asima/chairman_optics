@@ -1,25 +1,13 @@
--- =====================================================================
--- Product colours: a customer picks the colour on the product page
---
--- Run this ONCE on an existing database (the school server and your
--- laptop). It only ADDS: one new table and two new columns. Nothing is
--- dropped or renamed, so no data is lost.
--- New installs from chairmanoptics.sql already have all of this.
--- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
--- =====================================================================
+-- Add product colour variants.
 
--- ---------------------------------------------------------------------
 -- co_product_colours: the colours a product comes in. A product with no
 -- rows here has one colour (co_products.product_colour). Stock is still
--- counted per product; in_stock only switches a colour off ("sold out").
--- Staff add colours on Products and Stock > Edit product > Colours.
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS co_product_colours (
     colour_id   INT AUTO_INCREMENT PRIMARY KEY,
     product_id  INT          NOT NULL,
-    colour_name VARCHAR(50)  NOT NULL,                 -- e.g. Tortoise brown
-    colour_hex  CHAR(7)      NOT NULL,                 -- the swatch, e.g. #6B3E1F
-    image_path  VARCHAR(255) NULL,                     -- a photo in this colour (optional)
+    colour_name VARCHAR(50)  NOT NULL,
+    colour_hex  CHAR(7)      NOT NULL,
+    image_path  VARCHAR(255) NULL,
     in_stock    TINYINT(1)   NOT NULL DEFAULT 1,       -- 0 = shown as sold out
     sort_order  INT          NOT NULL DEFAULT 0,
     FOREIGN KEY (product_id) REFERENCES co_products(product_id) ON DELETE CASCADE,

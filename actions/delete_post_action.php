@@ -1,5 +1,4 @@
 <?php
-// Deletes a blog post (the Delete button on views/admin/blog.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/BlogController.php';
 

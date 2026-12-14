@@ -1,6 +1,4 @@
 <?php
-// Eye Exams: recent exams, searchable by folder number or name.
-// New exams are started from an appointment or a patient folder.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ExamController.php';
 require_staff(['Optometrist']);

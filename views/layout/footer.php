@@ -8,7 +8,7 @@
             $socials = array_filter([
                 'Facebook'  => setting('facebook_url'),
                 'X'         => setting('x_url'),
-                'WhatsApp'  => whatsapp_link(),
+                'WhatsApp'  => ($showFooterWhatsApp ?? true) ? whatsapp_link() : '',
                 'Instagram' => setting('instagram_url'),
                 'YouTube'   => setting('youtube_url'),
             ]);
@@ -64,7 +64,6 @@
             <p><?= e(SITE_PHONE) ?></p>
             <p><?= e(SITE_EMAIL) ?></p>
             <?php
-            // Opening hours, from the same settings as the booking calendar
             require_once __DIR__ . '/../../controllers/AppointmentController.php';
             [$footerOpen, $footerClosed] = AppointmentController::openingHours();
             ?>
@@ -78,8 +77,6 @@
 
 <script src="<?= url('js/site.js') ?>"></script>
 <script src="<?= url('js/validate.js') ?>"></script>
-<?php require __DIR__ . '/chatbot.php'; /* the "Ask us" assistant (customer pages only) */ ?>
 <script src="<?= url('js/ui.js') ?>"></script>
-<script src="<?= url('js/chatbot.js') ?>"></script>
 </body>
 </html>

@@ -1,5 +1,4 @@
 <?php
-// Patient folders: search by folder number, name or phone, and open a new folder.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/PatientController.php';
 require_staff(['Receptionist', 'Optometrist']);

@@ -1,6 +1,4 @@
 <?php
-// "Mark as Sent" on the Messages page, after staff sent a waiting message
-// themselves (WhatsApp or SMS from the shop phone, or the shop's email).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/NotificationController.php';
 

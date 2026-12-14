@@ -1,5 +1,4 @@
 <?php
-// Model: all SQL for co_contact_messages (the Contact page form).
 require_once __DIR__ . '/../core/db_class.php';
 
 class ContactClass extends Database

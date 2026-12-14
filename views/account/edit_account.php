@@ -1,6 +1,4 @@
 <?php
-// Edit Details: the customer's name, gender, email and phone.
-// Changing the email needs the current password (the email is the login).
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/CustomerController.php';
 require_login();

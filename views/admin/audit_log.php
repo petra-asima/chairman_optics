@@ -1,6 +1,4 @@
 <?php
-// Audit Trail (Admin only): every important action in the back office,
-// newest first, with filters. Read-only: entries are never changed or deleted.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AuditController.php';
 require_staff(['Admin']);
@@ -9,7 +7,6 @@ $controller = new AuditController();
 $filters    = $controller->cleanFilters($_GET);
 $result     = $controller->getPage($filters);
 
-// The address of this page with some filters changed
 $pageUrl = function (array $changes = []) use ($filters): string {
     $query = array_merge($filters, $changes);
     if (!isset($changes['page'])) {
@@ -49,7 +46,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </div>
 </div>
 
-<!-- ---------- Filters ---------- -->
 <form method="GET" action="" class="admin-panel audit-filters">
     <div class="form-group">
         <label for="from">From</label>
@@ -91,7 +87,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </div>
 </form>
 
-<!-- ---------- Entries ---------- -->
 <div class="admin-panel">
     <?php if (empty($result['entries'])): ?>
         <p class="admin-empty">No entries match these filters.</p>

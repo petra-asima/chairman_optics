@@ -1,14 +1,11 @@
 <?php
-// Handles the "Record an expense" form on views/admin/expenses.php.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AccountingController.php';
 
 require_post('views/admin/expenses.php');
 
-// Only the Accountant (and the Admin) records expenses
 require_staff(['Accountant']);
 
-// A receipt bigger than the server allows empties the whole form
 if (empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     set_flash('error', 'The receipt is too large. Please use a file under 5 MB.');
     redirect('views/admin/expenses.php');
@@ -34,5 +31,4 @@ if (!$result['success']) {
 
 clear_old();
 set_flash('success', $result['message']);
-// Show the month the expense belongs to
 redirect('views/admin/expenses.php?month=' . $result['month']);

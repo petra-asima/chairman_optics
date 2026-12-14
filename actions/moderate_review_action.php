@@ -1,5 +1,4 @@
 <?php
-// "Approve" or "Hide" on the Reviews page (staff).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 

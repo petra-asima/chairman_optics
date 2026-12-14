@@ -1,18 +1,4 @@
 <?php
-// Controller: writes and sends the SMS, WhatsApp and email messages.
-//
-// When messages go out:
-//   appointmentBooked() - an eye exam is booked (online, or by phone at the desk):
-//                         by email and/or WhatsApp, as the customer chose
-//   sendReminders()     - the day before each appointment (cron, or a button),
-//                         the same way as the confirmation
-//   orderPlaced()       - an online order is paid (email with a tracking link)
-//   orderReady()        - glasses are Ready for collection or delivery
-//
-// Every message is saved in co_notifications FIRST, then sent, then marked
-// Sent, Queued (waiting to be sent by hand) or Failed. Sending never stops
-// the page that triggered it: if anything goes wrong it is only logged,
-// so a customer's booking or payment always goes through.
 require_once __DIR__ . '/../classes/NotificationClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 require_once __DIR__ . '/../core/mailer.php';
@@ -21,7 +7,6 @@ require_once __DIR__ . '/AppointmentController.php';
 
 class NotificationController
 {
-    // Email subject for each kind of message (also used when trying again)
     private const SUBJECTS = [
         'appointment_booked'   => 'Your eye exam is booked',
         'appointment_reminder' => 'Reminder: your eye exam is tomorrow',
@@ -30,7 +15,6 @@ class NotificationController
         'general'              => 'A message from us',
     ];
 
-    // Short labels for the Messages page
     public const TYPE_LABELS = [
         'appointment_booked'   => 'Booking confirmed',
         'appointment_reminder' => 'Appointment reminder',
@@ -48,11 +32,8 @@ class NotificationController
         $this->notification = new NotificationClass();
     }
 
-    // =================================================================
     // The events
-    // =================================================================
 
-    /** An eye exam was booked: confirm it by SMS and email. */
     public function appointmentBooked(int $appointmentId): void
     {
         try {
@@ -117,7 +98,6 @@ class NotificationController
         return $totals;
     }
 
-    /** An online order was paid: email a receipt note with a tracking link. */
     public function orderPlaced(int $orderId): void
     {
         try {
@@ -125,8 +105,6 @@ class NotificationController
             if (!$o || !$o['email']) {
                 return;
             }
-            // An account holder follows the order in My Orders; a guest uses
-            // Track an Order with the invoice number and phone number
             $track = $o['customer_id'] !== null
                 ? 'Follow its progress here:' . "\n" . site_link('views/track_order.php?order=' . $orderId)
                 : 'To follow its progress, use Track an Order with your order number ' . $o['invoice_no']
@@ -143,7 +121,6 @@ class NotificationController
         }
     }
 
-    /** An order is Ready: tell the customer by SMS and email. */
     public function orderReady(int $orderId): void
     {
         try {
@@ -167,17 +144,13 @@ class NotificationController
         }
     }
 
-    // =================================================================
     // The Messages page (staff)
-    // =================================================================
 
-    /** Is each channel set up? For the notice at the top of the page. */
     public function getSetup(): array
     {
         return ['email' => mail_ready(), 'sms' => sms_provider()];
     }
 
-    /** One page of messages. */
     public function getMessagesPage(array $get): array
     {
         $status = (string) ($get['status'] ?? '');
@@ -250,7 +223,7 @@ class NotificationController
                 if ($result['status'] === 'Sent') {
                     $sent++;
                 } else {
-                    break;   // the mail server is refusing: stop and try again next time
+                    break;
                 }
             }
         } catch (Throwable $ex) {
@@ -259,14 +232,12 @@ class NotificationController
         return $sent;
     }
 
-    /** Staff sent a waiting WhatsApp or SMS message themselves, from the shop's phone. */
     public function markSentByHand(int $notificationId, int $staffId, string $staffName): array
     {
         $n = $this->notification->getById($notificationId);
         if (!$n || $n['notif_status'] === 'Sent') {
             return ['success' => false, 'message' => 'That message is not waiting to be sent.'];
         }
-        // Emails are only ever sent by the system, never marked as sent by hand
         if ($n['channel'] === 'Email') {
             return ['success' => false, 'message' => 'Emails are sent automatically. This one goes out by itself once email is set up.'];
         }
@@ -276,21 +247,17 @@ class NotificationController
         return ['success' => true, 'message' => 'Message #' . $notificationId . ' marked as sent.'];
     }
 
-    /** A WhatsApp "click to chat" link with the message typed in (free). */
     public static function whatsappLink(array $n): string
     {
         return 'https://wa.me/' . sms_number($n['recipient']) . '?text=' . rawurlencode($n['message']);
     }
 
-    /** An sms: link that opens the phone's messages app with the text typed in. */
     public static function smsLink(array $n): string
     {
         return 'sms:+' . sms_number($n['recipient']) . '?body=' . rawurlencode($n['message']);
     }
 
-    // =================================================================
     // Helpers
-    // =================================================================
 
     /**
      * Send the SMS to the phone and the email to the email address, when
@@ -346,17 +313,12 @@ class NotificationController
         return $result['status'];
     }
 
-    /** Hand one message to the SMS sender or the mailer (WhatsApp waits for staff). */
     private function send(string $channel, string $type, string $to, string $name, string $message, array $attachments = []): array
     {
         if ($channel === 'SMS') {
             return send_sms($to, $message);
         }
         if ($channel === 'WhatsApp') {
-            // Sending WhatsApp automatically needs Meta's WhatsApp Business
-            // Platform (a verified business account and approved message
-            // templates). Until then it waits on the Messages page, where
-            // staff send it from the shop's WhatsApp with one tap.
             return sms_number($to) === ''
                 ? ['status' => 'Failed', 'response' => 'Not a Ghana mobile number: ' . $to]
                 : ['status' => 'Queued', 'response' => 'Waiting to be sent on WhatsApp from the Messages page.'];
@@ -374,7 +336,7 @@ class NotificationController
     private function invoiceAttachment(int $orderId): array
     {
         if (!mail_ready()) {
-            return [];   // the email waits on the Messages page; no need to make the PDF
+            return [];
         }
         try {
             require_once __DIR__ . '/AccountingController.php';
@@ -385,7 +347,7 @@ class NotificationController
             $document    = 'invoice';
             $payment     = null;
             $pdfAsString = true;
-            require __DIR__ . '/../views/invoice.php';   // sets $pdfString and $pdfFileName
+            require __DIR__ . '/../views/invoice.php';
             return [['name' => $pdfFileName, 'data' => $pdfString, 'type' => 'application/pdf']];
         } catch (Throwable $ex) {
             log_error('Invoice PDF for order ' . $orderId . ' could not be attached: ' . $ex->getMessage());
@@ -393,11 +355,6 @@ class NotificationController
         }
     }
 
-    /**
-     * Turn the plain-text message into a simple HTML email: each block of
-     * text becomes a paragraph and web addresses become links. Everything
-     * is escaped first, so a name typed into a form cannot add HTML.
-     */
     private function emailHtml(string $text): string
     {
         $paragraphs = '';
@@ -413,7 +370,6 @@ class NotificationController
              . '</div>';
     }
 
-    /** "Tue 1 Dec at 10:30 am" */
     private function appointmentWhen(array $a): string
     {
         return date('D j M', strtotime($a['appointment_date'])) . ' at ' . date('g:i a', strtotime($a['appointment_time']));

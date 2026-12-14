@@ -1,8 +1,6 @@
-/* =====================================================================
-   ONLINE SHOP (customer pages)
-   ===================================================================== */
+/* ONLINE SHOP (customer pages) */
 
-/* ---------- Small heading band at the top of the shop ---------- */
+/* Small heading band at the top of the shop */
 .shop-banner {
     background: var(--navy);
     color: var(--white);
@@ -20,7 +18,11 @@
     margin: 0;
 }
 
-/* ---------- Filters on the left, products on the right ---------- */
+.shop-banner a {
+    color: inherit;
+}
+
+/* Filters on the left, products on the right */
 .shop-layout {
     display: grid;
     grid-template-columns: 260px 1fr;
@@ -36,7 +38,7 @@
     border-radius: var(--radius);
     padding: 18px;
     position: sticky;
-    top: 110px;  /* stays below the sticky header while scrolling */
+    top: 110px;
 }
 
 .filter-box summary {
@@ -99,7 +101,7 @@
     font-size: 14px;
 }
 
-/* ---------- Above the products: count and sort ---------- */
+/* Above the products: count and sort */
 .shop-toolbar {
     display: flex;
     align-items: center;
@@ -132,7 +134,6 @@
     font-size: 15px;
 }
 
-/* Filters in use, each with an x to remove it */
 .filter-chips {
     display: flex;
     flex-wrap: wrap;
@@ -162,7 +163,7 @@
     font-size: 18px;
 }
 
-/* ---------- Product cards ---------- */
+/* Product cards */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
@@ -173,6 +174,9 @@
 }
 
 .product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     background: var(--white);
     border: 1px solid #E5EDF3;
     border-radius: var(--radius);
@@ -187,9 +191,31 @@
 
 .product-card-link {
     display: block;
-    height: 100%;
+    flex: 1;
     color: inherit;
     text-decoration: none;
+}
+
+.product-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 13px 13px;
+}
+
+.product-card-actions form {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.product-card-actions .btn {
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+.product-card-actions form .btn {
+    width: 100%;
 }
 
 .product-card-image {
@@ -206,7 +232,6 @@
     height: 100%;
 }
 
-/* Shown when a product has no photo yet */
 .product-no-image {
     font-size: 64px;
     color: var(--pale-blue);
@@ -276,9 +301,8 @@
     color: var(--blue);
 }
 
-/* ---------- Colour swatches (product cards, product page, cart) ---------- */
+/* Colour swatches (product cards, product page, cart) */
 
-/* One round dot per colour. --swatch is set on each dot in the HTML. */
 .colour-dot {
     position: relative;
     display: inline-block;
@@ -287,7 +311,6 @@
     height: 22px;
     border-radius: 50%;
     background: var(--swatch, #CCCCCC);
-    /* a thin inner line keeps white and pale colours visible */
     box-shadow: inset 0 0 0 1px rgba(12, 43, 99, 0.25);
     vertical-align: middle;
 }
@@ -297,7 +320,6 @@
     height: 36px;
 }
 
-/* Sold out: a red line across the dot (the words are in the hidden text) */
 .colour-dot.is-sold-out::after,
 .colour-option.is-sold-out .colour-dot::after {
     content: '';
@@ -390,7 +412,7 @@
     margin-top: 8px;
 }
 
-/* ---------- Staff: a product's colours (Edit product > Colours) ---------- */
+/* Staff: a product's colours (Edit product > Colours) */
 .colour-input {
     width: 48px;
     height: 36px;
@@ -427,7 +449,7 @@
     color: var(--navy);
 }
 
-/* ---------- Nothing found ---------- */
+/* Nothing found */
 .shop-empty {
     text-align: center;
     padding: 60px 20px;
@@ -446,7 +468,7 @@
     margin-bottom: 60px;
 }
 
-/* ---------- Page numbers ---------- */
+/* Page numbers */
 .pagination {
     display: flex;
     flex-wrap: wrap;
@@ -476,7 +498,7 @@
     font-weight: 600;
 }
 
-/* ---------- Single product page ---------- */
+/* Single product page */
 .product-page {
     padding-top: 24px;
     padding-bottom: 60px;
@@ -558,7 +580,6 @@
     color: var(--error);
 }
 
-/* Facts as a two-column list: label on the left, value on the right */
 .product-facts {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -607,7 +628,7 @@
     margin-bottom: 20px;
 }
 
-/* ---------- Tablets and phones ---------- */
+/* Tablets and phones */
 @media (max-width: 800px) {
     .shop-layout {
         grid-template-columns: 1fr;
@@ -628,7 +649,6 @@
 }
 
 @media (max-width: 480px) {
-    /* Two small cards per row on phones */
     .product-grid {
         grid-template-columns: 1fr 1fr;
         gap: 12px;
@@ -657,11 +677,9 @@
     background: var(--white);
 }
 
-/* =====================================================================
-   CART
-   ===================================================================== */
+/* CART */
 
-/* ---------- Cart icon in the header, with the number of items ---------- */
+/* Cart icon in the header, with the number of items */
 .cart-link {
     position: relative;
     display: inline-flex;
@@ -685,7 +703,7 @@
     text-align: center;
 }
 
-/* ---------- Quantity box (product page and cart) ---------- */
+/* Quantity box (product page and cart) */
 .qty-input {
     width: 80px;
     padding: 12px;
@@ -706,7 +724,7 @@
     gap: 8px;
 }
 
-/* ---------- Cart page ---------- */
+/* Cart page */
 .cart-page {
     padding-top: 32px;
     padding-bottom: 60px;
@@ -741,7 +759,6 @@
     border-top: none;
 }
 
-/* Hidden or sold-out products are faded, but the warning stays clear */
 .cart-item-unavailable .cart-item-image,
 .cart-item-unavailable .cart-item-title,
 .cart-item-unavailable .cart-item-meta {
@@ -863,7 +880,7 @@
     font-size: 18px;
 }
 
-/* ---------- Order summary box ---------- */
+/* Order summary box */
 .cart-summary {
     background: var(--white);
     border: 1px solid #E5EDF3;
@@ -920,7 +937,7 @@
     font-size: 15px;
 }
 
-/* ---------- Tablets and phones ---------- */
+/* Tablets and phones */
 @media (max-width: 900px) {
     .cart-layout {
         grid-template-columns: 1fr;
@@ -932,7 +949,6 @@
 }
 
 @media (max-width: 560px) {
-    /* Picture and name on top, quantity and price underneath */
     .cart-item {
         grid-template-columns: 72px 1fr;
         gap: 12px;
@@ -952,12 +968,10 @@
     }
 }
 
-/* The cart picture is a link, but should never be underlined */
 .cart-item-image {
     text-decoration: none;
 }
 
-/* One unbroken line above the subtotal */
 .cart-totals {
     column-gap: 0;
 }
@@ -966,16 +980,13 @@
     padding-left: 12px;
 }
 
-/* ---------- Cart icon placement ---------- */
+/* Cart icon placement */
 
-/* Big screens: the cart icon sits in the menu, so hide the phone one */
 .cart-link-mobile {
     display: none;
     color: var(--navy);
 }
 
-/* Phones and tablets: show the cart icon beside the menu button,
-   and hide the copy inside the folded menu */
 @media (max-width: 1200px) {
     .cart-link-mobile {
         display: inline-flex;
@@ -992,9 +1003,7 @@
     text-decoration: none;
 }
 
-/* =====================================================================
-   CHECKOUT AND ORDER CONFIRMATION
-   ===================================================================== */
+/* CHECKOUT AND ORDER CONFIRMATION */
 
 .checkout-box {
     background: var(--white);
@@ -1006,7 +1015,7 @@
 
 .checkout-box legend,
 .checkout-box h2 {
-    float: left;  /* keeps the legend inside the box */
+    float: left;
     width: 100%;
     padding: 0;
     margin: 0 0 14px;
@@ -1020,7 +1029,6 @@
     clear: both;
 }
 
-/* Pickup / Delivery choices as clickable cards */
 .choice-card {
     display: flex;
     align-items: flex-start;
@@ -1072,7 +1080,6 @@
     padding: 0;
 }
 
-/* Item lines in the summary and on the confirmation page */
 .checkout-lines {
     list-style: none;
     margin: 0 0 16px;
@@ -1110,7 +1117,7 @@
     text-align: center;
 }
 
-/* ---------- Order placed / payment failed ---------- */
+/* Order placed / payment failed */
 .order-done {
     padding-top: 40px;
     padding-bottom: 60px;
@@ -1152,8 +1159,6 @@
     }
 }
 
-/* Only the form legend needs to float; a normal heading must not,
-   or the details list flows up beside it */
 .checkout-box h2 {
     float: none;
 }

@@ -1,6 +1,4 @@
 <?php
-// One patient's folder: their details and a timeline of every visit,
-// exam, prescription and order, newest first.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/PatientController.php';
 require_once __DIR__ . '/../../controllers/AppointmentController.php';
@@ -18,12 +16,9 @@ $timeline = $controller->getTimeline($patient);
 $age      = PatientController::age($patient['date_of_birth']);
 $name     = $patient['patient_fname'] . ' ' . $patient['patient_lname'];
 
-// Only link to orders for roles that can open the Orders page
 $canOpenOrders = staff_can(['Receptionist', 'Lab Technician']);
-// Clinical details are for Optometrists (and the Admin) only
 $canOpenExams  = staff_can(['Optometrist']);
 
-// An icon for each kind of event in the timeline
 $eventIcons = [
     'Appointment'  => 'calendar_month',
     'Eye exam'     => 'visibility',
@@ -39,7 +34,6 @@ require __DIR__ . '/../layout/admin_header.php';
 
 <div class="order-layout">
 
-    <!-- ---------- Visit timeline ---------- -->
     <section class="admin-panel">
         <h2>Visit timeline</h2>
 
@@ -77,7 +71,6 @@ require __DIR__ . '/../layout/admin_header.php';
         <?php endif; ?>
     </section>
 
-    <!-- ---------- Patient details ---------- -->
     <aside>
         <section class="admin-panel">
             <p class="folder-badge"><?= e($patient['folder_no']) ?></p>

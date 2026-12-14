@@ -1,14 +1,10 @@
 <?php
-// One form for adding a product and for editing one.
-//   product_form.php        → add a new product
-//   product_form.php?id=12  → edit product 12
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ProductController.php';
 require_staff(['Receptionist']);
 
 $controller = new ProductController();
 
-// Edit mode: load the product, or go back if it does not exist
 $productId = (int) ($_GET['id'] ?? 0);
 $product   = false;
 if ($productId > 0) {
@@ -25,9 +21,6 @@ $brands     = $controller->getBrands();
 $errors     = get_form_errors();
 
 // Which values to show in the boxes:
-//  1. what was just typed, if the form came back with errors
-//  2. otherwise the saved product (edit mode)
-//  3. otherwise sensible starting values (add mode)
 if (isset($_SESSION['old'])) {
     $values = $_SESSION['old'];
 } elseif ($isEdit) {
@@ -36,7 +29,6 @@ if (isset($_SESSION['old'])) {
     $values = ['is_active' => '1', 'reorder_level' => '5', 'opening_stock' => '0'];
 }
 
-// Small helpers for this page only
 $val     = fn(string $key): string => e($values[$key] ?? '');
 $checked = fn(string $key): string => (string) ($values[$key] ?? '0') === '1' ? 'checked' : '';
 
@@ -72,7 +64,6 @@ require __DIR__ . '/../layout/product_tabs.php';
 
     <p class="field-hint">Fields marked <span class="required">*</span> are required.</p>
 
-    <!-- ---------- Product details ---------- -->
     <fieldset class="admin-panel" id="product-details">
         <legend>Product details</legend>
 
@@ -176,7 +167,6 @@ require __DIR__ . '/../layout/product_tabs.php';
         </div>
     </fieldset>
 
-    <!-- ---------- Stock (hidden for services) ---------- -->
     <fieldset class="admin-panel js-stock-fields" id="product-stock" <?= $isService ? 'hidden' : '' ?>>
         <legend>Stock</legend>
 
@@ -210,7 +200,6 @@ require __DIR__ . '/../layout/product_tabs.php';
         </div>
     </fieldset>
 
-    <!-- ---------- Image ---------- -->
     <fieldset class="admin-panel" id="product-photos">
         <legend>Product image</legend>
 
@@ -249,7 +238,6 @@ require __DIR__ . '/../layout/product_tabs.php';
             </details>
         <?php endif; ?>
 
-        <!-- Extra photos: shown as a gallery on the product page -->
         <?php
         require_once __DIR__ . '/../../controllers/ShopFeatureController.php';
         $extraImages = $isEdit ? (new ShopFeatureController())->getProductImages((int) $product['product_id']) : [];
@@ -279,7 +267,6 @@ require __DIR__ . '/../layout/product_tabs.php';
     </div>
 </form>
 
-<!-- ---------- Frame details: the "Specifications & Size" tab on the product page ---------- -->
 <?php if ($isEdit && (int) $product['is_service'] === 0): ?>
 <section class="admin-panel" id="frame-details" aria-labelledby="frame-details-heading">
     <h2 id="frame-details-heading">Frame details</h2>
@@ -344,7 +331,6 @@ require __DIR__ . '/../layout/product_tabs.php';
 </section>
 <?php endif; ?>
 
-<!-- ---------- Colours: the colours customers can pick on the product page ---------- -->
 <section class="admin-panel" id="colours" aria-labelledby="colours-heading">
     <h2 id="colours-heading">Colours</h2>
     <?php if (!$isEdit): ?>
@@ -373,8 +359,6 @@ require __DIR__ . '/../layout/product_tabs.php';
                         <?php foreach ($colours as $colour): ?>
                             <?php $formId = 'colour-' . (int) $colour['colour_id']; ?>
                             <tr>
-                                <!-- Each row is its own form. The inputs use form="..." to join
-                                     the form in the last cell, because a <form> cannot wrap a table row. -->
                                 <td>
                                     <label for="<?= $formId ?>-hex" class="visually-hidden">Swatch colour for <?= e($colour['colour_name']) ?></label>
                                     <input type="color" id="<?= $formId ?>-hex" name="colour_hex" form="<?= $formId ?>"

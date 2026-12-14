@@ -1,16 +1,12 @@
 <?php
-// Controller: the Admin's view of the audit trail (who did what, and when).
-// The trail is written by AuditClass::log() all over the system; this
-// controller only reads it. Nothing here can change or delete an entry.
 require_once __DIR__ . '/../classes/AuditClass.php';
 require_once __DIR__ . '/../classes/StaffClass.php';
 
 class AuditController
 {
     public const PER_PAGE     = 50;
-    public const DEFAULT_DAYS = 7;   // the page opens on the last week
+    public const DEFAULT_DAYS = 7;
 
-    // Where an entry about a record can be opened: table => page (with ?id=)
     private const RECORD_PAGES = [
         'co_orders'   => 'views/admin/order_detail.php',
         'co_patients' => 'views/admin/patient_detail.php',
@@ -28,17 +24,12 @@ class AuditController
         $this->staff = new StaffClass();
     }
 
-    /** Is this a real date written as YYYY-MM-DD? */
     private function isValidDate(string $date): bool
     {
         $d = DateTime::createFromFormat('!Y-m-d', $date);
         return $d !== false && $d->format('Y-m-d') === $date;
     }
 
-    /**
-     * Read and clean the filters from the address bar.
-     * Anything that is not a real choice is ignored.
-     */
     public function cleanFilters(array $get): array
     {
         $to   = (string) ($get['to'] ?? '');
@@ -57,14 +48,13 @@ class AuditController
         return [
             'from'     => $from,
             'to'       => $to,
-            'staff_id' => max(-1, (int) ($get['staff'] ?? 0)), // -1 = entries with no staff member
+            'staff_id' => max(-1, (int) ($get['staff'] ?? 0)),
             'action'   => $action,
             'q'        => mb_substr(trim((string) ($get['q'] ?? '')), 0, 100),
             'page'     => max(1, (int) ($get['page'] ?? 1)),
         ];
     }
 
-    /** One page of entries and everything the page needs around it. */
     public function getPage(array $filters): array
     {
         $total = $this->audit->countEntries($filters);
@@ -82,7 +72,6 @@ class AuditController
         ];
     }
 
-    /** The page that shows the record an entry is about, or '' if there is none. */
     public static function recordLink(?string $table, $recordId): string
     {
         if ($table === null || $recordId === null || !isset(self::RECORD_PAGES[$table])) {
@@ -109,6 +98,6 @@ class AuditController
         if (in_array($action, ['LOGIN', 'LOGOUT'], true)) {
             return 'badge-muted';
         }
-        return 'badge-info'; // UPDATE, STOCK, ORDER_STATUS and anything new
+        return 'badge-info';
     }
 }

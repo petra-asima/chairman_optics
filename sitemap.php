@@ -1,7 +1,4 @@
 <?php
-// sitemap.php: a list of every public page, product and blog article, in the
-// format search engines read (sitemaps.org). Submit its address in Google
-// Search Console so new products and articles are found quickly.
 require_once __DIR__ . '/core/core.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/BlogController.php';

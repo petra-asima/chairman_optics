@@ -1,6 +1,4 @@
 <?php
-// Controller: checks the eye exam form, saves attachments safely, and
-// turns the refraction into a prescription.
 require_once __DIR__ . '/../classes/ExamClass.php';
 require_once __DIR__ . '/../classes/PatientClass.php';
 require_once __DIR__ . '/../classes/AppointmentClass.php';
@@ -8,13 +6,9 @@ require_once __DIR__ . '/../classes/AuditClass.php';
 
 class ExamController
 {
-    // Visual acuity choices (Snellen, metric), best to worst.
-    // CF = counts fingers, HM = hand movements, PL = perceives light,
-    // NPL = no perception of light. A list stops typing mistakes.
     public const VA_VALUES = ['6/4', '6/5', '6/6', '6/7.5', '6/9', '6/12', '6/18', '6/24', '6/36', '6/60',
                               '3/60', '1/60', 'CF', 'HM', 'PL', 'NPL'];
 
-    // The six visual acuity boxes: column name => label
     public const VA_FIELDS = [
         'va_unaided_re' => 'Unaided, right eye (RE)',
         'va_unaided_le' => 'Unaided, left eye (LE)',
@@ -24,14 +18,12 @@ class ExamController
         'va_pinhole_le' => 'Pinhole, left eye (LE)',
     ];
 
-    // Allowed ranges for the refraction (in dioptres, axis in degrees, PD in mm)
     private const SPHERE_LIMIT   = 30.0;
     private const CYLINDER_LIMIT = 10.0;
     private const ADD_MAX        = 4.0;
     private const PD_MIN         = 40.0;
     private const PD_MAX         = 80.0;
 
-    // Attachment rules
     public const MAX_FILES = 3;
     private const MAX_FILE_BYTES = 5 * 1024 * 1024;
     private const FILE_TYPES = [
@@ -56,9 +48,7 @@ class ExamController
         $this->audit       = new AuditClass();
     }
 
-    // =================================================================
     // Reading
-    // =================================================================
 
     /**
      * Who the exam is for, from ?appointment_id=N or ?patient_id=N.
@@ -119,9 +109,7 @@ class ExamController
         return ($value > 0 ? '+' : '') . number_format($value, 2);
     }
 
-    // =================================================================
     // Saving an exam
-    // =================================================================
 
     /**
      * Read one number from the refraction boxes.
@@ -139,7 +127,6 @@ class ExamController
         return [true, (float) $text];
     }
 
-    /** Lens powers come in steps of 0.25 dioptres. */
     private function isQuarterStep(float $value): bool
     {
         return abs($value * 4 - round($value * 4)) < 0.0001;
@@ -168,7 +155,6 @@ class ExamController
             $values[$part] = $value;
         }
 
-        // Axis: a whole number from 1 to 180, needed exactly when there is a cylinder
         $axisText = trim($data[$eye . '_axis']);
         $axis = null;
         if ($axisText !== '') {
@@ -239,7 +225,6 @@ class ExamController
             $errors['rx_notes'] = 'Prescription notes can be up to 2000 characters.';
         }
 
-        // A prescription is made when any sphere or cylinder was entered
         $prescription = null;
         $anyPower = $re['sphere'] !== null || $re['cylinder'] !== null || $le['sphere'] !== null || $le['cylinder'] !== null;
         if ($anyPower) {
@@ -256,16 +241,12 @@ class ExamController
         return [$errors, $prescription];
     }
 
-    /**
-     * Turn PHP's $_FILES layout for a multiple upload into a simple list.
-     * $_FILES['x']['name'][0], ['tmp_name'][0] ... becomes [['name' => ..., 'tmp_name' => ...], ...]
-     */
     public static function listUploads(array $files): array
     {
         $list = [];
         foreach ($files['name'] ?? [] as $i => $name) {
             if (($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-                continue; // an empty file box
+                continue;
             }
             $list[] = [
                 'name'     => $name,
@@ -291,7 +272,6 @@ class ExamController
             if ($file['size'] > self::MAX_FILE_BYTES) {
                 return '"' . $file['name'] . '" is larger than 5 MB.';
             }
-            // The real type is read from the file, not from its name
             if (!isset(self::FILE_TYPES[$finfo->file($file['tmp_name'])])) {
                 return '"' . $file['name'] . '" must be a PDF, JPG or PNG.';
             }
@@ -305,23 +285,22 @@ class ExamController
      */
     private function storeUploads(array $uploads)
     {
+        require_once __DIR__ . '/../core/upload_storage.php';
         $finfo  = new finfo(FILEINFO_MIME_TYPE);
         $stored = [];
         foreach ($uploads as $file) {
             $savedName = 'exam_' . bin2hex(random_bytes(8)) . '.' . self::FILE_TYPES[$finfo->file($file['tmp_name'])];
-            if (!move_uploaded_file($file['tmp_name'], self::UPLOAD_FOLDER . $savedName)) {
+            if (!store_uploaded_file($file['tmp_name'], self::UPLOAD_FOLDER, $savedName)) {
                 log_error('Could not save exam attachment. Check permissions on uploads/exam_attachments/.');
                 $this->deleteStored($stored);
                 return false;
             }
-            // Keep the original name only for display, cleaned and shortened
             $original = mb_substr(preg_replace('/[^\w .()-]/u', '_', basename($file['name'])), 0, 100);
             $stored[] = ['file_name' => $original, 'file_path' => $savedName];
         }
         return $stored;
     }
 
-    /** Remove files that were saved, if the database save failed. */
     private function deleteStored(array $stored): void
     {
         foreach ($stored as $file) {
@@ -345,7 +324,6 @@ class ExamController
             return ['success' => false, 'errors' => ['form' => 'That patient was not found.']];
         }
 
-        // An appointment, if given, must be open and belong to this patient
         $appointmentId = (int) $data['appointment_id'];
         if ($appointmentId > 0) {
             $a = $this->appointment->getById($appointmentId);
@@ -382,13 +360,12 @@ class ExamController
         }
 
         if ($prescription !== null) {
-            // The prescription also belongs to the patient's online account, if linked
             $prescription['customer_id'] = $patient['customer_id'] !== null ? (int) $patient['customer_id'] : null;
         }
 
         $examId = $this->exam->saveExam($exam, $prescription, $stored);
         if ($examId === false) {
-            $this->deleteStored($stored); // do not leave files with no exam
+            $this->deleteStored($stored);
             return ['success' => false, 'errors' => ['form' => "We couldn't save the exam. Please try again."]];
         }
 
@@ -402,9 +379,7 @@ class ExamController
                            . ($prescription ? ', with a prescription.' : '.')];
     }
 
-    // =================================================================
     // Attachments
-    // =================================================================
 
     /**
      * Find an attachment file to send to the browser.
@@ -416,7 +391,6 @@ class ExamController
         if (!$row) {
             return false;
         }
-        // basename() stops a stored path ever pointing outside the folder
         $fullPath = self::UPLOAD_FOLDER . basename($row['file_path']);
         if (!is_file($fullPath)) {
             return false;

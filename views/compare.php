@@ -1,7 +1,4 @@
 <?php
-// Compare up to 3 products side by side: photo, price, brand, colour,
-// who it is made for, lenses, stock and rating. The list is kept in the
-// session, so guests can compare too.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 
@@ -11,7 +8,6 @@ $pageTitle       = 'Compare Products';
 $pageDescription = 'Compare frames and products side by side: price, colour, lenses and stock.';
 require __DIR__ . '/layout/header.php';
 
-// One row of the table: a label and one cell per product
 $row = function (string $label, callable $cell) use ($products): void { ?>
     <tr>
         <th scope="row"><?= e($label) ?></th>

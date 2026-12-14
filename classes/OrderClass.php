@@ -1,7 +1,4 @@
 <?php
-// Model: all SQL for orders lives here.
-// Tables used: co_orders, co_orderdetails, co_order_status_history,
-// co_payment, co_products (stock) and co_stock_movements.
 require_once __DIR__ . '/../core/db_class.php';
 
 class OrderClass extends Database
@@ -31,8 +28,7 @@ class OrderClass extends Database
     {
         $this->conn->begin_transaction();
         try {
-            // 1. The order. invoice_no must be unique and cannot be empty, so a
-            //    temporary value is used until the order_id is known.
+            // temporary value is used until the order_id is known.
             $tempInvoice = 'TMP-' . $payment['reference'];
             $guestName  = $order['guest']['guest_name'] ?? null;
             $guestEmail = $order['guest']['guest_email'] ?? null;
@@ -50,14 +46,10 @@ class OrderClass extends Database
             $stmt->close();
             $invoiceNo = $this->setInvoiceNo($orderId);
 
-            // 2. The items, the first line of the status timeline and the payment
             $this->addItems($orderId, $items);
             $this->addStatus($orderId, 'Pending', null, 'Order placed and paid online');
             $this->addPayment($orderId, $order['customer_id'], $payment, null);
 
-            // 3. Stock. If another customer bought the last one first, the
-            //    product is listed as a shortage so staff can contact the
-            //    customer. (They have already paid, so the order is still saved.)
             $shortages = [];
             foreach ($items as $item) {
                 if (!$this->takeStock($orderId, $item, null, 'Online order')) {
@@ -65,7 +57,6 @@ class OrderClass extends Database
                 }
             }
 
-            // Leave a note on the order for staff if stock ran short
             if (!empty($shortages)) {
                 $note = trim(($order['notes'] ?? '') . ' [STOCK SHORT at payment: ' . implode(', ', $shortages) . ']');
                 $stmt = $this->conn->prepare('UPDATE co_orders SET notes = ? WHERE order_id = ?');
@@ -119,10 +110,9 @@ class OrderClass extends Database
             $this->addItems($orderId, $items);
             foreach ($items as $item) {
                 if ((int) $item['is_service'] === 1) {
-                    continue; // services (e.g. an exam fee) have no stock
+                    continue;
                 }
                 if (!$this->takeStock($orderId, $item, $order['created_by'], 'In-store sale')) {
-                    // Not enough on the shelf: undo the whole sale
                     $this->conn->rollback();
                     return ['error' => 'stock', 'product' => $item['product_title']];
                 }
@@ -148,12 +138,9 @@ class OrderClass extends Database
         }
     }
 
-    // ---------------------------------------------------------------
     // Steps shared by online orders and in-store sales. They run inside
     // the transaction that the calling function started.
-    // ---------------------------------------------------------------
 
-    /** Give a new order its final invoice number, e.g. INV-2026-00012. */
     private function setInvoiceNo(int $orderId): string
     {
         $invoiceNo = sprintf('INV-%s-%05d', date('Y'), $orderId);
@@ -164,10 +151,6 @@ class OrderClass extends Database
         return $invoiceNo;
     }
 
-    /**
-     * Save the items of an order. The price and colour name are copied in, so
-     * later changes to the product never change this order or its invoice.
-     */
     private function addItems(int $orderId, array $items): void
     {
         $stmt = $this->conn->prepare(
@@ -189,7 +172,6 @@ class OrderClass extends Database
         $stmt->close();
     }
 
-    /** Add a line to the order's status timeline ($staffId is null when the system did it). */
     private function addStatus(int $orderId, string $status, ?int $staffId, ?string $note): void
     {
         $stmt = $this->conn->prepare(
@@ -200,7 +182,6 @@ class OrderClass extends Database
         $stmt->close();
     }
 
-    /** Save a payment ($staffId is who received it, null when paid online). */
     private function addPayment(int $orderId, ?int $customerId, array $payment, ?int $staffId): void
     {
         $stmt = $this->conn->prepare(
@@ -244,11 +225,6 @@ class OrderClass extends Database
         return true;
     }
 
-    /**
-     * Has this Paystack reference already been saved? If so, its order_id.
-     * This stops the same payment creating two orders (for example if the
-     * customer refreshes the page after paying).
-     */
     public function findOrderIdByReference(string $reference): ?int
     {
         $stmt = $this->conn->prepare('SELECT order_id FROM co_payment WHERE pay_reference = ?');
@@ -302,14 +278,8 @@ class OrderClass extends Database
     }
 
 
-    // =================================================================
     // CUSTOMER: order history and tracking
-    // =================================================================
 
-    /**
-     * Every order linked to a customer's account, newest first, with what
-     * has been paid (successful payments only) and how many items it has.
-     */
     public function getCustomerOrders(int $customerId): array
     {
         $stmt = $this->conn->prepare(
@@ -359,13 +329,8 @@ class OrderClass extends Database
         return $row ? (int) $row['order_id'] : null;
     }
 
-    // =================================================================
     // STAFF: Orders and Lab
-    // =================================================================
 
-    // The buyer's name and phone come from the online account (co_customer)
-    // or, for walk-in sales, from the clinic record (co_patients).
-    // amount_paid adds up only successful payments, so it is always correct.
     private const STAFF_ORDER_COLUMNS =
         "o.order_id, o.invoice_no, o.order_date, o.order_status, o.order_source,
          o.order_total, o.delivery_method,
@@ -389,8 +354,6 @@ class OrderClass extends Database
         $sql = ' WHERE 1 = 1';
 
         if ($f['status'] === 'lab') {
-            // Only orders the lab makes (prescription lenses):
-            // ready-made items never go to the lab
             $sql .= " AND o.order_status IN ('Pending', 'Cutting', 'Fitting')
                       AND EXISTS (SELECT 1 FROM co_orderdetails ld
                                   WHERE ld.order_id = o.order_id
@@ -406,7 +369,6 @@ class OrderClass extends Database
             $params[] = $f['source'];
         }
         if ($f['q'] !== '') {
-            // Search the invoice number, the buyer's name and their phone (guests too)
             $like = '%' . addcslashes($f['q'], '%_\\') . '%';
             $sql .= " AND (o.invoice_no LIKE ?
                           OR CONCAT(c.customer_fname, ' ', c.customer_lname) LIKE ?
@@ -419,7 +381,6 @@ class OrderClass extends Database
         return $sql;
     }
 
-    /** One page of orders for the staff list, newest first. */
     public function getOrders(array $filters, int $limit, int $offset): array
     {
         $types  = '';
@@ -445,7 +406,6 @@ class OrderClass extends Database
         return $rows;
     }
 
-    /** How many orders match the filters (for the page numbers). */
     public function countOrders(array $filters): int
     {
         $types  = '';
@@ -507,8 +467,6 @@ class OrderClass extends Database
             return false;
         }
 
-        // Items, with the names of any lens type and coating, and the
-        // prescription the lenses are made to
         $stmt = $this->conn->prepare(
             'SELECT d.product_id, d.qty, d.unit_price, d.lens_price, d.prescription_id, d.colour_name,
                     p.product_title, lt.lens_name AS lens_type, lc.lens_name AS lens_coating,
@@ -528,7 +486,6 @@ class OrderClass extends Database
         $order['items'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
 
-        // Every payment, including failed ones, so staff can see what happened
         $stmt = $this->conn->prepare(
             'SELECT py.pay_id, py.amt, py.payment_method, py.pay_reference, py.pay_status, py.payment_date,
                     s.staff_fname, s.staff_lname
@@ -542,7 +499,6 @@ class OrderClass extends Database
         $order['payments'] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
 
-        // The status timeline, oldest first
         $stmt = $this->conn->prepare(
             'SELECT h.status, h.note, h.changed_at, s.staff_fname, s.staff_lname
              FROM co_order_status_history h
@@ -577,9 +533,6 @@ class OrderClass extends Database
             $this->addStatus($orderId, $newStatus, $staffId, $note);
 
             if ($restock) {
-                // Put back only what was really taken out of stock for this
-                // order (its 'Sale' movements), so a stock shortage at payment
-                // time is never "returned" twice
                 $stmt = $this->conn->prepare(
                     "SELECT product_id, -SUM(change_qty) AS qty
                      FROM co_stock_movements

@@ -1,7 +1,4 @@
 <?php
-// Customer reviews: staff read each new review and approve it (it then
-// shows on the product page) or hide it (e.g. rude, off-topic, or personal
-// medical details). Only customers who received the product can review it.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ShopFeatureController.php';
 require_staff(['Receptionist']);

@@ -1,14 +1,9 @@
 <?php
-// Controller: checks and saves the Business Settings page (Admin only).
-// Each tab is saved on its own. Every field is checked against its rules
-// in settings_fields() (core/settings.php), and nothing is saved unless the
-// whole tab is valid. Each save is written to the audit trail.
 require_once __DIR__ . '/../classes/SettingsClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
 class SettingsController
 {
-    // Photos for the website (public, unlike uploads/)
     private const PHOTO_FOLDER    = __DIR__ . '/../images/site/';
     private const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
     private const PHOTO_TYPES     = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
@@ -23,13 +18,11 @@ class SettingsController
         $this->settings = new SettingsClass();
     }
 
-    /** The fields on one tab. */
     public function getTabFields(string $tab): array
     {
         return array_filter(settings_fields(), fn($f) => $f['tab'] === $tab);
     }
 
-    /** The current value of every setting (saved, or the default). */
     public function getValues(): array
     {
         $values = [];
@@ -45,7 +38,7 @@ class SettingsController
         try {
             return $this->settings->getLastChange();
         } catch (mysqli_sql_exception $ex) {
-            return false; // the table does not exist yet
+            return false;
         }
     }
 
@@ -67,7 +60,7 @@ class SettingsController
 
         foreach ($fields as $key => $field) {
             if ($field['type'] === 'image') {
-                continue; // handled below, after everything else is valid
+                continue;
             }
             [$value, $error] = $this->checkField($field, $post[$key] ?? null);
             if ($error !== '') {
@@ -76,7 +69,6 @@ class SettingsController
             $clean[$key] = $value;
         }
 
-        // Checks that need two fields together
         if ($tab === 'hours' && !isset($errors['open_time']) && !isset($errors['close_time']) && !isset($errors['slot_minutes'])) {
             $open  = strtotime('2000-01-01 ' . $clean['open_time']);
             $close = strtotime('2000-01-01 ' . $clean['close_time']);
@@ -85,7 +77,6 @@ class SettingsController
             }
         }
 
-        // The shop photo: a new upload, or "remove"
         $newPhoto = null;
         if (isset($fields['about_photo'])) {
             $upload = $files['about_photo'] ?? [];
@@ -114,7 +105,6 @@ class SettingsController
             $clean['about_photo'] = '';
         }
 
-        // Only save what changed, so the audit trail shows exactly that
         $changed = [];
         foreach ($clean as $key => $value) {
             if ($value !== setting($key)) {
@@ -127,26 +117,23 @@ class SettingsController
 
         if (!$this->settings->saveMany($changed, $staffId)) {
             if (isset($changed['about_photo']) && $changed['about_photo'] !== '') {
-                $this->deletePhoto($changed['about_photo']); // the new file is not used
+                $this->deletePhoto($changed['about_photo']);
             }
             return ['success' => false, 'errors' => ['form' => "We couldn't save the settings. Please try again."], 'values' => $clean];
         }
 
-        // The old photo is no longer used once the new one is saved
         if (isset($changed['about_photo']) && $oldPhoto !== '') {
             $this->deletePhoto($oldPhoto);
         }
 
         (new AuditClass())->log($staffId, 'UPDATE', $this->describeChanges($changed), 'co_settings', null);
 
-        setting('business_name', true); // reload, so the next page shows the new values
+        setting('business_name', true);
         return ['success' => true,
                 'message' => settings_tabs()[$tab] . ' saved (' . count($changed) . ' change' . (count($changed) === 1 ? '' : 's') . '). The website shows the new details straight away.'];
     }
 
-    // =================================================================
     // Checking one field
-    // =================================================================
 
     /**
      * Check one value against its field's rules.
@@ -156,7 +143,6 @@ class SettingsController
     {
         $label = $field['label'];
 
-        // Ticked boxes (days) arrive as a list; everything else as text
         if ($field['type'] === 'days') {
             $days = is_array($raw) ? array_values(array_unique(array_map('intval', $raw))) : [];
             $days = array_values(array_filter($days, fn($d) => $d >= 0 && $d <= 6));
@@ -189,9 +175,8 @@ class SettingsController
                 return [$value, ''];
 
             case 'phone':
-                // Saved the same way every time, e.g. 024 123 4567
                 $digits = preg_replace('/[\s-]/', '', $value);
-                if (!preg_match('/^(\+?233|0)([235][0-9]{8})$/', $digits, $m)) {   // +233..., 233... or 0...
+                if (!preg_match('/^(\+?233|0)([235][0-9]{8})$/', $digits, $m)) {
                     return [$value, 'Enter a Ghana phone number, e.g. 024 123 4567.'];
                 }
                 $local = '0' . $m[2];
@@ -211,7 +196,6 @@ class SettingsController
                 return [$value, ''];
 
             case 'youtube':
-                // Only a real YouTube video link, so we can embed it safely
                 if (!self::youtubeId($value)) {
                     return [$value, 'Paste a YouTube video link, e.g. https://www.youtube.com/watch?v=XXXXXXXXXXX'];
                 }
@@ -248,7 +232,6 @@ class SettingsController
                     if (mb_strlen($line) > $field['item_max']) {
                         return [$value, 'Line ' . ($i + 1) . ' is too long (up to ' . $field['item_max'] . ' characters).'];
                     }
-                    // Two-part lines (team, testimonials) need text on both sides of "|"
                     if (!empty($field['pairs'])) {
                         $parts = array_map('trim', explode('|', $line, 2));
                         if (count($parts) < 2 || $parts[0] === '' || $parts[1] === '') {
@@ -261,7 +244,6 @@ class SettingsController
         return [$value, ''];
     }
 
-    /** The 11-character video id from a YouTube link, or '' if it is not one. */
     public static function youtubeId(string $url): string
     {
         if (preg_match('~^https://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)([A-Za-z0-9_-]{11})~', $url, $m)) {
@@ -270,9 +252,7 @@ class SettingsController
         return '';
     }
 
-    // =================================================================
     // The shop photo
-    // =================================================================
 
     private function checkPhoto(array $file): string
     {
@@ -295,7 +275,8 @@ class SettingsController
     {
         $type = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
         $name = 'about_' . bin2hex(random_bytes(6)) . '.' . self::PHOTO_TYPES[$type];
-        if (!move_uploaded_file($file['tmp_name'], self::PHOTO_FOLDER . $name)) {
+        require_once __DIR__ . '/../core/upload_storage.php';
+        if (!store_uploaded_file($file['tmp_name'], self::PHOTO_FOLDER, $name)) {
             log_error('Could not save the About photo. Check permissions on images/site/.');
             return false;
         }
@@ -304,13 +285,15 @@ class SettingsController
 
     private function deletePhoto(string $path): void
     {
-        $full = self::PHOTO_FOLDER . basename($path); // basename keeps it inside images/site/
+        if (!preg_match('~^images/site/about_[a-f0-9]{12}\.(jpg|png)$~D', $path)) {
+            return;
+        }
+        $full = self::PHOTO_FOLDER . basename($path);
         if (is_file($full)) {
             unlink($full);
         }
     }
 
-    /** "Changed business settings: Phone number (024 ... to 020 ...), Our story" for the audit trail. */
     private function describeChanges(array $changed): string
     {
         $fields = settings_fields();

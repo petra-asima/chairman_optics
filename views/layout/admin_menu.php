@@ -1,13 +1,4 @@
 <?php
-// The back-office menu, and which roles can see each item.
-// Admin sees everything, so Admin is not listed. An empty roles list
-// means every staff role can see it.
-// 'ready' => false shows the item greyed out until that page is built.
-// 'subpages' (optional) are other pages in the same section, so the
-// menu item stays highlighted on them too.
-// 'group' puts related items under one heading in the sidebar, so staff
-// scan a few short groups instead of one long list (Hick's law, proximity).
-// [Confirm the role access with the owner.]
 return [
     ['group' => 'Overview', 'label' => 'Dashboard', 'icon' => 'dashboard', 'page' => 'views/admin/dashboard.php', 'roles' => [], 'ready' => true],
 
@@ -40,8 +31,6 @@ return [
      'roles' => ['Receptionist'], 'ready' => true],
     ['group' => 'Communication', 'label' => 'Website Enquiries', 'icon' => 'contact_mail', 'page' => 'views/admin/enquiries.php',
      'roles' => ['Receptionist'], 'ready' => true],
-    ['group' => 'Communication', 'label' => 'Chatbot Answers', 'icon' => 'smart_toy', 'page' => 'views/admin/chatbot.php',
-     'roles' => ['Receptionist', 'Optometrist'], 'ready' => true, 'subpages' => ['chatbot_form.php']],
     ['group' => 'Communication', 'label' => 'Blog Posts', 'icon' => 'article', 'page' => 'views/admin/blog.php',
      'roles' => ['Optometrist'], 'ready' => true, 'subpages' => ['blog_form.php']],
 

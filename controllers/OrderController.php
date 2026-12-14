@@ -1,16 +1,5 @@
 <?php
 // Controller: checkout and online payment with Paystack (test mode).
-//
-// The steps:
-//  1. startCheckout()   - check the cart and the delivery details, work out
-//                         the total ON THE SERVER, and ask Paystack for a
-//                         payment page. The action saves a snapshot of the
-//                         order in the session and sends the customer there.
-//  2. completePayment() - when Paystack sends the customer back, ask
-//                         Paystack directly whether they paid the right
-//                         amount, then create the order.
-// The browser is never trusted with the amount: it is worked out here,
-// and checked again against what Paystack says was paid.
 require_once __DIR__ . '/../core/paystack.php';
 require_once __DIR__ . '/../classes/OrderClass.php';
 require_once __DIR__ . '/../classes/CartClass.php';
@@ -21,7 +10,6 @@ class OrderController
     // How an online order reaches the customer (must match the ENUM in co_orders)
     public const DELIVERY_METHODS = ['Pickup', 'Delivery'];
 
-    // Paystack's payment channels, matched to the methods in co_payment
     private const PAYSTACK_CHANNELS = [
         'mobile_money'  => 'Mobile Money',
         'card'          => 'Card',
@@ -40,13 +28,11 @@ class OrderController
         $this->cartController = new CartController();
     }
 
-    /** Is delivery offered at checkout? (Business Settings > Shop and orders) */
     public static function deliveryOffered(): bool
     {
         return setting('delivery_enabled') === '1';
     }
 
-    /** Can customers pay online right now? (Is a Paystack test key set up?) */
     public function paymentsReady(): bool
     {
         return paystack_ready();
@@ -121,7 +107,7 @@ class OrderController
     }
 
     /**
-     * Step 1: check everything, then ask Paystack for a payment page.
+     * Validate the cart and initialize the Paystack payment.
      * @param array $customer  customer_id and customer_email for an account; for a guest,
      *                         customer_id null, customer_email, guest (name, email, phone) and guest_key
      * @return array success: ['success' => true, 'payment_url' => ..., 'checkout' => snapshot]
@@ -130,7 +116,8 @@ class OrderController
     public function startCheckout(array $customer, array $data, string $callbackUrl): array
     {
         if (!paystack_ready()) {
-            return ['success' => false, 'errors' => ['form' => 'Online payment is not available right now. Please try again later.']];
+            return ['success' => false, 'errors' => ['form' => 'Online payment is not available right now.
+             Please try again later.']];
         }
 
         $errors = $this->validateCheckout($data);
@@ -138,7 +125,6 @@ class OrderController
             return ['success' => false, 'errors' => $errors];
         }
 
-        // An account's cart, or a guest's cart (found by the guest's cart code)
         $isGuest = $customer['customer_id'] === null;
         $owner   = $isGuest
             ? ['customer_id' => null, 'guest_key' => $customer['guest_key'] ?? null]
@@ -157,7 +143,6 @@ class OrderController
             return ['success' => false, 'errors' => ['form' => 'Prescription glasses need an account. Please log in or create one to check out.']];
         }
 
-        // A snapshot of exactly what is being bought, at today's prices
         $items = $this->snapshotItems($summary['items']);
 
         // Our own unique reference, e.g. CO20261125143005A1B2C3
@@ -187,19 +172,17 @@ class OrderController
     }
 
     /**
-     * Step 2: the customer is back from Paystack. Check the payment with
-     * Paystack, then save the order.
+     * Verify the Paystack payment before saving the order.
      * @param array      $customer  customer_id and customer_email
-     * @param array|null $checkout  the snapshot saved in step 1 (null if the session was lost)
+     * @param array|null $checkout  the checkout snapshot, or null if the session was lost
      * @return array ['success' => true, 'order_id' => N, 'message' => ...]
      *               or ['success' => false, 'message' => ...]
      */
     public function completePayment(string $reference, array $customer, ?array $checkout): array
     {
-        // Already saved? (e.g. the page was refreshed) Then just show that order.
         $existing = $this->order->findOrderIdByReference($reference);
         if ($existing !== null) {
-            // Only for the person who paid: the reference in the address could be anybody's
+            // A payment reference does not prove ownership of an order.
             $order   = $this->order->getOrderForStaff($existing);
             $isOwner = $order && ($customer['customer_id'] !== null
                 ? (int) $order['customer_id'] === (int) $customer['customer_id']
@@ -229,14 +212,13 @@ class OrderController
      */
     public function saveVerifiedOrder(string $reference, array $paystack, array $customer, ?array $checkout): array
     {
-        // null for a guest (no account)
         $customerId = $customer['customer_id'] !== null ? (int) $customer['customer_id'] : null;
 
         if (($paystack['status'] ?? '') !== 'success') {
             return ['success' => false, 'message' => 'The payment was not completed, so no order was placed. You have not been charged.'];
         }
 
-        // The payment must be in cedis, for this reference, from this customer
+        // Match the currency, reference, and customer to the checkout.
         $paidEmail = strtolower($paystack['customer']['email'] ?? '');
         if (($paystack['currency'] ?? '') !== 'GHS'
             || ($paystack['reference'] ?? '') !== $reference
@@ -245,9 +227,7 @@ class OrderController
             return ['success' => false, 'message' => 'This payment does not match your account. Please contact us with reference ' . $reference . '.'];
         }
 
-        // Use the snapshot from step 1. If the session was lost, rebuild
-        // the order from the cart, which is still saved in the database
-        // (only possible for an account: a guest's details were in the session).
+        // Prefer the checkout snapshot. Recover from the saved cart if the session expired.
         if ($checkout === null || $checkout['reference'] !== $reference || $checkout['customer_id'] !== $customerId) {
             $checkout = $customerId !== null ? $this->rebuildCheckout($customerId) : null;
             if ($checkout === null) {
@@ -256,7 +236,7 @@ class OrderController
             }
         }
 
-        // The amount paid must be exactly the order total
+        // The verified amount must match the checkout total.
         $paidPesewas = (int) ($paystack['amount'] ?? 0);
         if ($paidPesewas !== $this->toPesewas($checkout['order_total'])) {
             log_error('Payment ' . $reference . ' amount ' . $paidPesewas . ' does not match order total ' . $checkout['order_total']);
@@ -282,12 +262,10 @@ class OrderController
             return ['success' => false, 'message' => 'Your payment was received, but saving the order failed. Please contact us with reference ' . $reference . '.'];
         }
 
-        // The order is saved, so the cart can be emptied
         $this->cart->clearCart($customerId !== null
             ? ['customer_id' => $customerId, 'guest_key' => null]
             : ['customer_id' => null, 'guest_key' => $checkout['guest_key']]);
 
-        // Email the customer a note with a tracking link
         require_once __DIR__ . '/NotificationController.php';
         (new NotificationController())->orderPlaced((int) $saved['order_id']);
 
@@ -317,21 +295,14 @@ class OrderController
         return $this->order->getCustomerOrder($orderId, null);
     }
 
-    // =================================================================
     // STAFF: in-store sales (at the counter)
-    // =================================================================
 
-    // Lines on the sale form, and the most of one product per line
     public const SALE_LINES   = 5;
     public const SALE_MAX_QTY = 20;
 
     // How customers pay in the shop (must match the ENUM in co_payment)
     public const PAYMENT_METHODS = ['Cash', 'Mobile Money', 'Card', 'Bank Transfer'];
 
-    /**
-     * Everything the sale form needs: products, lens options, and the
-     * patient and their prescriptions if a folder number was given.
-     */
     public function getSaleFormData(string $folderNo): array
     {
         require_once __DIR__ . '/../classes/ProductClass.php';
@@ -374,7 +345,6 @@ class OrderController
             $errors['folder_no'] = 'No patient has that folder number. Leave it empty for a walk-in sale.';
         }
 
-        // Look-up tables by id, so each line can be checked against the real records
         $records = [
             'products'      => array_column($form['products'], null, 'product_id'),
             'lens_types'    => array_column($form['lens_types'], null, 'lens_id'),
@@ -388,7 +358,7 @@ class OrderController
 
         foreach ($data['lines'] as $n => $line) {
             if ((int) $line['product_id'] === 0) {
-                continue; // an empty line
+                continue;
             }
             [$item, $error] = $this->checkSaleLine($line, $records);
             if ($error !== '') {
@@ -418,7 +388,6 @@ class OrderController
                 'patient_id'   => $patient ? (int) $patient['patient_id'] : null,
                 'customer_id'  => $patient && $patient['customer_id'] !== null ? (int) $patient['customer_id'] : null,
                 'order_total'  => $total,
-                // Glasses go to the lab; everything else is handed over now
                 'order_status' => $hasLenses ? 'Pending' : 'Delivered',
                 'notes'        => $data['notes'] !== '' ? $data['notes'] : null,
                 'created_by'   => $staffId,
@@ -427,7 +396,6 @@ class OrderController
             $paid > 0 ? [
                 'amount'    => $paid,
                 'method'    => $data['method'],
-                // A reference only makes sense for non-cash payments
                 'reference' => $data['method'] !== 'Cash' && $data['reference'] !== '' ? $data['reference'] : null,
             ] : null
         );
@@ -489,10 +457,9 @@ class OrderController
         $coatingId  = (int) $line['lens_coating_id'];
         $rxId       = (int) $line['prescription_id'];
         if ($lensTypeId <= 0 && $coatingId <= 0 && $rxId <= 0) {
-            return [$item, '']; // no lenses chosen
+            return [$item, ''];
         }
 
-        // Lenses: only for frames that can take them, only with a prescription
         if ((int) $product['needs_lenses'] !== 1) {
             return [null, $product['product_title'] . ' cannot take prescription lenses.'];
         }
@@ -526,7 +493,6 @@ class OrderController
         $paid   = 0.0;
 
         if ($data['amount_paid'] !== '') {
-            // Digits, with up to two decimals
             if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $data['amount_paid'])) {
                 $errors['amount_paid'] = 'Enter the amount paid, for example 150 or 150.50.';
             } else {
@@ -545,9 +511,7 @@ class OrderController
         return [$paid, $errors];
     }
 
-    // =================================================================
     // CUSTOMER: order history and tracking
-    // =================================================================
 
     public function getCustomerOrders(int $customerId): array
     {
@@ -560,7 +524,7 @@ class OrderController
      */
     public function findForTracking(string $invoiceNo, string $phone): array
     {
-        // Used by the Track Order page and the chat: stops people guessing
+        // Limit guest order lookups to prevent invoice enumeration.
         if (too_many_tries('track', client_ip(), 20, 600)) {
             return ['error' => 'Too many tries. Please wait 10 minutes, or call us.'];
         }
@@ -572,15 +536,14 @@ class OrderController
             return ['error' => 'Enter the invoice number (e.g. INV-2026-00012) and the phone number used for the order.'];
         }
 
-        // Phones are saved as +233..., but people type 024... : try both spellings
+        // Match both international and local phone formats.
         $local  = preg_replace('/^\+233/', '0', $phone);
         $phones = [preg_replace('/^0/', '+233', $local), $local];
 
         $orderId = $this->order->findOrderForTracking($invoiceNo, $phones);
         if ($orderId === null) {
             add_try('track', client_ip());
-            // The same message whether the invoice or the phone is wrong,
-            // so nobody can find out which invoice numbers exist
+            // Use the same response for invoice and phone mismatches to prevent enumeration.
             return ['error' => 'We could not find an order with that invoice number and phone number.'];
         }
         return ['order_id' => $orderId];
@@ -610,7 +573,6 @@ class OrderController
      */
     public static function trackingSteps(array $order): array
     {
-        // The first time each status was reached
         $reachedAt = [];
         foreach ($order['history'] as $h) {
             $reachedAt[$h['status']] = $reachedAt[$h['status']] ?? $h['changed_at'];
@@ -630,19 +592,10 @@ class OrderController
         return $steps;
     }
 
-    // =================================================================
     // STAFF: Orders and Lab
-    // =================================================================
 
-    // The journey of an order with prescription lenses: the lab cuts the
-    // lenses and fits them into the frame. Steps may be skipped, but never
-    // gone back on.
     public const STATUS_FLOW = ['Pending', 'Cutting', 'Fitting', 'Ready', 'Delivered'];
 
-    // The journey of an order with no lenses to make: ready-made items
-    // from stock (sunglasses, a frame on its own, lens cleaner ...).
-    // The front desk takes the item from stock, checks it and packs it,
-    // so there is no Cutting or Fitting.
     public const READY_MADE_FLOW = ['Pending', 'Ready', 'Delivered'];
 
     /**
@@ -660,22 +613,19 @@ class OrderController
         return false;
     }
 
-    /** The price of one of an order line: frame or product + lenses. */
     public static function eachPrice(array $item): float
     {
         return (float) $item['unit_price'] + (float) $item['lens_price'];
     }
 
-    /** The steps this order goes through. */
     public static function statusFlow(array $order): array
     {
         $flow = self::needsLab($order) ? self::STATUS_FLOW : self::READY_MADE_FLOW;
-        // An older order that was already moved to a lab step keeps the full journey
+        // Orders already in a lab status retain the lab workflow.
         return in_array($order['order_status'], $flow, true) || $order['order_status'] === 'Cancelled'
             ? $flow : self::STATUS_FLOW;
     }
 
-    /** A step's name for the customer, e.g. "Cutting lenses" or "Collected". */
     public static function stepName(string $status, array $order): string
     {
         $names = [
@@ -691,19 +641,13 @@ class OrderController
     // Every status, for the tabs and badges (must match the ENUM in co_orders)
     public const ORDER_STATUSES = ['Pending', 'Cutting', 'Fitting', 'Ready', 'Delivered', 'Cancelled'];
 
-    // The only statuses a Lab Technician may set. Handing over (Delivered)
-    // and cancelling are done at the front desk. [Confirm with the owner.]
+    // The lab can update production statuses. Front desk handles delivery and cancellation.
     public const LAB_STATUSES = ['Cutting', 'Fitting', 'Ready'];
 
     public const ORDER_SOURCES = ['Online', 'In-store'];
 
-    // Orders on each page of the staff list
     public const STAFF_PER_PAGE = 25;
 
-    /**
-     * Read and clean the order list filters from the address bar.
-     * A Lab Technician starts on the "In the lab" tab.
-     */
     public function cleanStaffFilters(array $get, string $role): array
     {
         $default = $role === 'Lab Technician' ? 'lab' : '';
@@ -725,7 +669,6 @@ class OrderController
         ];
     }
 
-    /** One page of orders and the page numbers. */
     public function getStaffOrderPage(array $filters): array
     {
         $total = $this->order->countOrders($filters);
@@ -741,7 +684,6 @@ class OrderController
         return $this->order->countByStatus();
     }
 
-    /** Orders with lenses still being made (the "In the lab" tab). */
     public function countInLab(): int
     {
         return $this->order->countOrders(['status' => 'lab', 'source' => '', 'q' => '', 'page' => 1]);
@@ -753,39 +695,28 @@ class OrderController
         return $this->order->getOrderForStaff($orderId);
     }
 
-    /**
-     * The statuses this role may move this order to next.
-     * The same list is used to show the buttons AND to check the action,
-     * so a role can never do something its buttons do not offer.
-     */
+    /** Shared state transition rules for the staff UI and update action. */
     public function allowedStatuses(array $order, string $role): array
     {
         $current = $order['order_status'];
 
-        // A delivered or cancelled order is finished
         if ($current === 'Delivered' || $current === 'Cancelled') {
             return [];
         }
 
-        // Every step after the current one in this order's journey (steps may be skipped)
         $flow     = self::statusFlow($order);
         $position = array_search($current, $flow, true);
         $next     = array_slice($flow, $position + 1);
 
-        // Lenses must never be cut to a prescription nobody has checked.
-        // Until the optometrist checks every uploaded prescription in the
-        // order, it cannot move forward (it can still be cancelled).
+        // Lab work is blocked until all uploaded prescriptions have been verified.
         if (self::uncheckedPrescriptions($order) > 0) {
             $next = [];
         }
 
-        // The lab only works on orders with lenses; ready-made items are
-        // prepared and handed over by the front desk
         if ($role === 'Lab Technician') {
             return self::needsLab($order) ? array_values(array_intersect($next, self::LAB_STATUSES)) : [];
         }
 
-        // Receptionist and Admin may also cancel
         $next[] = 'Cancelled';
         return $next;
     }
@@ -825,7 +756,6 @@ class OrderController
             return ['success' => false, 'message' => 'The note can be up to 255 characters.'];
         }
 
-        // A cancelled order's items go back into stock
         $restock = $newStatus === 'Cancelled';
         $returned = $this->order->changeStatus($orderId, $newStatus, $staffId, $note !== '' ? $note : null, $restock);
         if ($returned === false) {
@@ -837,7 +767,6 @@ class OrderController
             $order['invoice_no'] . ': ' . $order['order_status'] . ' to ' . $newStatus . ($note !== '' ? ' (' . $note . ')' : ''),
             'co_orders', $orderId);
 
-        // Extra reminders for the member of staff
         $message = $order['invoice_no'] . ' is now ' . $newStatus . '.';
         $balance = (float) $order['order_total'] - (float) $order['amount_paid'];
 
@@ -854,7 +783,6 @@ class OrderController
             }
         }
 
-        // Tell the customer their order is ready (SMS and email)
         if ($newStatus === 'Ready') {
             require_once __DIR__ . '/NotificationController.php';
             (new NotificationController())->orderReady($orderId);
@@ -864,9 +792,7 @@ class OrderController
         return ['success' => true, 'message' => $message];
     }
 
-    // =================================================================
     // Helpers used only inside this controller
-    // =================================================================
 
     /**
      * The cart lines as order items, with today's prices fixed in.

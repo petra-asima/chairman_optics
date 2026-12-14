@@ -1,7 +1,4 @@
 <?php
-// Model: money in and out of the business.
-// This part: payments received (co_payment).
-// Expenses, debtors and profit-and-loss reports are added in later modules.
 require_once __DIR__ . '/../core/db_class.php';
 
 class AccountingClass extends Database
@@ -52,17 +49,13 @@ class AccountingClass extends Database
         } catch (mysqli_sql_exception $ex) {
             $this->conn->rollback();
             if ($ex->getCode() === 1062) {
-                return 'reference'; // the same Mobile Money / bank reference was used before
+                return 'reference';
             }
             log_error('addPayment failed: ' . $ex->getMessage());
             return 'error';
         }
     }
 
-    /**
-     * Successful payments between two dates (inclusive), newest first,
-     * optionally for one payment method.
-     */
     public function getPayments(string $fromDate, string $toDate, string $method): array
     {
         $sql = "SELECT p.pay_id, p.amt, p.payment_method, p.pay_reference, p.payment_date,
@@ -146,7 +139,6 @@ class AccountingClass extends Database
         $sql .= ' GROUP BY o.order_id, o.invoice_no, o.order_date, o.order_status, o.order_source, o.order_total,
                            buyer_name, buyer_contact, pt.folder_no
                   HAVING balance > 0';
-        // The sort comes from a fixed choice, never from the address bar
         $sql .= $sort === 'largest'
             ? ' ORDER BY balance DESC, o.order_date'
             : ' ORDER BY o.order_date, o.order_id';
@@ -161,14 +153,11 @@ class AccountingClass extends Database
         return $rows;
     }
 
-    // =================================================================
     // REPORTS: month-by-month totals for one year
     // Each returns [month number (1-12) => total]; months with nothing are left out.
     // Date ranges (>= 1 Jan and < 1 Jan next year) are used instead of
     // YEAR(column) = ?, so MySQL can use the date indexes.
-    // =================================================================
 
-    /** Run a "SELECT MONTH(...) AS m, SUM(...) AS total ... GROUP BY m" for one year. */
     private function monthlyTotals(string $sql, int $year): array
     {
         $from = $year . '-01-01';
@@ -185,7 +174,6 @@ class AccountingClass extends Database
         return $totals;
     }
 
-    /** Money received (successful payments) in each month of a year. */
     public function monthlyReceived(int $year): array
     {
         return $this->monthlyTotals(
@@ -195,7 +183,6 @@ class AccountingClass extends Database
              GROUP BY m", $year);
     }
 
-    /** Value of orders placed (not cancelled) in each month of a year. */
     public function monthlySales(int $year): array
     {
         return $this->monthlyTotals(
@@ -205,7 +192,6 @@ class AccountingClass extends Database
              GROUP BY m", $year);
     }
 
-    /** Expenses in each month of a year. */
     public function monthlyExpenses(int $year): array
     {
         return $this->monthlyTotals(
@@ -215,7 +201,6 @@ class AccountingClass extends Database
              GROUP BY m', $year);
     }
 
-    /** The earliest year with any payment, order or expense (for the year list). */
     public function firstYear(): int
     {
         $row = $this->conn->query(
@@ -228,9 +213,7 @@ class AccountingClass extends Database
         return $year === 9999 ? (int) date('Y') : $year;
     }
 
-    // =================================================================
     // EXPENSES (co_expenses)
-    // =================================================================
 
     /** @return int|false  the new expense_id, or false if it could not be saved */
     public function addExpense(string $category, string $description, float $amount, string $date,
@@ -252,7 +235,6 @@ class AccountingClass extends Database
         }
     }
 
-    /** Expenses between two dates (inclusive), newest first, optionally one category. */
     public function getExpenses(string $fromDate, string $toDate, string $category): array
     {
         $sql = "SELECT e.expense_id, e.expense_category, e.description, e.amount, e.expense_date,

@@ -1,7 +1,4 @@
 <?php
-// About Us: the clinic's story, what it offers, the team and how to visit.
-// The story, photo and team are written by the owner on Business Settings >
-// Website content. A part that has not been filled in is simply not shown.
 require_once __DIR__ . '/../core/core.php';
 $story = setting('about_story');
 $photo = setting('about_photo');

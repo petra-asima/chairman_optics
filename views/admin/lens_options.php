@@ -1,6 +1,4 @@
 <?php
-// Lens types and coatings, with their prices.
-// These are offered to customers when they order prescription glasses.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ProductController.php';
 require_staff(['Receptionist']);
@@ -37,8 +35,6 @@ require __DIR__ . '/../layout/product_tabs.php';
                 <?php foreach ($lensOptions as $lens): ?>
                     <?php $formId = 'lens-' . (int) $lens['lens_id']; ?>
                     <tr>
-                        <!-- Each row is its own form. The inputs use form="..." to join
-                             the form in the last cell, because a <form> cannot wrap a table row. -->
                         <td>
                             <label for="<?= $formId ?>-name" class="visually-hidden">Name</label>
                             <input type="text" id="<?= $formId ?>-name" name="lens_name" form="<?= $formId ?>"

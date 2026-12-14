@@ -1,11 +1,8 @@
 <?php
-// Model: writes to the co_audit_log table (the audit trail).
-// Rows are only ever added, never edited or deleted.
 require_once __DIR__ . '/../core/db_class.php';
 
 class AuditClass extends Database
 {
-    // Warning signs: shown together in the audit trail and on the Admin's dashboard
     public const SECURITY_ACTIONS = ['LOGIN_FAILED', 'LOGIN_BLOCKED', 'LOGIN_LOCKED', 'ACCESS_DENIED'];
     private const SECURITY_LIST = "('LOGIN_FAILED', 'LOGIN_BLOCKED', 'LOGIN_LOCKED', 'ACCESS_DENIED')";
 
@@ -29,15 +26,10 @@ class AuditClass extends Database
             $stmt->execute();
             $stmt->close();
         } catch (mysqli_sql_exception $ex) {
-            // A failed audit write should never stop the page, but it is logged
             log_error('Audit log failed: ' . $ex->getMessage());
         }
     }
 
-    // =================================================================
-    // Reading the audit trail (Admin only). There are no update or
-    // delete methods on purpose: the trail can only grow.
-    // =================================================================
 
     /**
      * Build the WHERE part from the filters.
@@ -75,7 +67,6 @@ class AuditClass extends Database
         return $sql;
     }
 
-    /** One page of entries, newest first, with the staff member's name and role. */
     public function getEntries(array $filters, int $limit, int $offset): array
     {
         $types  = '';
@@ -101,7 +92,6 @@ class AuditClass extends Database
         return $rows;
     }
 
-    /** How many entries match the filters (for the page numbers). */
     public function countEntries(array $filters): int
     {
         $types  = '';
@@ -116,7 +106,6 @@ class AuditClass extends Database
         return $total;
     }
 
-    /** Failed and blocked logins between two dates (a warning sign worth showing). */
     public function countSecurityEvents(string $from, string $to): int
     {
         $stmt = $this->conn->prepare(
@@ -131,7 +120,6 @@ class AuditClass extends Database
         return $total;
     }
 
-    /** Every action type that has been recorded, for the filter list. */
     public function getActionTypes(): array
     {
         $result = $this->conn->query('SELECT DISTINCT action FROM co_audit_log ORDER BY action');

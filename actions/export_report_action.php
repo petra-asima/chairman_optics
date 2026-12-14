@@ -1,6 +1,4 @@
 <?php
-// Downloads the profit-and-loss table for one year as a CSV file,
-// which opens in Excel. It only reads, so a GET request is fine here.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AccountingController.php';
 
@@ -18,11 +16,8 @@ $out = fopen('php://output', 'w');
 // A "byte order mark" tells Excel the file is UTF-8
 fwrite($out, "\xEF\xBB\xBF");
 
-// One CSV line. The escape character is given as '' (plain CSV, the way
-// Excel reads it); newer PHP versions warn when it is left out.
 $csvRow = fn(array $cells) => fputcsv($out, $cells, ',', '"', '');
 
-// Plain numbers (no currency sign), so Excel can add them up
 $csvRow([SITE_FULL_NAME . ' - Profit and loss ' . $view['year'] . ' (cash basis, GHS)']);
 $csvRow(['Month', 'Sales invoiced', 'Money received', 'Expenses', 'Profit (loss is negative)']);
 foreach ($view['months'] as $row) {

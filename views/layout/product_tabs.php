@@ -1,6 +1,4 @@
 <?php
-// Tabs across the top of every Products and Stock page.
-// $currentPage is set in admin_header.php.
 $productTabs = [
     'product.php'      => ['label' => 'Products',     'icon' => 'inventory_2'],
     'brand.php'        => ['label' => 'Brands',       'icon' => 'sell'],
@@ -10,7 +8,6 @@ $productTabs = [
     'product_insights.php' => ['label' => 'Insights', 'icon' => 'insights'],
 ];
 
-// The add/edit form belongs under the Products tab
 $activeTab = $currentPage === 'product_form.php' ? 'product.php' : $currentPage;
 ?>
 <nav class="admin-tabs" aria-label="Products and stock sections">

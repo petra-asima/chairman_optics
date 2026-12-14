@@ -1,6 +1,4 @@
 <?php
-// The menu on the left of every "My Account" page: who is logged in,
-// the pages in groups, and Log Out. The page in use is highlighted.
 $accountGroups = [
     'Shopping' => [
         'my_account.php'      => ['Overview', 'dashboard'],
@@ -21,7 +19,6 @@ $navEmail    = (string) ($_SESSION['customer_email'] ?? '');
 $navInitial  = $navName !== '' ? mb_strtoupper(mb_substr($navName, 0, 1)) : '?';
 ?>
 <aside class="account-side">
-    <!-- Who is logged in -->
     <div class="account-profile">
         <span class="account-avatar" aria-hidden="true"><?= e($navInitial) ?></span>
         <div class="account-profile-text">
@@ -47,7 +44,6 @@ $navInitial  = $navName !== '' ? mb_strtoupper(mb_substr($navName, 0, 1)) : '?';
         <?php endforeach; ?>
 
         <div class="account-nav-foot">
-            <!-- A form, not a link, so another website cannot log people out -->
             <form action="<?= url('logout.php') ?>" method="POST">
                 <?= csrf_field() ?>
                 <button type="submit" class="account-nav-button">

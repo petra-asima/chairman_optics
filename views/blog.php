@@ -1,7 +1,4 @@
 <?php
-// The Blog.
-//   blog.php        → every published article
-//   blog.php?id=N   → one article (drafts can never be opened here)
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/BlogController.php';
 
@@ -19,6 +16,7 @@ if (isset($_GET['id'])) {
 $pageTitle       = $post ? $post['post_title'] : 'Blog';
 $pageDescription = $post ? $post['post_summary'] : 'Eye-health advice and news from ' . SITE_FULL_NAME . '.';
 $pageImage = $post ? BlogController::coverPath($post) : null;
+$postVideo = $post ? BlogController::videoPath($post) : null;
 require __DIR__ . '/layout/header.php';
 ?>
 
@@ -48,7 +46,7 @@ require __DIR__ . '/layout/header.php';
                     <p><?= e($leadPost['post_summary']) ?></p>
                     <p class="blog-meta">
                         <time datetime="<?= e(date('Y-m-d', strtotime($leadPost['published_at']))) ?>"><?= e(date('j F Y', strtotime($leadPost['published_at']))) ?></time>
-                        <span><?= BlogController::readingMinutes($leadPost['post_body']) ?> min read</span>
+                        <span><?= BlogController::videoPath($leadPost) ? 'Video article' : BlogController::readingMinutes($leadPost['post_body']) . ' min read' ?></span>
                     </p>
                 </div>
                 <?php if ($leadCover): ?>
@@ -85,9 +83,12 @@ require __DIR__ . '/layout/header.php';
         </header>
         <div class="blog-reading-layout">
             <div>
+                <?php if ($postVideo): ?>
+                    <video class="blog-article-video" src="<?= e(url($postVideo)) ?>" controls preload="metadata" playsinline aria-label="<?= e($post['post_title'] . ' video') ?>"></video>
+                <?php endif; ?>
                 <?php $listenTarget = '#article-text'; require __DIR__ . '/layout/listen_button.php'; ?>
                 <div class="blog-body" id="article-text">
-                    <?= BlogController::bodyHtml($post['post_body']) /* escaped inside bodyHtml() */ ?>
+                    <?= BlogController::bodyHtml($post['post_body'])   ?>
                 </div>
                 <?php $sharePath = 'views/blog.php?id=' . (int) $post['post_id']; $shareTitle = $post['post_title']; require __DIR__ . '/layout/share_buttons.php'; ?>
             </div>

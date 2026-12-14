@@ -1,15 +1,7 @@
--- =====================================================================
--- Guest checkout, and how booking confirmations are sent
---
--- Run this ONCE on an existing database (the school server and your
--- laptop). It only ADDS columns and one new choice to a list, so no data
--- is lost. New installs from chairmanoptics.sql already have all of this.
--- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
--- =====================================================================
+-- Add guest checkout and booking notification preferences.
 
 -- Guests can buy ready-made items (sunglasses, lens cleaner ...) without
 -- an account. Their contact details are kept on the order, so staff can
--- reach them and they can track it with the invoice number and phone.
 ALTER TABLE co_orders
     ADD COLUMN guest_name  VARCHAR(100) NULL AFTER patient_id,
     ADD COLUMN guest_email VARCHAR(100) NULL AFTER guest_name,

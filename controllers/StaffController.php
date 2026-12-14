@@ -1,12 +1,10 @@
 <?php
-// Controller: checks staff input, then asks the models to do the work.
 require_once __DIR__ . '/../classes/StaffClass.php';
 require_once __DIR__ . '/../classes/CustomerClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
 class StaffController
 {
-    // Everybody logs in on one page, so one email can only be one account
     private const CUSTOMER_EMAIL_ERROR = 'A customer account already uses this email. Use a different one.';
 
     private $staff;
@@ -29,14 +27,11 @@ class StaffController
     {
         $row = $this->staff->getStaffByEmail($email);
 
-        // Same message whether the email or the password is wrong,
-        // so nobody can find out which staff emails exist.
         if (!$row || !password_verify($pass, $row['staff_pass'])) {
             return ['success' => false, 'blocked' => false, 'staff_id' => $row ? (int) $row['staff_id'] : null,
                     'message' => 'Incorrect email or password.'];
         }
 
-        // Only checked after the password is right, for the same reason
         if ((int) $row['is_active'] !== 1) {
             $this->audit->log((int) $row['staff_id'], 'LOGIN_BLOCKED', 'Disabled account tried to log in');
             return ['success' => false, 'blocked' => true, 'staff_id' => (int) $row['staff_id'],
@@ -46,26 +41,15 @@ class StaffController
         $this->staff->updateLastLogin((int) $row['staff_id']);
         $this->audit->log((int) $row['staff_id'], 'LOGIN', 'Logged in as ' . $row['role_name']);
 
-        unset($row['staff_pass']); // never keep the hash longer than needed
+        unset($row['staff_pass']);
         return ['success' => true, 'staff' => $row];
     }
 
-    /**
-     * Record a logout in the audit trail.
-     */
     public function logout(int $staffId): void
     {
         $this->audit->log($staffId, 'LOGOUT', 'Logged out');
     }
 
-    // =================================================================
-    // Staff accounts (Admin only)
-    //
-    // Safety rule: an Admin cannot disable their own account or remove
-    // their own Admin role. Whoever makes a change is always an active
-    // Admin, so this rule alone means there is always at least one
-    // Admin left who can log in and manage the system.
-    // =================================================================
 
     public function getAllStaff(): array
     {
@@ -106,7 +90,6 @@ class StaffController
             $errors['staff_contact'] = 'Enter a valid Ghana phone number, for example 024 123 4567.';
         }
 
-        // The role must be one of the rows in co_roles
         $roleIds = array_map('intval', array_column($this->staff->getAllRoles(), 'role_id'));
         if (!in_array((int) $data['role_id'], $roleIds, true)) {
             $errors['role_id'] = 'Please choose a role.';
@@ -139,7 +122,6 @@ class StaffController
             return ['success' => false, 'errors' => ['staff_email' => self::CUSTOMER_EMAIL_ERROR]];
         }
 
-        // Save phone numbers the same way as customers: 024... becomes +23324...
         $contact = preg_replace('/^0/', '+233', $data['staff_contact']);
         $hash    = password_hash($data['staff_pass'], PASSWORD_DEFAULT);
 
@@ -155,9 +137,6 @@ class StaffController
         return ['success' => true, 'message' => 'Account created for ' . $name . '. Give them their password in person.'];
     }
 
-    /**
-     * Update a staff member's details and role (not the password).
-     */
     public function updateStaff(int $staffId, array $data, int $adminId): array
     {
         $old = $this->staff->getStaffById($staffId);
@@ -177,7 +156,6 @@ class StaffController
             return ['success' => false, 'errors' => ['staff_email' => self::CUSTOMER_EMAIL_ERROR]];
         }
 
-        // Safety rule (see the top of this section)
         $newRole = $this->roleName((int) $data['role_id']);
         if ($staffId === $adminId && $newRole !== 'Admin') {
             return ['success' => false,
@@ -191,7 +169,6 @@ class StaffController
             return ['success' => false, 'errors' => ['form' => "We couldn't save the changes. Please try again."]];
         }
 
-        // Write down what changed, so the audit trail is useful
         $name    = $data['staff_fname'] . ' ' . $data['staff_lname'];
         $details = 'Updated staff account for ' . $name;
         if ($old['role_name'] !== $newRole) {
@@ -202,10 +179,6 @@ class StaffController
         return ['success' => true, 'message' => 'Changes saved for ' . $name . '.'];
     }
 
-    /**
-     * Disable (0) or enable (1) an account. Disabled staff cannot log in,
-     * and are logged out on their next click (see require_staff() in core.php).
-     */
     public function setActive(int $staffId, int $isActive, int $adminId): array
     {
         $old = $this->staff->getStaffById($staffId);
@@ -213,7 +186,6 @@ class StaffController
             return ['success' => false, 'message' => 'That staff account no longer exists.'];
         }
 
-        // Safety rule (see the top of this section)
         if ($staffId === $adminId && $isActive === 0) {
             return ['success' => false, 'message' => 'You cannot disable your own account.'];
         }
@@ -231,10 +203,6 @@ class StaffController
                 'message' => $isActive === 1 ? $name . ' can log in again.' : $name . "'s account is disabled."];
     }
 
-    /**
-     * The Admin sets a new password for a staff member who forgot theirs.
-     * The password itself is never written to the audit log.
-     */
     public function resetPassword(int $staffId, string $pass, string $confirm, int $adminId): array
     {
         $old = $this->staff->getStaffById($staffId);
@@ -256,9 +224,7 @@ class StaffController
         return ['success' => true, 'message' => 'Password changed for ' . $name . '. Give them the new password in person.'];
     }
 
-    // =================================================================
     // Helpers used only inside this controller
-    // =================================================================
 
     /** Same password rule as customer accounts. @return string  an error message, or '' */
     private function checkPassword(string $pass, string $confirm, string $email): string
@@ -273,7 +239,6 @@ class StaffController
         return '';
     }
 
-    /** The name of a role, for messages and the audit trail. */
     private function roleName(int $roleId): string
     {
         foreach ($this->staff->getAllRoles() as $role) {

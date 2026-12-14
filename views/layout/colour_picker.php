@@ -1,13 +1,4 @@
 <?php
-// The colour picker: one round swatch per colour, inside a form.
-// Used on the product page and on the prescription lenses page.
-// Set before including this file:
-//   $pickerColours  - the product's colours (ProductColourClass::getColours)
-//   $pickerChosenId - the colour_id to start on (an in-stock colour)
-//   $pickerImage    - CSS selector of the photo to change to the colour's photo ('' for none)
-//   $pickerTitle    - the product's name, for the photo's alt text
-// Sends colour_id with the form. Sold-out colours are shown crossed out
-// and cannot be picked. js/ui.js changes the photo and the colour name.
 $pickerChosen = null;
 foreach ($pickerColours as $c) {
     if ((int) $c['colour_id'] === (int) $pickerChosenId) {

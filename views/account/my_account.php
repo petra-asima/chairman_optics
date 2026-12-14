@@ -1,5 +1,4 @@
 <?php
-// My Account: the customer's details, recent orders and next appointment.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/CustomerController.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
@@ -10,23 +9,20 @@ $customerId = (int) $_SESSION['customer_id'];
 $customer   = (new CustomerController())->getCustomerById($customerId);
 $allOrders  = (new OrderController())->getCustomerOrders($customerId);
 $orders     = array_slice($allOrders, 0, 5);
-// Orders still being made or waiting to be collected
 $openOrders = count(array_filter($allOrders, fn($o) => !in_array($o['order_status'], ['Delivered', 'Cancelled'], true)));
 
-// Upcoming appointments, and the next one
 $nextAppointment = null;
 $upcoming        = 0;
 foreach ((new AppointmentController())->getCustomerAppointments($customerId) as $a) {
     if (AppointmentController::customerCanCancel($a)) {
         $upcoming++;
-        $nextAppointment = $a; // the list is newest first, so keep the earliest upcoming one
+        $nextAppointment = $a;
     }
 }
 
 require_once __DIR__ . '/../../controllers/ShopFeatureController.php';
 $savedCount = count((new ShopFeatureController())->getWishlist($customerId));
 
-// The summary tiles at the top
 $tiles = [
     ['icon' => 'receipt_long',   'label' => 'Orders',          'value' => count($allOrders), 'link' => 'views/account/order_history.php'],
     ['icon' => 'local_shipping', 'label' => 'In progress',     'value' => $openOrders,       'link' => 'views/account/order_history.php'],
@@ -48,7 +44,6 @@ require __DIR__ . '/../layout/account_header.php';
     <?php require __DIR__ . '/../layout/account_nav.php'; ?>
 
     <div class="account-main">
-        <!-- Summary: each tile opens its page -->
         <ul class="account-tiles">
             <?php foreach ($tiles as $tile): ?>
                 <li>
@@ -61,7 +56,6 @@ require __DIR__ . '/../layout/account_header.php';
             <?php endforeach; ?>
         </ul>
 
-        <!-- Recent orders -->
         <section class="account-card" aria-labelledby="recent-orders-heading">
             <div class="account-card-head">
                 <h2 id="recent-orders-heading">Recent orders</h2>
@@ -117,7 +111,6 @@ require __DIR__ . '/../layout/account_header.php';
         </section>
 
         <div class="account-cards">
-            <!-- Account details -->
             <section class="account-card" aria-labelledby="details-heading">
                 <div class="account-card-head">
                     <h2 id="details-heading">Account details</h2>
@@ -136,7 +129,6 @@ require __DIR__ . '/../layout/account_header.php';
                 </p>
             </section>
 
-            <!-- Next appointment -->
             <section class="account-card" aria-labelledby="appointment-heading">
                 <div class="account-card-head">
                     <h2 id="appointment-heading">Next appointment</h2>

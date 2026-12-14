@@ -1,5 +1,4 @@
 <?php
-// Admin only: every staff account, with buttons to edit, disable and enable.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/StaffController.php';
 require_staff(['Admin']);
@@ -67,7 +66,7 @@ require __DIR__ . '/../layout/admin_header.php';
                             <a href="<?= url('views/admin/staff_form.php?id=' . (int) $s['staff_id']) ?>"
                                class="btn btn-outline btn-small">Edit</a>
 
-                            <?php if (!$isMe): /* Admins cannot disable themselves */ ?>
+                            <?php if (!$isMe):   ?>
                                 <form action="<?= url('actions/toggle_staff_action.php') ?>" method="POST"
                                       <?= $isActive ? 'data-confirm="Disable ' . e($name) . '? They will not be able to log in."' : '' ?>>
                                     <?= csrf_field() ?>

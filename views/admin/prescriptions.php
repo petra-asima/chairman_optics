@@ -1,6 +1,4 @@
 <?php
-// Prescriptions to check: files customers uploaded when ordering glasses
-// online. The lab cannot start those orders until each one is checked here.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/PrescriptionController.php';
 require_staff(['Optometrist']);
@@ -10,7 +8,6 @@ $page = (new PrescriptionController())->getCheckPage();
 $pageTitle = 'Prescriptions to Check';
 require __DIR__ . '/../layout/admin_header.php';
 
-// One table, used for both lists
 $rxRows = function (array $rows, bool $waiting): void { ?>
     <div class="table-wrap">
         <table class="admin-table">

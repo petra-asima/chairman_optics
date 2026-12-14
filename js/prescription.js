@@ -1,7 +1,3 @@
-// "Order with Prescription" form (views/prescription_order.php):
-//  - shows only the boxes for the chosen way of giving the prescription
-//  - adds up the frame and lens prices as the customer chooses
-// This is only a preview. The real price is worked out again on the server.
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -10,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
-    // ---------- Show the saved list or the upload box ----------
     var savedBox  = form.querySelector('.js-rx-saved');
     var uploadBox = form.querySelector('.js-rx-upload');
 
@@ -28,10 +23,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     showChosenPrescriptionBox();
 
-    // ---------- Price preview ----------
     var framePrice = parseFloat(form.dataset.framePrice) || 0;
 
-    // Same format as money() in core.php: GH₵ 1,250.00
     function money(amount) {
         return 'GH₵ ' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
@@ -64,7 +57,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     updatePrice();
 
-    // ---------- Stop a double click adding the pair twice ----------
     form.addEventListener('submit', function () {
         form.querySelector('button[type="submit"]').disabled = true;
     });

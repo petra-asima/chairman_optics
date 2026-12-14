@@ -1,11 +1,9 @@
 <?php
-// Handles the "Save" form on each row of the Lens Options page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_post('views/admin/lens_options.php');
 
-// Only Receptionists (and the Admin) manage prices
 require_staff(['Receptionist']);
 
 require_csrf('views/admin/lens_options.php');

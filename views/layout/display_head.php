@@ -1,7 +1,4 @@
 <?php
-// Put the saved display choices on the page BEFORE it is drawn, so a person
-// who chose large text never sees the small text flash first.
-// (The full code that changes the choices is in js/ui.js.)
 ?>
 <script nonce="<?= e(csp_nonce()) ?>">
 (function () {

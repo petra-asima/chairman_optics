@@ -1,7 +1,4 @@
 <?php
-// Shown after a successful payment: the order number and what was bought.
-// A customer can only see their own orders; a guest only the orders they
-// paid for in this session.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 

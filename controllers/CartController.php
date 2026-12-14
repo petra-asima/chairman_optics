@@ -1,16 +1,10 @@
 <?php
-// Controller: the rules for the shopping cart.
-//  - only products that are in the shop and in stock can be added
-//  - a quantity can never be more than the stock, or more than maxQty()
-//  - every change is checked against the owner (see cart_owner() in core.php)
 require_once __DIR__ . '/../classes/CartClass.php';
 require_once __DIR__ . '/../classes/ProductClass.php';
 require_once __DIR__ . '/../classes/ProductColourClass.php';
 
 class CartController
 {
-    // Most of one product a customer can buy online in one order. Bigger
-    // orders are best handled in the shop. Set on Business Settings > Shop and orders.
     public static function maxQty(): int
     {
         return setting_int('max_qty_online');
@@ -25,13 +19,11 @@ class CartController
         $this->product = new ProductClass();
     }
 
-    /** A guest who has never added anything has no cart code yet, so no cart. */
     private function hasCart(array $owner): bool
     {
         return $owner['customer_id'] !== null || $owner['guest_key'] !== null;
     }
 
-    /** The most of a product a customer may have in the cart right now. */
     private function maxForStock(int $stock): int
     {
         return max(0, min($stock, self::maxQty()));
@@ -66,7 +58,6 @@ class CartController
      */
     public function addToCart(array $owner, int $productId, string $qtyText, int $colourId = 0): array
     {
-        // getShopProductById only returns products customers may buy
         $product = $this->product->getShopProductById($productId);
         if (!$product) {
             return ['success' => false, 'message' => 'Sorry, that product is no longer available.'];
@@ -112,7 +103,6 @@ class CartController
             }
         }
 
-        // Tell the customer if they got fewer than they asked for
         if ($newQty < $wanted) {
             return ['success' => true,
                     'message' => 'Only ' . $max . ' of ' . $title . ' can be bought, so your cart now has ' . $newQty . '.'];
@@ -120,9 +110,6 @@ class CartController
         return ['success' => true, 'message' => $title . ' was added to your cart.'];
     }
 
-    /**
-     * Change a line's quantity. A quantity of 0 removes the line.
-     */
     public function updateQty(array $owner, int $cartId, string $qtyText): array
     {
         $item = $this->hasCart($owner) ? $this->cart->getItem($owner, $cartId) : false;
@@ -137,7 +124,6 @@ class CartController
         if ($qty === 0) {
             return $this->removeItem($owner, $cartId);
         }
-        // A pair of prescription glasses is made for one prescription, so it stays at 1
         if ($item['lens_type_id'] !== null && $qty !== 1) {
             return ['success' => false, 'message' => 'Prescription glasses are one pair per line. To order another pair, add it from the product page.'];
         }
@@ -186,8 +172,6 @@ class CartController
     {
         $items = $this->hasCart($owner) ? $this->cart->getCart($owner) : [];
 
-        // The same frame can be on two lines (on its own, and with lenses),
-        // so the stock check adds up every line for each product
         $wantedByProduct = [];
         foreach ($items as $item) {
             $id = (int) $item['product_id'];
@@ -217,7 +201,6 @@ class CartController
                 continue;
             }
 
-            // A product sold in colours needs a colour that is still offered
             $item['problem'] = $this->colourProblem($item);
             if ($item['problem'] !== '') {
                 $hasProblems = true;
@@ -246,7 +229,7 @@ class CartController
             $subtotal  += $item['line_total'];
             $itemCount += $qty;
         }
-        unset($item); // always unset the reference after a foreach by reference
+        unset($item);
 
         return [
             'items'        => $items,
@@ -264,7 +247,7 @@ class CartController
     private function colourProblem(array $item): string
     {
         if ((int) $item['colour_count'] === 0) {
-            return '';   // the product has no colours to choose from
+            return '';
         }
         if ($item['colour_id'] === null || $item['colour_name'] === null) {
             return 'Please remove this and add it again with the colour you want.';
@@ -285,8 +268,6 @@ class CartController
         if ((int) $item['needs_lenses'] !== 1) {
             return 'This frame can no longer take prescription lenses. Please remove it.';
         }
-        // Staff switch lens options off rather than delete them (the Lens
-        // Options page has no delete), so "no longer offered" means is_active = 0
         if ($item['lens_type'] === null || (int) $item['lens_type_active'] !== 1) {
             return 'The lens type you chose is no longer offered. Please remove this pair and choose again.';
         }
@@ -299,13 +280,11 @@ class CartController
         return '';
     }
 
-    /** Number of items for the header badge (0 for a guest with no cart). */
     public function countItems(array $owner): int
     {
         return $this->hasCart($owner) ? $this->cart->countItems($owner) : 0;
     }
 
-    /** Move a guest's cart into the customer's account after they log in. */
     public function mergeGuestCart(string $guestKey, int $customerId): int
     {
         return $this->cart->mergeGuestCart($guestKey, $customerId);

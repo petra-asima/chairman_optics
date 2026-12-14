@@ -1,7 +1,4 @@
 <?php
-// One order for staff: items, payments, the status timeline, and the
-// buttons to move it along. Glasses with lenses: Pending > Cutting > Fitting >
-// Ready > Delivered. Ready-made items: Pending > Ready > Delivered.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
 require_staff(['Receptionist', 'Lab Technician']);
@@ -69,7 +66,6 @@ require __DIR__ . '/../layout/admin_header.php';
 <div class="order-layout">
 
     <div>
-        <!-- ---------- Items ---------- -->
         <section class="admin-panel">
             <h2>Items</h2>
             <div class="table-wrap">
@@ -96,7 +92,6 @@ require __DIR__ . '/../layout/admin_header.php';
                                         (<?= money($item['lens_price']) ?>)</small>
                                     <?php endif; ?>
                                     <?php if ($item['prescription_id'] && $item['rx_source'] === 'Upload' && (int) $item['rx_verified'] !== 1): ?>
-                                        <!-- Uploaded by the customer and not checked yet: the lab must wait -->
                                         <p class="status-warning rx-waiting">
                                             <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
                                             Uploaded prescription #<?= (int) $item['prescription_id'] ?> is waiting for the optometrist to check it.
@@ -139,7 +134,6 @@ require __DIR__ . '/../layout/admin_header.php';
             <?php endif; ?>
         </section>
 
-        <!-- ---------- Payments ---------- -->
         <details class="admin-panel admin-disclosure">
             <summary>Payments <span class="muted"><?= count($order['payments']) ?> recorded</span></summary>
             <div class="admin-disclosure-content">
@@ -187,7 +181,6 @@ require __DIR__ . '/../layout/admin_header.php';
             </div>
         </details>
 
-        <!-- ---------- Status timeline ---------- -->
         <details class="admin-panel admin-disclosure">
             <summary>Order timeline</summary>
             <div class="admin-disclosure-content">
@@ -214,7 +207,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </div>
 
     <aside>
-        <!-- ---------- Move the order along ---------- -->
         <section class="admin-panel">
             <h2>Update status</h2>
 

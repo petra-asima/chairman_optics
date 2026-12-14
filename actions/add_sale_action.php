@@ -1,11 +1,9 @@
 <?php
-// Handles the in-store sale form (views/admin/sale_form.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
 require_post('views/admin/sale_form.php');
 
-// Sales are made at the front desk (and by the Admin)
 require_staff(['Receptionist']);
 
 $folderNo = strtoupper(trim($_POST['folder_no'] ?? ''));
@@ -13,7 +11,6 @@ $formPage = 'views/admin/sale_form.php' . ($folderNo !== '' ? '?folder=' . rawur
 
 require_csrf($formPage);
 
-// Read the sale lines (the form has OrderController::SALE_LINES of them)
 $lines = [];
 for ($n = 0; $n < OrderController::SALE_LINES; $n++) {
     $lines[] = [

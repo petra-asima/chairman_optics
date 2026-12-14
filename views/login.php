@@ -1,6 +1,4 @@
 <?php
-// The login page for everybody: customers and every staff role.
-// actions/login_action.php works out who it is from the email and password.
 require_once __DIR__ . '/../core/core.php';
 redirect_if_logged_in();
 

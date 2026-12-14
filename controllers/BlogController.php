@@ -1,12 +1,17 @@
 <?php
-// Controller: the Blog. Visitors read published posts; Optometrists and the
-// Admin write them (eye-health advice should come from the clinician).
-// [Confirm with the owner who may write posts.]
 require_once __DIR__ . '/../classes/BlogClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
 class BlogController
 {
+    private const MEDIA_TYPES = [
+        'image/jpeg' => 'media:image',
+        'image/png' => 'media:image',
+        'image/webp' => 'media:image',
+        'video/mp4' => 'media:video',
+        'video/webm' => 'media:video',
+    ];
+
     private $blog;
 
     public function __construct()
@@ -14,14 +19,11 @@ class BlogController
         $this->blog = new BlogClass();
     }
 
-    // ---------- Public ----------
+    // Public
 
     /** @param int $limit 0 = all */
     public function getPublishedPosts(int $limit = 0): array
     {
-        // The home page shows the latest posts, so a database problem here
-        // (e.g. before database/update_public_pages.sql is run) must not
-        // stop the whole page: it is logged and the blog section is left out.
         try {
             return $this->blog->getPublishedPosts($limit);
         } catch (mysqli_sql_exception $ex) {
@@ -36,36 +38,54 @@ class BlogController
         return $this->blog->getPost($postId, true);
     }
 
-    /**
-     * A post body as safe HTML: escaped first, then each block of text
-     * becomes a paragraph. Staff type plain text, so no HTML from a post
-     * can ever reach the page.
-     */
     public static function bodyHtml(string $body): string
     {
+        $body = str_replace(["\r\n", "\r"], "\n", $body);
         $html = '';
-        foreach (preg_split("/\R{2,}/", trim($body)) as $block) {
+        foreach (preg_split('/\n(?:[ \t]*\n)+/', trim($body)) as $block) {
             $html .= '<p>' . nl2br(e(trim($block))) . '</p>';
         }
         return $html;
     }
 
-    /** About how long a post takes to read (200 words a minute). */
     public static function readingMinutes(string $body): int
     {
         return max(1, (int) ceil(str_word_count($body) / 200));
     }
 
-    public static function coverPath(array $post): ?string
+    public static function coverPath(array $post, bool $preview = false): ?string
     {
         $path = $post['post_image'] ?? '';
+        if ($path === 'media:image') {
+            return self::mediaPath($post, $preview);
+        }
         if (!preg_match('~^images/site/[a-z0-9-]+\.(?:jpg|webp|png)$~D', $path) || !is_file(__DIR__ . '/../' . $path)) {
             return null;
         }
         return $path;
     }
 
-    // ---------- Staff ----------
+    public static function videoPath(array $post, bool $preview = false): ?string
+    {
+        return ($post['post_image'] ?? '') === 'media:video' ? self::mediaPath($post, $preview) : null;
+    }
+
+    private static function mediaPath(array $post, bool $preview): string
+    {
+        return 'actions/blog_media_action.php?id=' . (int) $post['post_id'] . ($preview ? '&preview=1' : '');
+    }
+
+    public function getMedia(int $postId, bool $publishedOnly): ?array
+    {
+        return $this->blog->getMedia($postId, $publishedOnly);
+    }
+
+    public function supportsMedia(): bool
+    {
+        return $this->blog->supportsMedia();
+    }
+
+    // Staff
 
     public function getAllPosts(): array
     {
@@ -90,19 +110,65 @@ class BlogController
         }
         if (mb_strlen($data['post_body']) < 100 || mb_strlen($data['post_body']) > 20000) {
             $errors['post_body'] = 'The article must be 100 to 20,000 characters.';
+        } elseif (strlen($data['post_body']) > 65535) {
+            $errors['post_body'] = 'The article uses too many bytes. Shorten it and try again.';
         }
         return $errors;
     }
 
+    private function readMedia(array $file): ?array
+    {
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        if (!$this->supportsMedia()) {
+            return ['error' => 'Article uploads are unavailable. Ask the administrator to import database/update_blog_media.sql, or save the article without an attachment.'];
+        }
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return ['error' => 'The file exceeds the server upload limit. Try a smaller file.'];
+        }
+        $tmp = $file['tmp_name'] ?? '';
+        if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($tmp)) {
+            return ['error' => 'The upload did not finish. Choose the file again.'];
+        }
+
+        $type = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+        $marker = self::MEDIA_TYPES[$type] ?? null;
+        if ($marker === null) {
+            return ['error' => 'Upload a JPG, PNG, WebP, MP4, or WebM file.'];
+        }
+        $isImage = $marker === 'media:image';
+        $maxMb = $isImage ? 5 : 12;
+        if ($file['size'] > $maxMb * 1024 * 1024) {
+            return ['error' => "This file must be {$maxMb} MB or smaller."];
+        }
+        if ($file['size'] > $this->blog->maxMediaBytes()) {
+            return ['error' => 'This file exceeds the database upload limit. Choose a smaller file.'];
+        }
+        if ($isImage && (@getimagesize($tmp)['mime'] ?? null) !== $type) {
+            return ['error' => 'That image could not be read.'];
+        }
+        $data = file_get_contents($tmp);
+        if ($data === false || $data === '') {
+            return ['error' => 'The uploaded file could not be read.'];
+        }
+        return ['marker' => $marker, 'type' => $type, 'data' => $data];
+    }
+
     /** @return array ['success' => true, 'post_id', 'message'] or ['success' => false, 'errors'] */
-    public function addPost(array $data, int $staffId): array
+    public function addPost(array $data, int $staffId, array $file = []): array
     {
         $errors = $this->validatePost($data);
         if (!empty($errors)) {
             return ['success' => false, 'errors' => $errors];
         }
+        $media = $this->readMedia($file);
+        if (isset($media['error'])) {
+            return ['success' => false, 'errors' => ['post_media' => $media['error']]];
+        }
         $published = $data['is_published'] === '1' ? 1 : 0;
-        $newId = $this->blog->addPost($data['post_title'], $data['post_summary'], $data['post_body'], $published, $staffId);
+        $newId = $this->blog->addPost($data['post_title'], $data['post_summary'], $data['post_body'], $published, $staffId, $media);
         if ($newId === false) {
             return ['success' => false, 'errors' => ['form' => "We couldn't save the post. Please try again."]];
         }
@@ -112,17 +178,23 @@ class BlogController
                 'message' => $published ? 'Post published on the Blog.' : 'Draft saved. It is not on the Blog until you publish it.'];
     }
 
-    public function updatePost(int $postId, array $data, int $staffId): array
+    public function updatePost(int $postId, array $data, int $staffId, array $file = []): array
     {
-        if (!$this->blog->getPost($postId, false)) {
+        $post = $this->blog->getPost($postId, false);
+        if (!$post) {
             return ['success' => false, 'errors' => ['form' => 'That post no longer exists.']];
         }
         $errors = $this->validatePost($data);
         if (!empty($errors)) {
             return ['success' => false, 'errors' => $errors];
         }
+        $media = $this->readMedia($file);
+        if (isset($media['error'])) {
+            return ['success' => false, 'errors' => ['post_media' => $media['error']]];
+        }
         $published = $data['is_published'] === '1' ? 1 : 0;
-        if (!$this->blog->updatePost($postId, $data['post_title'], $data['post_summary'], $data['post_body'], $published)) {
+        $removeMedia = ($data['remove_media'] ?? '') === '1' && !empty($post['post_image']);
+        if (!$this->blog->updatePost($postId, $data['post_title'], $data['post_summary'], $data['post_body'], $published, $media, $removeMedia)) {
             return ['success' => false, 'errors' => ['form' => "We couldn't save the post. Please try again."]];
         }
         (new AuditClass())->log($staffId, 'UPDATE', 'Edited blog post "' . $data['post_title'] . '"' . ($published ? ' (published)' : ' (draft)'),

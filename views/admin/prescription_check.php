@@ -1,6 +1,4 @@
 <?php
-// Check one uploaded prescription: the file on the left, and the form to
-// type its values in on the right. Once checked it is shown read-only.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/PrescriptionController.php';
 require_staff(['Optometrist']);
@@ -43,7 +41,6 @@ require __DIR__ . '/../layout/admin_header.php';
 <?php endif; ?>
 
 <div class="exam-columns rx-check">
-    <!-- ---------- The file ---------- -->
     <section class="admin-panel">
         <h2>Uploaded file</h2>
         <?php if (!$rx['file_path']): ?>
@@ -60,7 +57,6 @@ require __DIR__ . '/../layout/admin_header.php';
         </a></p>
     </section>
 
-    <!-- ---------- The values ---------- -->
     <section class="admin-panel">
         <?php if ($checked): ?>
             <h2>Values</h2>
@@ -82,7 +78,7 @@ require __DIR__ . '/../layout/admin_header.php';
                             <?php foreach (['re' => 'Right eye (RE)', 'le' => 'Left eye (LE)'] as $eye => $label): ?>
                                 <tr>
                                     <th scope="row"><?= e($label) ?></th>
-                                    <?php // No example values: on a clinical form they could be mistaken for real readings ?>
+                                    <?php  ?>
                                     <?php foreach (['sphere' => ['-30', '30', '0.25'], 'cylinder' => ['-10', '10', '0.25'],
                                                     'axis' => ['1', '180', '1'], 'add' => ['0.25', '4', '0.25']] as $part => [$min, $max, $step]): ?>
                                         <?php $field = $eye . '_' . $part; ?>

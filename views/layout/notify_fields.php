@@ -1,15 +1,4 @@
 <?php
-// "Send my confirmation by": Email, WhatsApp or both (checkboxes).
-// Used on the customer booking page and the staff desk booking form.
-// The booking confirmation AND the reminder the day before follow this choice.
-//
-// Set before including:
-//   $notifyValues    the form values sent back after an error, or null (both ticked)
-//   $notifyForStaff  true on the staff form (the wording speaks about the patient)
-//   $errors          field errors (shows 'notify' if set)
-//
-// An unticked checkbox sends nothing, so the hidden notify_shown field tells
-// the server (and this partial after an error) that the choice was made.
 $notifyValues   = $notifyValues ?? null;
 $notifyForStaff = $notifyForStaff ?? false;
 $errors         = $errors ?? [];

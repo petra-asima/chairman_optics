@@ -1,9 +1,6 @@
-// Client-side checks for the register and login forms.
-// The server checks everything again, so this is only for quick feedback.
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ---------- Show / hide password buttons ----------
     var toggles = document.querySelectorAll('.toggle-password');
 
     toggles.forEach(function (button) {
@@ -18,9 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ---------- Helpers ----------
 
-    // Show an error message under a field
     function showError(input, message) {
         clearError(input);
         input.classList.add('is-invalid');
@@ -30,7 +25,6 @@ document.addEventListener('DOMContentLoaded', function () {
         error.className = 'field-error js-error';
         error.textContent = message;
 
-        // Add the message at the end of the field's group
         var group = input.closest('.form-group');
         group.appendChild(error);
     }
@@ -50,7 +44,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     var phonePattern = /^(\+233|0)[235][0-9]{8}$/;
 
-    // ---------- Register form ----------
     var registerForm = document.getElementById('register-form');
 
     if (registerForm) {
@@ -103,7 +96,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ---------- Login form ----------
     var loginForm = document.getElementById('login-form');
 
     if (loginForm) {

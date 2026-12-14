@@ -1,6 +1,4 @@
 <?php
-// Delete Account: explains what happens, then asks for the password
-// and for DELETE to be typed. Blocked while an order is in progress.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/CustomerController.php';
 require_login();

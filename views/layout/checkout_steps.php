@@ -1,7 +1,4 @@
 <?php
-// The checkout progress line: Cart > Delivery and payment > Done.
-// Set $checkoutStep (1, 2 or 3) before including this file.
-// Shows customers where they are and what is left (continuity, visibility of status).
 $checkoutStep = $checkoutStep ?? 1;
 $steps = [1 => 'Cart', 2 => 'Delivery and payment', 3 => 'Done'];
 ?>

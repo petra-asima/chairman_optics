@@ -1,6 +1,4 @@
 <?php
-// Model: all SQL for the co_staff table lives here.
-// Each staff member has a role_id that points to a row in co_roles.
 require_once __DIR__ . '/../core/db_class.php';
 
 class StaffClass extends Database
@@ -63,7 +61,6 @@ class StaffClass extends Database
         return $row ?: false;
     }
 
-    /** The saved password hash, or false if there is no such account. */
     public function getPasswordHash(int $staffId)
     {
         $stmt = $this->conn->prepare('SELECT staff_pass FROM co_staff WHERE staff_id = ?');
@@ -90,7 +87,6 @@ class StaffClass extends Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    /** Record the date and time of a successful login. */
     public function updateLastLogin(int $staffId): bool
     {
         $stmt = $this->conn->prepare('UPDATE co_staff SET last_login = NOW() WHERE staff_id = ?');
@@ -124,7 +120,6 @@ class StaffClass extends Database
         }
     }
 
-    /** Update a staff member's details and role. */
     public function updateStaff(int $staffId, int $roleId, string $fname, string $lname,
                                 string $email, string $contact): bool
     {
@@ -144,7 +139,6 @@ class StaffClass extends Database
         }
     }
 
-    /** Switch an account on (1) or off (0). Disabled staff cannot log in. */
     public function setActive(int $staffId, int $isActive): bool
     {
         $stmt = $this->conn->prepare('UPDATE co_staff SET is_active = ? WHERE staff_id = ?');
@@ -154,7 +148,6 @@ class StaffClass extends Database
         return $ok;
     }
 
-    /** Save a new password. $hash must already be made with password_hash(). */
     public function changePassword(int $staffId, string $hash): bool
     {
         $stmt = $this->conn->prepare('UPDATE co_staff SET staff_pass = ? WHERE staff_id = ?');

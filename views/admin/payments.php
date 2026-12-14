@@ -1,6 +1,4 @@
 <?php
-// Payments: money received in a date range (today by default), with a
-// total for each payment method. Cash staff count against the Cash total.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AccountingController.php';
 require_staff(['Receptionist', 'Accountant']);
@@ -39,7 +37,6 @@ require __DIR__ . '/../layout/admin_header.php';
     <?php endif; ?>
 </div>
 
-<!-- Totals for the period, one tile per payment method -->
 <div class="stat-tiles">
     <div class="stat-tile">
         <p class="stat-label"><span class="material-symbols-outlined" aria-hidden="true">payments</span> Total received</p>

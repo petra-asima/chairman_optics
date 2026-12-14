@@ -1,9 +1,4 @@
 <?php
-// Track an order.
-//   track_order.php?order=N  → the progress tracker for order N, if this
-//                              visitor may see it (their own order, or one
-//                              they found with the form in this session)
-//   track_order.php          → the form: invoice number + phone number
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 
@@ -17,7 +12,6 @@ if (isset($_GET['order'])) {
         $_SESSION['tracked_orders'] ?? []
     );
     if (!$order) {
-        // Same message for "no such order" and "not yours"
         set_flash('error', 'Please enter your invoice number and phone number to see that order.');
         redirect('views/track_order.php');
     }
@@ -37,7 +31,6 @@ require __DIR__ . '/layout/header.php';
 <div class="container booking-page">
 
 <?php if (!$order): ?>
-    <!-- ---------- Find an order ---------- -->
     <section class="booking-box account-narrow">
         <?php if (is_logged_in()): ?>
             <p>Bought online? See <a href="<?= url('views/account/order_history.php') ?>">My Orders</a>.</p>
@@ -62,7 +55,6 @@ require __DIR__ . '/layout/header.php';
     <?php
     $steps   = OrderController::trackingSteps($order);
     $balance = round((float) $order['order_total'] - (float) $order['amount_paid'], 2);
-    // The owner may download the invoice: the account holder, or a guest who paid in this session
     $isOwner = is_logged_in()
         ? (int) $order['customer_id'] === (int) $_SESSION['customer_id']
         : in_array((int) $order['order_id'], array_map('intval', $_SESSION['guest_orders'] ?? []), true);
@@ -73,7 +65,6 @@ require __DIR__ . '/layout/header.php';
             This order was cancelled. If you have any questions, please call us on <?= e(SITE_PHONE) ?>.
         </div>
     <?php else: ?>
-        <!-- ---------- Progress tracker ---------- -->
         <section class="booking-box">
             <ol class="tracker">
                 <?php foreach ($steps as $step): ?>
@@ -103,7 +94,6 @@ require __DIR__ . '/layout/header.php';
                     'Delivered' => $hasLenses ? 'Your order has been handed over. Enjoy your new glasses!'
                                               : 'Your order has been handed over. Thank you for shopping with us!',
                 ];
-                // Lenses wait for the optometrist to check an uploaded prescription
                 if ($order['order_status'] === 'Pending' && OrderController::uncheckedPrescriptions($order) > 0) {
                     $messages['Pending'] = 'We have your order. Our optometrist is checking your prescription before we make your lenses.';
                 }
@@ -113,10 +103,7 @@ require __DIR__ . '/layout/header.php';
         </section>
     <?php endif; ?>
 
-    <!-- ---------- What was ordered ---------- -->
     <?php
-    // Once the order is delivered, the account holder can review each product
-    // (reviews need an account, so guests do not get the link)
     $canReview = $isOwner && is_logged_in() && $order['order_status'] === 'Delivered';
     ?>
     <section class="booking-box" id="items">

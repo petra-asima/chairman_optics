@@ -1,6 +1,4 @@
 <?php
-// Website Enquiries: messages sent with the Contact page form.
-// The front desk replies by phone or email, then marks them answered.
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/ContactController.php';
 require_staff(['Receptionist']);

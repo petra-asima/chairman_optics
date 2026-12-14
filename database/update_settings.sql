@@ -1,9 +1,4 @@
--- Run this ONCE on a database created before the Business Settings page
--- (the school server and your laptop). It adds the co_settings table.
--- New installs from chairmanoptics.sql already have it.
--- The table starts empty: every setting keeps its current value until the
--- Admin saves the Business Settings page.
--- phpMyAdmin: choose the database, open the SQL tab, paste, Go.
+-- Add business settings. Missing keys use the application defaults.
 
 CREATE TABLE IF NOT EXISTS co_settings (
     setting_key   VARCHAR(50) PRIMARY KEY,

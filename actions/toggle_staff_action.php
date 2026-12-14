@@ -7,7 +7,6 @@ require_once __DIR__ . '/../controllers/StaffController.php';
 
 require_post('views/admin/staff.php');
 
-// Only the Admin manages staff accounts
 require_staff(['Admin']);
 
 require_csrf('views/admin/staff.php');

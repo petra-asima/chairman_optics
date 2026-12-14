@@ -1,7 +1,4 @@
 <?php
-// One form for opening a new patient folder and for editing one.
-//   patient_form.php       → new folder (the folder number is given on saving)
-//   patient_form.php?id=7  → edit patient 7
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/PatientController.php';
 require_staff(['Receptionist', 'Optometrist']);
@@ -20,7 +17,6 @@ if ($patientId > 0) {
 $isEdit = $patient !== false;
 $errors = get_form_errors();
 
-// Show what was just typed (after an error), else the saved patient
 $values = $_SESSION['old'] ?? ($isEdit ? $patient : []);
 $val    = fn(string $key): string => e($values[$key] ?? '');
 

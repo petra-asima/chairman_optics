@@ -1,5 +1,4 @@
 <?php
-// Handles the "Cancel" button on the customer's My Appointments page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 

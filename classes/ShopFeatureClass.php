@@ -1,14 +1,8 @@
 <?php
-// Model: SQL for the shop's extra features:
-//   reviews (co_reviews), wishlist (co_wishlist), product views
-//   (co_product_views), extra product photos (co_product_images),
-//   "recommended for you", and the product insights for staff.
 require_once __DIR__ . '/../core/db_class.php';
 
 class ShopFeatureClass extends Database
 {
-    // The product columns every shop list needs (cards, wishlist, compare),
-    // with the average star rating of approved reviews
     private const PRODUCT_COLUMNS =
         "p.product_id, p.product_title, p.product_price, p.product_image, p.product_colour,
          p.product_gender, p.product_stock, p.needs_lenses, p.product_cat, p.product_brand,
@@ -21,14 +15,10 @@ class ShopFeatureClass extends Database
           JOIN co_categories c ON c.cat_id = p.product_cat
           LEFT JOIN co_brands b ON b.brand_id = p.product_brand';
 
-    // Only products customers may buy online
     private const SHOP_ONLY = ' p.is_active = 1 AND p.is_service = 0';
 
-    // =================================================================
     // Reviews
-    // =================================================================
 
-    /** Approved reviews for a product, newest first. */
     public function getApprovedReviews(int $productId): array
     {
         $stmt = $this->conn->prepare(
@@ -43,11 +33,6 @@ class ShopFeatureClass extends Database
         return $rows;
     }
 
-    /**
-     * Has this customer received this product? Only people who bought it
-     * may review it, so reviews come from real customers.
-     * "Received" = it is in one of their orders that was Delivered.
-     */
     public function customerReceivedProduct(int $customerId, int $productId): bool
     {
         $stmt = $this->conn->prepare(
@@ -90,7 +75,6 @@ class ShopFeatureClass extends Database
         }
     }
 
-    /** Reviews for staff, by status (Pending first in the page), with the product name. */
     public function getReviewsForStaff(string $status, int $limit = 100): array
     {
         $stmt = $this->conn->prepare(
@@ -133,9 +117,7 @@ class ShopFeatureClass extends Database
         return $review;
     }
 
-    // =================================================================
     // Wishlist
-    // =================================================================
 
     public function isWished(int $customerId, int $productId): bool
     {
@@ -147,9 +129,18 @@ class ShopFeatureClass extends Database
         return $found;
     }
 
+    public function getWishedProductIds(int $customerId): array
+    {
+        $stmt = $this->conn->prepare('SELECT product_id FROM co_wishlist WHERE customer_id = ?');
+        $stmt->bind_param('i', $customerId);
+        $stmt->execute();
+        $ids = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'product_id');
+        $stmt->close();
+        return $ids;
+    }
+
     public function addWish(int $customerId, int $productId): bool
     {
-        // INSERT IGNORE: adding something already saved is not an error
         $stmt = $this->conn->prepare('INSERT IGNORE INTO co_wishlist (customer_id, product_id) VALUES (?, ?)');
         $stmt->bind_param('ii', $customerId, $productId);
         $ok = $stmt->execute();
@@ -166,7 +157,6 @@ class ShopFeatureClass extends Database
         return $ok;
     }
 
-    /** A customer's saved products that are still in the shop, newest first. */
     public function getWishlist(int $customerId): array
     {
         $stmt = $this->conn->prepare(
@@ -182,9 +172,7 @@ class ShopFeatureClass extends Database
         return $rows;
     }
 
-    // =================================================================
     // Product views, recently viewed, compare
-    // =================================================================
 
     public function recordView(int $productId, ?int $customerId): void
     {
@@ -194,7 +182,6 @@ class ShopFeatureClass extends Database
         $stmt->close();
     }
 
-    /** Shop products with these ids, in the same order as the ids. */
     public function getShopProductsByIds(array $ids): array
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
@@ -219,9 +206,7 @@ class ShopFeatureClass extends Database
         return $ordered;
     }
 
-    // =================================================================
     // Recommended for you
-    // =================================================================
 
     /**
      * What a customer seems interested in: the categories and brands of
@@ -257,7 +242,6 @@ class ShopFeatureClass extends Database
             if ($r['product_brand'] !== null) {
                 $interests['brand'][$r['product_brand']] = ($interests['brand'][$r['product_brand']] ?? 0) + $r['weight'];
             }
-            // Do not recommend what they already bought or saved
             if ($r['kind'] !== 'viewed') {
                 $interests['exclude'][] = (int) $r['product_id'];
             }
@@ -265,7 +249,6 @@ class ShopFeatureClass extends Database
         return $interests;
     }
 
-    /** Shop products in stock from any of these categories or brands. */
     public function getCandidates(array $catIds, array $brandIds): array
     {
         $catIds   = array_map('intval', $catIds) ?: [0];
@@ -283,13 +266,11 @@ class ShopFeatureClass extends Database
         return $rows;
     }
 
-    // =================================================================
     // Extra product photos
-    // =================================================================
 
     public function getProductImages(int $productId): array
     {
-        $stmt = $this->conn->prepare('SELECT image_id, image_path FROM co_product_images WHERE product_id = ? ORDER BY sort_order, image_id');
+        $stmt = $this->conn->prepare('SELECT image_id, image_path, sort_order FROM co_product_images WHERE product_id = ? ORDER BY sort_order, image_id');
         $stmt->bind_param('i', $productId);
         $stmt->execute();
         $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -297,42 +278,60 @@ class ShopFeatureClass extends Database
         return $rows;
     }
 
-    public function addProductImage(int $productId, string $path, int $sortOrder): bool
+    private function addProductImage(int $productId, string $path, int $sortOrder): void
     {
         $stmt = $this->conn->prepare('INSERT INTO co_product_images (product_id, image_path, sort_order) VALUES (?, ?, ?)');
         $stmt->bind_param('isi', $productId, $path, $sortOrder);
-        $ok = $stmt->execute();
+        $stmt->execute();
         $stmt->close();
-        return $ok;
     }
 
-    /** Remove one extra photo of this product. @return string|false the file path, to delete the file */
-    public function deleteProductImage(int $imageId, int $productId)
+    /** Apply all gallery changes together. Return obsolete files only after committing. */
+    public function updateProductImages(int $productId, array $paths, array $removeIds, int $limit): array
     {
-        $stmt = $this->conn->prepare('SELECT image_path FROM co_product_images WHERE image_id = ? AND product_id = ?');
-        $stmt->bind_param('ii', $imageId, $productId);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
-        if (!$row) {
-            return false;
+        $this->conn->begin_transaction();
+        try {
+            $stmt = $this->conn->prepare('SELECT product_id FROM co_products WHERE product_id = ? FOR UPDATE');
+            $stmt->bind_param('i', $productId);
+            $stmt->execute();
+            $product = $stmt->get_result()->fetch_row();
+            $stmt->close();
+            if (!$product) {
+                $this->conn->rollback();
+                return ['error' => 'That product no longer exists.'];
+            }
+
+            $images = $this->getProductImages($productId);
+            $remove = array_filter($images, fn($image) => in_array((int) $image['image_id'], $removeIds, true));
+            if ($paths && count($images) - count($remove) + count($paths) > $limit) {
+                $this->conn->rollback();
+                return ['error' => 'A product can have up to ' . $limit . ' extra photos.'];
+            }
+
+            if ($remove) {
+                $stmt = $this->conn->prepare('DELETE FROM co_product_images WHERE product_id = ? AND image_id = ?');
+                $stmt->bind_param('ii', $productId, $imageId);
+                foreach ($remove as $image) {
+                    $imageId = (int) $image['image_id'];
+                    $stmt->execute();
+                }
+                $stmt->close();
+            }
+            $sortOrder = $images ? (int) end($images)['sort_order'] : 0;
+            foreach ($paths as $path) {
+                $this->addProductImage($productId, $path, ++$sortOrder);
+            }
+            $this->conn->commit();
+            return ['removed' => array_column($remove, 'image_path')];
+        } catch (mysqli_sql_exception $ex) {
+            $this->conn->rollback();
+            log_error('Could not update product gallery: ' . $ex->getMessage());
+            return ['error' => 'The gallery could not be saved. Try again.'];
         }
-        $stmt = $this->conn->prepare('DELETE FROM co_product_images WHERE image_id = ?');
-        $stmt->bind_param('i', $imageId);
-        $stmt->execute();
-        $stmt->close();
-        return $row['image_path'];
     }
 
-    // =================================================================
     // Product insights (staff)
-    // =================================================================
 
-    /**
-     * For every product in the shop since a date: page views, units sold
-     * (orders that were not cancelled), times saved to a wishlist, and the
-     * average rating.
-     */
     public function getInsights(string $since): array
     {
         $stmt = $this->conn->prepare(

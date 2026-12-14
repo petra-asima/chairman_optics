@@ -1,15 +1,11 @@
 <?php
-// Handles the "Edit product" form (views/admin/product_form.php?id=N).
-// Stock is not changed here. It is changed on the Stock page.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_post('views/admin/product.php');
 
-// Only Receptionists (and the Admin) manage products
 require_staff(['Receptionist']);
 
-// An upload bigger than the server allows empties $_POST (see add_product_action.php)
 if (empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     set_flash('error', 'The image is too large to upload. Please use one under 2 MB.');
     redirect('views/admin/product.php');
@@ -46,7 +42,6 @@ if (!$result['success']) {
     redirect($formPage);
 }
 
-// Extra photos (shown as a gallery on the product page)
 if ($result['success']) {
     require_once __DIR__ . '/../controllers/ShopFeatureController.php';
     require_once __DIR__ . '/../controllers/ExamController.php';

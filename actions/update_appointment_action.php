@@ -1,12 +1,9 @@
 <?php
-// Handles the "Save" button on each appointment in the staff day view:
-// status, optometrist, patient folder and notes.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 
 require_post('views/admin/appointments.php');
 
-// Receptionists and Optometrists (and the Admin) manage appointments
 require_staff(['Receptionist', 'Optometrist']);
 
 require_csrf('views/admin/appointments.php');

@@ -1,7 +1,4 @@
 <?php
-// Star rating, e.g. ★★★★☆ 4.3 (12 reviews).
-// Set $starValue (the average, 1 to 5) and $starCount (number of reviews).
-// Screen readers hear "Rated 4.3 out of 5 from 12 reviews" instead of symbols.
 $starValue = (float) ($starValue ?? 0);
 $starCount = (int) ($starCount ?? 0);
 $filled    = (int) round($starValue);

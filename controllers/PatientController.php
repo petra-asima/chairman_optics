@@ -1,6 +1,4 @@
 <?php
-// Controller: checks patient details, stops duplicate folders, links a
-// folder to the patient's online account, then calls PatientClass.
 require_once __DIR__ . '/../classes/PatientClass.php';
 require_once __DIR__ . '/../classes/AuditClass.php';
 
@@ -8,7 +6,6 @@ require_once __DIR__ . '/AppointmentController.php';
 
 class PatientController
 {
-    // Patients on each page of the list
     public const PER_PAGE = 25;
 
     private $patient;
@@ -20,14 +17,8 @@ class PatientController
         $this->audit   = new AuditClass();
     }
 
-    // =================================================================
     // Reading
-    // =================================================================
 
-    /**
-     * Phone numbers are saved as +233..., but staff usually type 024...
-     * Return the extra spelling to search for as well.
-     */
     private function phoneForms(string $q): array
     {
         $digits = str_replace(' ', '', $q);
@@ -37,7 +28,6 @@ class PatientController
         return [];
     }
 
-    /** One page of the patient list, with an optional search. */
     public function getPatientPage(array $get): array
     {
         $q    = mb_substr(trim((string) ($get['q'] ?? '')), 0, 100);
@@ -63,14 +53,12 @@ class PatientController
         return $this->patient->getPatientById($patientId);
     }
 
-    /** The patient's visit timeline, newest first. */
     public function getTimeline(array $patient): array
     {
         $customerId = $patient['customer_id'] !== null ? (int) $patient['customer_id'] : null;
         return $this->patient->getTimeline((int) $patient['patient_id'], $customerId);
     }
 
-    /** Age in whole years from a date of birth, or null if not known. */
     public static function age(?string $dateOfBirth): ?int
     {
         if (!$dateOfBirth) {
@@ -79,9 +67,7 @@ class PatientController
         return (new DateTime($dateOfBirth))->diff(new DateTime('today'))->y;
     }
 
-    // =================================================================
     // Adding and editing
-    // =================================================================
 
     /**
      * Check every field.
@@ -105,7 +91,6 @@ class PatientController
             $errors['patient_contact'] = 'Enter a valid Ghana phone number, for example 024 123 4567.';
         }
 
-        // Date of birth is optional, but must be a real date in the past
         if ($data['date_of_birth'] !== '') {
             $dob = DateTime::createFromFormat('!Y-m-d', $data['date_of_birth']);
             $oldest = new DateTime('-120 years');
@@ -133,11 +118,6 @@ class PatientController
         return $errors;
     }
 
-    /**
-     * Turn checked form data into the row the model saves.
-     * The phone is saved as +233..., empty fields become NULL, and the
-     * folder is linked to an online account with the same email.
-     */
     private function buildRow(array $data): array
     {
         $email = $data['patient_email'] !== '' ? strtolower($data['patient_email']) : null;
@@ -170,7 +150,6 @@ class PatientController
 
         $row = $this->buildRow($data);
 
-        // Business rule: one person, one folder
         $duplicate = $this->patient->findDuplicate($row['patient_fname'], $row['patient_lname'], $row['patient_contact']);
         if ($duplicate) {
             return ['success' => false,
@@ -195,7 +174,6 @@ class PatientController
         return ['success' => true, 'patient_id' => $saved['patient_id'], 'message' => $message];
     }
 
-    /** Update a patient's details (the folder number never changes). */
     public function updatePatient(int $patientId, array $data, int $staffId): array
     {
         $old = $this->patient->getPatientById($patientId);

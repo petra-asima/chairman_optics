@@ -10,7 +10,6 @@ require_once __DIR__ . '/../controllers/OrderController.php';
 $newest   = (new ProductController())->getNewestProducts(4);
 $posts    = (new BlogController())->getPublishedPosts(3);
 
-// Personal rows: recommendations (logged-in customers) and recently viewed
 require_once __DIR__ . '/../controllers/ShopFeatureController.php';
 $shopFeatures = new ShopFeatureController();
 $forYou = is_logged_in() ? $shopFeatures->getRecommendations((int) $_SESSION['customer_id'], 4) : [];
@@ -24,7 +23,6 @@ $testimonials = setting_pairs('testimonials');
 require __DIR__ . '/layout/header.php';
 ?>
 
-<!-- The business for Google (schema.org): name, address, phone and opening hours -->
 <?php
 $week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w', strtotime($d)), AppointmentController::closedDays(), true)));
@@ -46,7 +44,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>
 </script>
 
-<!-- ---------- Hero ---------- -->
 <section class="clinic-hero" aria-labelledby="home-hero-title">
     <img class="clinic-hero-photo" src="<?= url($pageImage) ?>" alt="An optometrist adjusting a phoropter during an eye exam" width="699" height="438" fetchpriority="high">
     <div class="container clinic-hero-inner">
@@ -76,7 +73,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
 
 <?php require __DIR__ . '/layout/testimonials.php'; ?>
 
-<!-- ---------- Services ---------- -->
 <section class="home-section clinic-services" aria-labelledby="clinic-services-title">
     <div class="container">
         <div class="section-head clinic-center" data-home-reveal>
@@ -109,7 +105,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </div>
 </section>
 
-<!-- ---------- Newest products ---------- -->
 <?php if (!empty($newest)): ?>
     <section class="home-section home-collection">
         <div class="container">
@@ -124,7 +119,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </section>
 <?php endif; ?>
 
-<!-- ---------- Recommended for you (logged-in customers with some history) ---------- -->
 <?php if (!empty($forYou)): ?>
     <section class="home-section home-band">
         <div class="container">
@@ -139,7 +133,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </section>
 <?php endif; ?>
 
-<!-- ---------- Recently viewed (this visit) ---------- -->
 <?php if (!empty($recent)): ?>
     <section class="home-section">
         <div class="container">
@@ -151,7 +144,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </section>
 <?php endif; ?>
 
-<!-- ---------- Latest blog posts (only when some are published) ---------- -->
 <?php if (!empty($posts)): ?>
     <section class="home-section home-band">
         <div class="container">
@@ -166,7 +158,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </section>
 <?php endif; ?>
 
-<!-- ---------- How an eye care visit works ---------- -->
 <section class="home-section clinic-process" aria-labelledby="clinic-process-title">
     <div class="container">
         <div class="section-head clinic-center" data-home-reveal>
@@ -196,7 +187,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </div>
 </section>
 
-<!-- ---------- FAQ: every answer describes how this website really works ---------- -->
 <section class="home-section clinic-faq" id="faq" aria-labelledby="clinic-faq-title">
     <div class="container faq-layout">
         <div class="section-head" data-home-reveal>
@@ -255,7 +245,6 @@ $openDays = array_values(array_filter($week, fn($d) => !in_array((int) date('w',
     </div>
 </section>
 
-<!-- ---------- Closing call to action ---------- -->
 <section class="home-cta">
     <div class="container home-cta-inner" data-home-reveal>
         <div>

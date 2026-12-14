@@ -9,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valid()) {
     redirect('index.php');
 }
 
-// Empty the session, delete its cookie, then end it
 $_SESSION = [];
 
 if (ini_get('session.use_cookies')) {
@@ -19,7 +18,6 @@ if (ini_get('session.use_cookies')) {
 }
 session_destroy();
 
-// Start a fresh session only to show the message
 session_start();
 set_flash('success', 'You have been logged out.');
 redirect('index.php');

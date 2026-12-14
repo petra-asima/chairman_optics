@@ -1,8 +1,4 @@
 <?php
-// Reports: profit and loss for one year, month by month (cash basis):
-//   profit = money received - expenses
-// A chart shows each month's profit or loss; the table below gives every
-// figure (it is also the accessible version of the chart).
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../controllers/AccountingController.php';
 require_staff(['Accountant']);
@@ -10,7 +6,7 @@ require_staff(['Accountant']);
 $controller = new AccountingController();
 $view       = $controller->getProfitLossView($_GET);
 $t          = $view['totals'];
-$max        = $view['chart_max'] > 0 ? $view['chart_max'] : 1; // avoid dividing by zero
+$max        = $view['chart_max'] > 0 ? $view['chart_max'] : 1;
 $catMax     = !empty($view['categories']) ? max($view['categories']) : 1;
 
 $pageTitle = 'Reports (P&L)';
@@ -32,7 +28,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </a>
 </div>
 
-<!-- ---------- The year at a glance ---------- -->
 <div class="stat-tiles">
     <div class="stat-tile">
         <p class="stat-label"><span class="material-symbols-outlined" aria-hidden="true">payments</span> Money received</p>
@@ -55,7 +50,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </div>
 </div>
 
-<!-- ---------- Profit or loss each month ---------- -->
 <section class="admin-panel">
     <h2>Profit or loss each month, <?= $view['year'] ?></h2>
     <p class="field-hint chart-legend">
@@ -66,7 +60,7 @@ require __DIR__ . '/../layout/admin_header.php';
     <div class="pl-chart" role="img" aria-label="Bar chart of profit or loss for each month of <?= $view['year'] ?>. The table below has the same figures.">
         <?php foreach ($view['months'] as $row): ?>
             <?php
-            $height = round(abs($row['profit']) / $max * 100, 1); // % of half the chart
+            $height = round(abs($row['profit']) / $max * 100, 1);
             $isLoss = $row['profit'] < 0;
             $tip    = $row['name'] . ': ' . ($isLoss ? 'loss of ' : 'profit of ') . money(abs($row['profit']))
                     . ' (received ' . money($row['received']) . ', spent ' . money($row['expenses']) . ')';
@@ -88,7 +82,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </div>
 </section>
 
-<!-- ---------- The figures ---------- -->
 <section class="admin-panel">
     <h2>Month by month</h2>
     <div class="table-wrap">
@@ -141,7 +134,6 @@ require __DIR__ . '/../layout/admin_header.php';
     </p>
 </section>
 
-<!-- ---------- Where the money went ---------- -->
 <section class="admin-panel">
     <h2>Expenses by category, <?= $view['year'] ?></h2>
     <?php if (empty($view['categories'])): ?>

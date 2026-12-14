@@ -1,12 +1,9 @@
 <?php
-// Handles the optometrist's check of an uploaded prescription
-// (views/admin/prescription_check.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PrescriptionController.php';
 
 require_post('views/admin/prescriptions.php');
 
-// Only Optometrists (and the Admin) may check prescriptions
 require_staff(['Optometrist']);
 
 $prescriptionId = (int) ($_POST['prescription_id'] ?? 0);

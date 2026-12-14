@@ -1,8 +1,4 @@
 <?php
-// The online shop: every product customers can buy, with search,
-// filters (category, brand, colour, made for, price), sorting and pages.
-// All filters are in the address bar (GET), so a filtered page can be
-// bookmarked or shared, and the Back button works as expected.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
@@ -14,7 +10,6 @@ $categories = $controller->getShopCategories();
 $brands     = $controller->getShopBrands();
 $colours    = $controller->getShopColours();
 
-// Names for the chosen category and brand (for the heading and the chips)
 $catName = '';
 foreach ($categories as $cat) {
     if ((int) $cat['cat_id'] === $filters['cat']) {
@@ -28,15 +23,10 @@ foreach ($brands as $brand) {
     }
 }
 
-/**
- * The address of this page with some filters changed.
- * Empty filters are left out, so the address stays short.
- * Example: $shopUrl(['page' => 2]) or $shopUrl(['brand' => 0]) to remove a filter.
- */
 $shopUrl = function (array $changes = []) use ($filters): string {
     $query = array_merge($filters, $changes);
     if (!isset($changes['page'])) {
-        $query['page'] = 1; // a new filter starts again at page 1
+        $query['page'] = 1;
     }
     $query = array_filter($query, function ($value, $key) {
         if ($key === 'sort') {
@@ -52,7 +42,6 @@ $shopUrl = function (array $changes = []) use ($filters): string {
     return $query ? $base . '?' . http_build_query($query) : $base;
 };
 
-// The filters that are switched on, shown as removable "chips"
 $chips = [];
 if ($filters['q'] !== '')      { $chips[] = ['Search: "' . $filters['q'] . '"', ['q' => '']]; }
 if ($catName !== '')           { $chips[] = [$catName, ['cat' => 0]]; }
@@ -75,7 +64,6 @@ require __DIR__ . '/layout/header.php';
 
 <div class="container shop-layout">
 
-    <!-- ---------- Filters ---------- -->
     <aside class="shop-filters">
         <details class="filter-box" open>
             <summary>
@@ -152,7 +140,6 @@ require __DIR__ . '/layout/header.php';
                     </div>
                 </fieldset>
 
-                <!-- Keep the chosen sort order when filters change -->
                 <input type="hidden" name="sort" value="<?= e($filters['sort']) ?>">
 
                 <button type="submit" class="btn btn-primary btn-block">Show Products</button>
@@ -163,7 +150,6 @@ require __DIR__ . '/layout/header.php';
         </details>
     </aside>
 
-    <!-- ---------- Results ---------- -->
     <section class="shop-results" aria-labelledby="results-heading">
         <div class="shop-toolbar">
             <h2 id="results-heading" class="shop-count">
@@ -178,7 +164,6 @@ require __DIR__ . '/layout/header.php';
                 </a>
             <?php endif; ?>
 
-            <!-- Sorting is a separate small form so it works without JavaScript too -->
             <form method="GET" action="<?= url('views/all_products.php') ?>" class="shop-sort">
                 <?php foreach (['q', 'cat', 'brand', 'colour', 'gender', 'min', 'max'] as $key): ?>
                     <?php if ($filters[$key] !== '' && $filters[$key] !== 0 && $filters[$key] !== null): ?>

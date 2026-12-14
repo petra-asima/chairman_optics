@@ -1,8 +1,5 @@
-/* =====================================================================
-   CUSTOMER ACCOUNT PAGES AND ORDER TRACKING
-   ===================================================================== */
+/* CUSTOMER ACCOUNT PAGES AND ORDER TRACKING */
 
-/* Menu on the left, page on the right */
 .account-layout {
     display: grid;
     gap: 28px;
@@ -58,7 +55,7 @@
     max-width: 560px;
 }
 
-/* ---------- Account pages: light heading, profile sidebar, dashboard ---------- */
+/* Account pages: light heading, profile sidebar, dashboard */
 .account-head {
     padding: 24px 0 4px;
     background: linear-gradient(180deg, var(--light-blue) 0%, var(--white) 100%);
@@ -92,7 +89,6 @@
     overflow: hidden;
 }
 
-/* Who is logged in */
 .account-profile {
     display: flex;
     align-items: center;
@@ -213,7 +209,6 @@
     box-shadow: none;
 }
 
-/* Summary tiles */
 .account-tiles {
     list-style: none;
     display: grid;
@@ -268,7 +263,6 @@
     color: var(--muted);
 }
 
-/* Cards */
 .account-card {
     padding: 24px;
     border: 1px solid #E5EDF3;
@@ -350,7 +344,6 @@
     color: var(--muted);
 }
 
-/* Next appointment: a small calendar page beside the date */
 .account-appointment {
     display: flex;
     align-items: center;
@@ -390,7 +383,6 @@
     color: var(--navy);
 }
 
-/* Recent orders table */
 .account-table {
     width: 100%;
     border-collapse: collapse;
@@ -483,14 +475,13 @@
     color: var(--white);
 }
 
-/* Small buttons on the customer site */
 .btn-small-site {
     padding: 6px 14px;
     font-size: 14px;
     border: 1px solid var(--pale-blue);
 }
 
-/* ---------- One row per order ---------- */
+/* One row per order */
 .order-rows {
     list-style: none;
     margin: 0 0 12px;
@@ -537,7 +528,7 @@
     gap: 6px;
 }
 
-/* ---------- Log Out button in the account dropdown ---------- */
+/* Log Out button in the account dropdown */
 .menu-form {
     margin: 0;
 }
@@ -562,7 +553,7 @@
     color: var(--blue);
 }
 
-/* ---------- Order progress tracker ---------- */
+/* Order progress tracker */
 .tracker {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -580,7 +571,6 @@
     gap: 6px;
 }
 
-/* The line joining each step to the next */
 .tracker-step::after {
     content: '';
     position: absolute;
@@ -620,7 +610,6 @@
     border-color: var(--blue);
 }
 
-/* The current step gets a ring so it stands out */
 .tracker-step.is-current .tracker-dot {
     box-shadow: 0 0 0 5px var(--pale-blue);
 }
@@ -650,7 +639,7 @@
     color: var(--navy);
 }
 
-/* ---------- Phones ---------- */
+/* Phones */
 @media (max-width: 800px) {
     .account-layout {
         grid-template-columns: 1fr;
@@ -673,7 +662,6 @@
 }
 
 @media (max-width: 560px) {
-    /* The tracker turns into a vertical list */
     .tracker {
         grid-template-columns: 1fr;
         gap: 14px;
@@ -693,27 +681,22 @@
     }
 }
 
-/* Space between boxes that follow each other (e.g. tracker, then items) */
 .booking-page > .booking-box + .booking-box,
 .booking-page > .alert + .booking-box {
     margin-top: 20px;
 }
 
-/* Prices in item lists never break between "GH₵" and the amount */
 .checkout-lines li span:last-child {
     white-space: nowrap;
 }
 
-/* =====================================================================
-   PRESCRIPTION GLASSES (views/prescription_order.php, cart, admin check)
-   ===================================================================== */
+/* PRESCRIPTION GLASSES (views/prescription_order.php, cart, admin check) */
 
 .rx-page {
     padding-top: 32px;
     padding-bottom: 60px;
 }
 
-/* How it works: four steps in a row (two on tablets, one on phones) */
 .rx-steps {
     list-style: none;
     margin: 0 0 20px;
@@ -755,7 +738,6 @@
     margin: 0 0 16px;
 }
 
-/* Price shown next to each lens choice */
 .choice-card .rx-price {
     margin-left: 6px;
     font-weight: 400;
@@ -763,7 +745,6 @@
     white-space: nowrap;
 }
 
-/* The saved-list and upload boxes sit under their choice */
 .rx-option {
     margin: -4px 0 14px 30px;
 }
@@ -795,7 +776,6 @@
     object-fit: contain;
 }
 
-/* A pair of glasses in the cart */
 .cart-item-lenses {
     display: flex;
     flex-wrap: wrap;
@@ -812,7 +792,6 @@
     flex-basis: 100%;
 }
 
-/* Staff: prescriptions inside an order, and the check page */
 .rx-waiting {
     margin: 6px 0 0;
 }
@@ -871,12 +850,10 @@
     }
 }
 
-/* Keep radio buttons full size when the text beside them wraps */
 .choice-card input {
     flex-shrink: 0;
 }
 
-/* Check page: the values form needs more room than the picture */
 @media (min-width: 1100px) {
     .exam-columns.rx-check {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
@@ -892,34 +869,43 @@
     padding: 8px 6px;
 }
 
-/* =====================================================================
-   MESSAGES (views/admin/notifications.php)
-   ===================================================================== */
+/* MESSAGES (views/admin/notifications.php) */
 
-/* Each line reads as one sentence: the icon sits in the left margin, and
-   the bold and coloured words stay inline (a flex row would split every
-   <strong> into its own column). Wrapped lines line up under the text. */
-.notif-setup p {
-    position: relative;
-    margin: 0 0 10px;
-    padding-left: 30px;
-    line-height: 1.55;
-}
-
-.notif-setup p > .material-symbols-outlined {
-    position: absolute;
-    left: 0;
-    top: 1px;
-    font-size: 20px;
-    color: var(--blue);
-}
-
-.notif-remind {
+.notif-toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+}
+
+.notif-remind,
+.notif-status {
+    margin: 0;
+}
+
+.notif-delivery summary {
+    color: var(--blue);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.notif-delivery dl {
+    margin: 8px 0 0;
+}
+
+.notif-delivery dl div {
+    display: flex;
     gap: 12px;
-    margin-top: 14px;
+    justify-content: space-between;
+}
+
+.notif-delivery dd {
+    margin: 0;
+}
+
+.notif-feedback {
+    margin: 8px 0 0;
 }
 
 .notif-message {
@@ -933,7 +919,6 @@
     vertical-align: -2px;
 }
 
-/* The buttons stack in a narrow column so the table never runs off the page */
 .notif-actions {
     width: 150px;
 }
@@ -950,7 +935,7 @@
 }
 
 .notif-message {
-    overflow-wrap: anywhere;  /* long web addresses wrap instead of widening the table */
+    overflow-wrap: anywhere;
 }
 
 .notif-message summary {
@@ -968,7 +953,6 @@
     white-space: nowrap;
 }
 
-/* Any button that cannot be used right now looks faded */
 .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;

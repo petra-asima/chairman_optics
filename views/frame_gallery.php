@@ -3,12 +3,6 @@ require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 $photos = ProductController::framePhotoNames();
-$pageSize = 12;
-$paginationPages = max(1, (int) ceil(count($photos) / $pageSize));
-$requestedPage = is_scalar($_GET['page'] ?? null) ? (int) $_GET['page'] : 1;
-$paginationPage = min($paginationPages, max(1, $requestedPage));
-$paginationLabel = 'Frame gallery pages';
-$paginationUrl = fn(int $page): string => url('views/frame_gallery.php' . ($page > 1 ? '?page=' . $page : ''));
 $pageTitle = 'Frame Gallery';
 require __DIR__ . '/layout/header.php';
 ?>
@@ -24,7 +18,7 @@ require __DIR__ . '/layout/header.php';
     <p><a href="<?= url('views/all_products.php') ?>">&larr; Back to the shop</a></p>
     <?php if ($photos): ?>
         <ul class="frame-gallery" aria-label="Frame photos">
-            <?php foreach (array_slice($photos, ($paginationPage - 1) * $pageSize, $pageSize) as $photo): ?>
+            <?php foreach ($photos as $photo): ?>
                 <?php $frameNumber = substr($photo, 6, 2); ?>
                 <li>
                     <a href="<?= url('images/products/lens/' . $photo) ?>" aria-label="View frame <?= e($frameNumber) ?> at full size">
@@ -34,7 +28,6 @@ require __DIR__ . '/layout/header.php';
                 </li>
             <?php endforeach; ?>
         </ul>
-        <?php require __DIR__ . '/layout/list_pagination.php'; ?>
         <p class="frame-gallery-contact"><a href="<?= url('views/contact.php') ?>" class="btn btn-outline-site">Ask about a frame</a></p>
     <?php else: ?>
         <p>Frame photos are unavailable. <a href="<?= url('views/contact.php') ?>">Contact us</a> to ask about frames.</p>

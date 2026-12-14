@@ -1,5 +1,4 @@
--- Replace the six original starter covers in a database that has seed_public_content.sql.
--- Existing article text and any custom cover selections are preserved.
+-- Update the original starter covers. Custom covers and article text are preserved.
 UPDATE co_blog_posts AS post
 JOIN (
     SELECT 'What to bring to your eye exam' AS title, 'images/site/optics-eye-exam.jpg' AS old_cover, 'images/site/blog-eye-exam.jpg' AS new_cover

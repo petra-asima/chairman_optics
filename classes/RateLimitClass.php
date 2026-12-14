@@ -14,8 +14,6 @@ class RateLimitClass extends Database
     {
         parent::__construct();
 
-        // Make the table if database/update_security.sql was not imported yet,
-        // so the site is never running without its limits
         if (!self::$tableReady) {
             $this->conn->query(
                 'CREATE TABLE IF NOT EXISTS co_rate_limits (
@@ -52,7 +50,6 @@ class RateLimitClass extends Database
         $stmt->execute();
         $stmt->close();
 
-        // Tidy up old rows now and then
         if (random_int(1, 50) === 1) {
             $this->conn->query('DELETE FROM co_rate_limits WHERE created_at < DATE_SUB(NOW(), INTERVAL ' . self::KEEP_HOURS . ' HOUR)');
         }

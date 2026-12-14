@@ -1,15 +1,6 @@
 <?php
-// Security used by every page (loaded by core/core.php):
-//   1. error pages that never show technical details to visitors
-//   2. security headers, sent with every page
-//   3. logins that end by themselves (time limits, password changed)
-//   4. limits on how often something can be tried (guessing passwords, spam)
-//   5. the password rule, the same for customers and staff
+// Shared error handling, HTTP security headers, and authentication safeguards.
 
-// ---------------------------------------------------------------
-// 1. Errors. Anything unexpected stops the page, is written to
-//    error/error.log, and the visitor only sees a short apology.
-// ---------------------------------------------------------------
 
 function show_error_page(string $details): void
 {
@@ -17,7 +8,6 @@ function show_error_page(string $details): void
         fwrite(STDERR, $details . PHP_EOL);
         return;
     }
-    // Throw away a half-finished page
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
@@ -30,7 +20,7 @@ function show_error_page(string $details): void
        . '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Something went wrong</title></head>'
        . '<body><h1>Sorry, something went wrong</h1><p>Nothing was changed. Please go back and try again.</p>'
        . '<p><a href="' . htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') . 'index.php">Back to the home page</a></p>';
-    if (IS_LOCAL) { // details only on the developer's own computer
+    if (IS_LOCAL) {
         echo '<pre>' . htmlspecialchars($details, ENT_QUOTES, 'UTF-8') . '</pre>';
     }
     echo '</body></html>';
@@ -42,7 +32,6 @@ set_exception_handler(function (Throwable $ex): void {
     show_error_page($details);
 });
 
-// Fatal errors (such as running out of memory) do not reach the handler above
 register_shutdown_function(function (): void {
     $error = error_get_last();
     if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
@@ -50,11 +39,7 @@ register_shutdown_function(function (): void {
     }
 });
 
-// ---------------------------------------------------------------
-// 2. Security headers
-// ---------------------------------------------------------------
 
-/** A random code for this page. Only scripts that carry it (or come from our own files) may run. */
 function csp_nonce(): string
 {
     static $nonce = null;
@@ -86,8 +71,7 @@ function redirect_to_https(): void
         || !in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
         return;
     }
-    // Already sent a moment ago and still not on https? Then the server does
-    // not tell PHP about https. Show the page instead of redirecting forever.
+    // Suppress repeated HTTPS redirects when the server does not report HTTPS.
     if (isset($_COOKIE['co_to_https'])) {
         error_log('HTTPS is on in core.php, but the server does not report it to PHP.');
         return;
@@ -105,23 +89,23 @@ function send_security_headers(): void
     if (PHP_SAPI === 'cli' || headers_sent()) {
         return;
     }
-    header_remove('X-Powered-By'); // do not say which PHP version this is
+    header_remove('X-Powered-By');
 
     // What the page may load. A script injected by an attacker is not on the list.
     header('Content-Security-Policy: ' . implode('; ', [
         "default-src 'self'",
         "script-src 'self' 'nonce-" . csp_nonce() . "'",
         "style-src 'self' https://fonts.googleapis.com",
-        "style-src-attr 'unsafe-inline'",              // style="--swatch: ..." on the colour dots
+        "style-src-attr 'unsafe-inline'",
         "font-src 'self' https://fonts.gstatic.com",
         "img-src 'self' data: blob:",
         "media-src 'self'",
         "connect-src 'self'",
-        'frame-src https://www.youtube-nocookie.com',  // the video on the Services page
+        'frame-src https://www.youtube-nocookie.com',
         "form-action 'self' https://paystack.com https://*.paystack.com",
         "object-src 'none'",
         "base-uri 'self'",
-        "frame-ancestors 'none'",                      // no other website may show ours in a frame
+        "frame-ancestors 'none'",
     ]));
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
@@ -132,18 +116,12 @@ function send_security_headers(): void
     }
 }
 
-// ---------------------------------------------------------------
-// 3. Logins that end by themselves
-// ---------------------------------------------------------------
+// Logins that end by themselves
 
-// Customers are logged out after this many minutes without any activity
-// (staff: STAFF_TIMEOUT_MINUTES in core.php)
 const CUSTOMER_TIMEOUT_MINUTES = 60;
 
-// Everybody logs in again after this many hours, even when active
 const LOGIN_MAX_HOURS = 12;
 
-/** The password now saved for the person logged in, or '' if the account is gone. */
 function current_password_hash(): string
 {
     if (is_staff_logged_in()) {
@@ -154,11 +132,6 @@ function current_password_hash(): string
     return (string) (new CustomerClass())->getPasswordHash((int) $_SESSION['customer_id']);
 }
 
-/**
- * Tie this login to the current password. Call it after logging in and
- * after the person changes their own password. When the password changes,
- * every other device that was logged in with the old one is logged out.
- */
 function mark_login(): void
 {
     $_SESSION['login_mark']  = hash('sha256', current_password_hash());
@@ -166,7 +139,6 @@ function mark_login(): void
     $_SESSION['last_active'] = time();
 }
 
-/** Runs on every page: ends a login that is too old, idle, or no longer valid. */
 function check_login(): void
 {
     if (!is_logged_in() && !is_staff_logged_in()) {
@@ -186,10 +158,6 @@ function check_login(): void
     $_SESSION['last_active'] = time();
 }
 
-// ---------------------------------------------------------------
-// 4. Limits on tries
-//    Example: if (too_many_tries('track', client_ip(), 20, 600)) { ... }
-// ---------------------------------------------------------------
 
 function client_ip(): string
 {
@@ -204,7 +172,6 @@ function client_ip(): string
     return $_SERVER['REMOTE_ADDR'] ?? '';
 }
 
-/** Has this person (email, IP address ...) already tried $max times in the last $seconds? */
 function too_many_tries(string $what, string $who, int $max, int $seconds): bool
 {
     require_once __DIR__ . '/../classes/RateLimitClass.php';
@@ -223,7 +190,6 @@ function clear_tries(string $what, string $who): void
     (new RateLimitClass())->clearTries($what . '|' . $who);
 }
 
-/** For forms: counts this try, and says if it is one too many. */
 function form_limit_reached(string $form, int $max, int $seconds): bool
 {
     if (too_many_tries($form, client_ip(), $max, $seconds)) {
@@ -234,15 +200,10 @@ function form_limit_reached(string $form, int $max, int $seconds): bool
     return false;
 }
 
-// ---------------------------------------------------------------
-// 5. Passwords
-// ---------------------------------------------------------------
+// Passwords
 
-// The Admin password written in database/chairmanoptics.sql. Everyone with
-// the project files can read it, so it must be changed at the first login.
 const STARTER_PASSWORD = 'ChangeMe@2026';
 
-// Passwords that follow the rule but are the first ones attackers try
 const COMMON_PASSWORDS = [
     'password1', 'password12', 'password123', 'passw0rd', 'p@ssw0rd', 'p@ssword1', 'qwerty123', 'qwertyuiop1',
     'abc12345', 'abcd1234', 'abc123456', '1234abcd', '12345678a', '123456789a', 'a12345678', 'a123456789',
@@ -253,13 +214,12 @@ const COMMON_PASSWORDS = [
     'chairman1', 'chairman123', 'chairman2026', 'optics123', 'glasses123',
 ];
 
-/** What is wrong with a new password, in plain words, or '' when it is fine. */
 function password_problem(string $password, string $email = ''): string
 {
     if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
         return 'Use at least 8 characters with at least one letter and one number.';
     }
-    if (strlen($password) > 72) { // password_hash() ignores anything after 72
+    if (strlen($password) > 72) {
         return 'Use 72 characters or fewer.';
     }
     $name = strtolower(strstr($email, '@', true) ?: '');

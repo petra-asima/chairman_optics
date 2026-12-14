@@ -1,15 +1,8 @@
 <?php
-// Model: the colours a product comes in (co_product_colours).
-// Customers pick one on the product page; staff manage them on the
-// product's edit page. Stock is still counted per product: in_stock only
-// marks one colour as sold out.
 require_once __DIR__ . '/../core/db_class.php';
 
 class ProductColourClass extends Database
 {
-    // Words in a colour name and the dot colour they get, checked in this
-    // order (so "Rose gold" is not plain gold and "Navy blue" is navy).
-    // database/update_product_details.sql uses the same list.
     private const NAME_COLOURS = [
         'rose gold' => '#B76E79', 'gunmetal' => '#53565A', 'navy' => '#1F2F5C',
         'burgundy' => '#7B1E3A', 'wine' => '#7B1E3A', 'maroon' => '#7B1E3A',
@@ -23,7 +16,6 @@ class ProductColourClass extends Database
         'beige' => '#D9C2A3', 'nude' => '#D9C2A3',
     ];
 
-    /** A dot colour for a colour name, e.g. "Matte black" gives #1B1B1B. */
     public static function guessHex(string $name): string
     {
         $name = strtolower($name);
@@ -35,11 +27,6 @@ class ProductColourClass extends Database
         return '#9E9E9E';
     }
 
-    /**
-     * The colours to show for a product: its colour rows, or, when staff
-     * have not added any, one swatch made from its "Colour" text (the
-     * colour_id is 0, so it is shown but not sent with the cart form).
-     */
     public static function withFallback(array $colours, ?string $productColour): array
     {
         $productColour = trim((string) $productColour);
@@ -55,7 +42,6 @@ class ProductColourClass extends Database
         ]];
     }
 
-    /** Every colour of one product, in display order. */
     public function getColours(int $productId): array
     {
         $stmt = $this->conn->prepare(
@@ -116,7 +102,6 @@ class ProductColourClass extends Database
         return $row ?: false;
     }
 
-    /** Does this product already have a colour with this name? */
     public function nameExists(int $productId, string $name, int $ignoreId = 0): bool
     {
         $stmt = $this->conn->prepare(
@@ -167,7 +152,6 @@ class ProductColourClass extends Database
         }
     }
 
-    /** Delete a colour. Cart lines with it lose their colour (ON DELETE SET NULL). */
     public function deleteColour(int $colourId): bool
     {
         $stmt = $this->conn->prepare('DELETE FROM co_product_colours WHERE colour_id = ?');

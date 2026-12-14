@@ -1,26 +1,9 @@
 <?php
-// Business settings: everything the owner may want to change without
-// editing code (contact details, opening hours, booking rules, shop rules,
-// website text). Values are kept in the co_settings table and edited by the
-// Admin on views/admin/settings.php.
-//
-// settings_fields() below is the ONE list of every setting: its tab, label,
-// type, default and limits. The settings page, the checks in
-// SettingsController and the setting() helpers all read this list, so a new
-// setting only needs adding here.
-//
-// The defaults are the values the site used before this page existed, so
-// nothing changes until the owner saves something.
 
-/**
- * Every setting, grouped by tab.
- * Types: text, textarea, phone, email, url, time, int, select, days, lines, checkbox, image
- * 'pairs' => true on a lines field means every line is "Left | Right".
- */
 function settings_fields(): array
 {
     return [
-        // ---------- Business details ----------
+        // Business details
         'business_name'      => ['tab' => 'business', 'type' => 'text', 'label' => 'Short business name', 'max' => 40, 'required' => true,
                                  'default' => 'Chairman Optics', 'hint' => 'Used in page titles, SMS and emails.'],
         'business_full_name' => ['tab' => 'business', 'type' => 'text', 'label' => 'Full business name', 'max' => 100, 'required' => true,
@@ -47,7 +30,7 @@ function settings_fields(): array
         'map_link'           => ['tab' => 'business', 'type' => 'url', 'label' => 'Google Maps link (optional)', 'default' => '',
                                  'hint' => 'Open the shop in Google Maps, press Share and paste the link. Without one, the website searches Google Maps for the address.'],
 
-        // ---------- Opening hours and booking ----------
+        // Opening hours and booking
         'open_time'          => ['tab' => 'hours', 'type' => 'time', 'label' => 'Opening time', 'required' => true, 'default' => '08:00'],
         'close_time'         => ['tab' => 'hours', 'type' => 'time', 'label' => 'Closing time', 'required' => true, 'default' => '17:00'],
         'closed_days'        => ['tab' => 'hours', 'type' => 'days', 'label' => 'Closed on', 'default' => '0',
@@ -67,7 +50,7 @@ function settings_fields(): array
                                  'default' => 'For advice, follow-up questions, help with your prescription, or help choosing frames and lenses. A full eye test needs a visit to the clinic.',
                                  'hint' => 'Shown on the booking page. Agree this with the optometrist: an eye test cannot be done over video.'],
 
-        // ---------- Shop and orders ----------
+        // Shop and orders
         'max_qty_online'     => ['tab' => 'shop', 'type' => 'int', 'label' => 'Most of one product per online order', 'min' => 1, 'max' => 100, 'default' => '10'],
         'delivery_enabled'   => ['tab' => 'shop', 'type' => 'checkbox', 'label' => 'Offer delivery at checkout', 'default' => '1',
                                  'hint' => 'Untick to offer pickup at the shop only.'],
@@ -81,7 +64,7 @@ function settings_fields(): array
                                  'default' => "Rent\nSalaries and wages\nElectricity and water\nStock purchases (frames, lenses)\nLab materials\nEquipment and repairs\nTransport\nMarketing\nBank and MoMo charges\nOther",
                                  'hint' => 'One per line. Used on the Expenses page. Removing one does not change expenses already recorded.'],
 
-        // ---------- Website content ----------
+        // Website content
         'about_story'        => ['tab' => 'content', 'type' => 'textarea', 'label' => 'Our story (About page)', 'max' => 3000, 'default' => '', 'rows' => 7,
                                  'hint' => 'Leave an empty line between paragraphs. Hidden until you write it.'],
         'about_photo'        => ['tab' => 'content', 'type' => 'image', 'label' => 'Photo of the shop (About page)', 'default' => '',
@@ -101,7 +84,6 @@ function settings_fields(): array
     ];
 }
 
-/** The tabs of the settings page, in order. */
 function settings_tabs(): array
 {
     return [
@@ -112,12 +94,6 @@ function settings_tabs(): array
     ];
 }
 
-/**
- * One setting's value as text. Loaded from the database once per page,
- * then remembered. Falls back to the default if the owner has not saved
- * it yet, or if the co_settings table does not exist yet (before
- * database/update_settings.sql has been run).
- */
 function setting(string $key, bool $reload = false): string
 {
     static $saved = null;
@@ -136,13 +112,11 @@ function setting(string $key, bool $reload = false): string
     return settings_fields()[$key]['default'] ?? '';
 }
 
-/** A whole-number setting, e.g. setting_int('per_slot'). */
 function setting_int(string $key): int
 {
     return (int) setting($key);
 }
 
-/** A one-per-line setting as a list, without empty lines. */
 function setting_lines(string $key): array
 {
     $lines = array_map('trim', preg_split('/\R/', setting($key)));
@@ -164,7 +138,6 @@ function setting_pairs(string $key): array
     return $pairs;
 }
 
-/** The closed days as numbers (0 = Sunday ... 6 = Saturday). */
 function setting_days(string $key): array
 {
     $value = setting($key);
@@ -174,14 +147,12 @@ function setting_days(string $key): array
     return array_map('intval', explode(',', $value));
 }
 
-/** The Google Maps link: the owner's own link, or a search for the address. */
 function map_link(): string
 {
     $link = setting('map_link');
     return $link !== '' ? $link : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(SITE_ADDRESS);
 }
 
-/** A wa.me link for the WhatsApp number, or '' when none is set. */
 function whatsapp_link(): string
 {
     $digits = preg_replace('/\D/', '', setting('whatsapp'));

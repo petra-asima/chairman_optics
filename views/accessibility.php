@@ -1,7 +1,4 @@
 <?php
-// Accessibility: what the website does to help people with disabilities,
-// how to change the display, how to ask for support at a visit, and how to
-// get into the shop (written by the owner on Business Settings).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 

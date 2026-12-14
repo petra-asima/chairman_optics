@@ -1,8 +1,4 @@
 <?php
-// Order prescription glasses online.
-//   prescription_order.php       → how it works, and the frames that can take lenses
-//   prescription_order.php?id=N  → the form for frame N: lens type, coating, prescription
-// The pair then goes into the cart and is paid for at the normal checkout.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/PrescriptionController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
@@ -17,8 +13,6 @@ if (isset($_GET['id'])) {
         redirect('views/prescription_order.php');
     }
 
-    // Prescriptions are medical records, so the form needs an account.
-    // After logging in, the customer comes straight back here.
     if (!is_logged_in()) {
         $_SESSION['after_login'] = 'views/prescription_order.php?id=' . (int) $frame['product_id']
                                  . (isset($_GET['colour']) ? '&colour=' . (int) $_GET['colour'] : '');
@@ -41,7 +35,6 @@ require __DIR__ . '/layout/header.php';
 <?php if (!$frame): ?>
     <?php $frames = $controller->getLensFrames(); ?>
     <div class="container rx-page">
-        <!-- ---------- How it works ---------- -->
         <ol class="rx-steps">
             <li>
                 <span class="material-symbols-outlined" aria-hidden="true">eyeglasses</span>
@@ -108,14 +101,11 @@ require __DIR__ . '/layout/header.php';
     $errors        = get_form_errors();
     $old           = $_SESSION['old'] ?? [];
 
-    // What was chosen before (after an error), or sensible starting choices
     $chosenType    = (string) ($old['lens_type_id'] ?? '');
     $chosenCoating = (string) ($old['lens_coating_id'] ?? '0');
     $chosenRx      = (string) ($old['saved_rx_id'] ?? '');
     $rxChoice      = $old['rx_choice'] ?? (empty($prescriptions) ? 'upload' : 'saved');
 
-    // The frame colour: picked before (after an error), or in the link from
-    // the product page (?colour=N), or the first colour in stock
     $inStockColours = array_values(array_filter($frame['colours'], fn($c) => (int) $c['in_stock'] === 1));
     $chosenColour   = $inStockColours[0] ?? null;
     $wantedColour   = (int) ($old['colour_id'] ?? $_GET['colour'] ?? 0);
@@ -140,7 +130,6 @@ require __DIR__ . '/layout/header.php';
             <input type="hidden" name="product_id" value="<?= (int) $frame['product_id'] ?>">
 
             <div>
-                <!-- ---------- 1. Lens type ---------- -->
                 <fieldset class="checkout-box">
                     <legend>1. Lens type</legend>
                     <?php if (empty($choices['lens_types'])): ?>
@@ -163,7 +152,6 @@ require __DIR__ . '/layout/header.php';
                     <p class="field-hint">Not sure which one? Call us on <?= e(SITE_PHONE) ?>.</p>
                 </fieldset>
 
-                <!-- ---------- 2. Coating ---------- -->
                 <?php if (!empty($choices['coatings'])): ?>
                     <fieldset class="checkout-box">
                         <legend>2. Coating (optional)</legend>
@@ -189,7 +177,6 @@ require __DIR__ . '/layout/header.php';
                     </fieldset>
                 <?php endif; ?>
 
-                <!-- ---------- 3. Prescription ---------- -->
                 <fieldset class="checkout-box">
                     <legend><?= empty($choices['coatings']) ? '2' : '3' ?>. Your prescription</legend>
 
@@ -243,7 +230,6 @@ require __DIR__ . '/layout/header.php';
                 </fieldset>
             </div>
 
-            <!-- ---------- Summary ---------- -->
             <aside class="cart-summary" aria-labelledby="summary-heading">
                 <div class="rx-frame">
                     <?php if ($framePhoto): ?>

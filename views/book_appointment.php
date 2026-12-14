@@ -1,13 +1,9 @@
 <?php
-// Book an eye exam online.
-// Step 1: choose a day (the page reloads to show that day's free times).
-// Step 2: choose a time, add a reason, and book.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 
 $controller = new AppointmentController();
 
-// The chosen day (from the address bar), or the next day the clinic is open
 $date = $_GET['date'] ?? '';
 if (!AppointmentController::isValidDate($date)) {
     $date = date('Y-m-d');
@@ -34,7 +30,6 @@ require __DIR__ . '/layout/header.php';
 <div class="container booking-page">
 
     <?php if (!is_logged_in()): ?>
-        <!-- Guests must log in, so the clinic has their name and phone number -->
         <div class="booking-box booking-login">
             <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
             <h2>Please log in to book</h2>
@@ -47,7 +42,6 @@ require __DIR__ . '/layout/header.php';
     <?php else: ?>
         <div class="booking-box">
 
-            <!-- Step 1: choose a day -->
             <form method="GET" action="<?= url('views/book_appointment.php') ?>" class="booking-step">
                 <h2><span class="step-number">1</span> Choose a day</h2>
                 <label for="date" class="visually-hidden">Date</label>
@@ -58,7 +52,6 @@ require __DIR__ . '/layout/header.php';
                 <p class="field-hint"><?= e($openText) ?>. <?= e($closedText) ?>.</p>
             </form>
 
-            <!-- Step 2: choose a time and book -->
             <form action="<?= url('actions/book_appointment_action.php') ?>" method="POST" class="booking-step">
                 <?= csrf_field() ?>
                 <input type="hidden" name="appointment_date" value="<?= e($date) ?>">
@@ -98,7 +91,6 @@ require __DIR__ . '/layout/header.php';
                     $supportLegend = 'Do you need any support at your visit?';
                     require __DIR__ . '/layout/support_fields.php';
 
-                    // Email, WhatsApp or both for the confirmation and reminder
                     $notifyValues = $_SESSION['old'] ?? null;
                     require __DIR__ . '/layout/notify_fields.php';
                     ?>

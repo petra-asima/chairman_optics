@@ -1,6 +1,4 @@
 <?php
-// The list of a customer's orders, used by My Account (recent orders)
-// and My Orders (all orders). Set $listOrders before including this file.
 ?>
 <ul class="order-rows">
     <?php foreach ($listOrders as $o): ?>
@@ -24,7 +22,6 @@
             <div class="order-row-actions">
                 <a href="<?= url('views/track_order.php?order=' . (int) $o['order_id']) ?>" class="btn btn-outline-site btn-small-site">Track</a>
                 <?php if ($o['order_status'] === 'Delivered'): ?>
-                    <!-- Received: the customer can now review what they bought -->
                     <a href="<?= url('views/track_order.php?order=' . (int) $o['order_id'] . '#items') ?>" class="btn btn-outline-site btn-small-site"
                        aria-label="Review the items in <?= e($o['invoice_no']) ?>">Review</a>
                 <?php endif; ?>

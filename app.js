@@ -78,7 +78,7 @@ function alertDay(timestamp){
  return date.toLocaleDateString([],{dateStyle:'medium'});
 }
 
-/* ---------- render ---------- */
+// render
 function rememberScreen(){
  const screen={
   signedIn:!!S.user,mode:S.mode,entryPortal:S.entryPortal,portal:S.portal,view:S.view,tab:S.tab,
@@ -534,7 +534,7 @@ function renderIndividualDelivery(panel){
  paint();
  refresh();
 }
-/* ---------- auth ---------- */
+// auth
 function field(id,l,t,ac){return `<label for="${id}">${l}</label><input id="${id}" name="${id}" type="${t}" autocomplete="${ac}" required>`;}
 function pw(id,l,ac){return `<label for="${id}">${l}</label><div class="pwrap"><input id="${id}" type="password" autocomplete="${ac}" required><button type="button" data-pw="${id}" aria-label="Show password"><i class="bi bi-eye"></i></button></div>`;}
 function authView(){
@@ -648,7 +648,7 @@ margin:6px 0"><i class="bi bi-box-arrow-right"></i> Sign out</button>
 }
 if(localStorage.getItem('sa_big')==='1')document.documentElement.style.fontSize='118%';
 
-/* ---------- home ---------- */
+// home
 async function loadHome(silent){
  try{
   const [r,d]=await Promise.all([api('contacts.php'),api('device/manage.php')]);
@@ -1060,7 +1060,7 @@ margin-bottom:8px"><i class="bi bi-person-x"></i> Revoke trust</button><button c
  $('#rv',dlg).onclick=()=>{if(confirm('Revoke trust? Neither of you will be able to send alerts to the other.'))act({action:'revoke'},'Contact revoked.');};
 }
 
-/* ---------- send ---------- */
+// send
 async function viewSend(){
  const view=$('#view');
  if(!S.campus)await loadHome(true);
@@ -1135,7 +1135,7 @@ function poll(id,hasDevice=true,initialStatus='queued'){
  },1500);
 }
 
-/* ---------- activity & device ---------- */
+// activity & device
 function viewActivity(){
  S.timers.forEach(clearInterval);S.timers=[];
  const wearer=S.portal==='student';
@@ -1189,7 +1189,7 @@ margin-top:10px">I have copied them</button>`,paintDevice);
  finally{button.disabled=false;}
 }
 
-/* ---------- init ---------- */
+// init
 (async()=>{
   const requestedPortal=new URLSearchParams(location.search).get('portal');
   if(requestedPortal==='individual'){

@@ -1,7 +1,4 @@
 <?php
-// Controller: the booking rules for eye exam appointments.
-// Customers book online; the front desk books walk-in and phone patients
-// and moves appointments along (Booked > Confirmed > Completed).
 require_once __DIR__ . '/../classes/AppointmentClass.php';
 require_once __DIR__ . '/../classes/PatientClass.php';
 require_once __DIR__ . '/../classes/StaffClass.php';
@@ -9,21 +6,15 @@ require_once __DIR__ . '/../classes/AuditClass.php';
 
 class AppointmentController
 {
-    // ---------- Clinic settings ----------
-    // The Admin changes these on Business Settings > Hours and booking
-    // (kept in co_settings; see core/settings.php).
-    public static function openTime(): string        { return setting('open_time'); }       // first appointment of the day
-    public static function closeTime(): string       { return setting('close_time'); }      // the clinic closes at this time
-    public static function slotMinutes(): int        { return setting_int('slot_minutes'); } // length of one appointment
-    public static function closedDays(): array       { return setting_days('closed_days'); } // 0 = Sunday (PHP's date('w'))
-    public static function perSlot(): int            { return setting_int('per_slot'); }    // patients booked at the same time
-    public static function bookAheadDays(): int      { return setting_int('book_ahead_days'); }     // furthest date online
-    public static function minNoticeMinutes(): int   { return setting_int('min_notice_minutes'); }  // notice for online bookings
-    public static function maxUpcomingOnline(): int  { return setting_int('max_upcoming_online'); } // upcoming bookings per customer
+    public static function openTime(): string        { return setting('open_time'); }
+    public static function closeTime(): string       { return setting('close_time'); }
+    public static function slotMinutes(): int        { return setting_int('slot_minutes'); }
+    public static function closedDays(): array       { return setting_days('closed_days'); }
+    public static function perSlot(): int            { return setting_int('per_slot'); }
+    public static function bookAheadDays(): int      { return setting_int('book_ahead_days'); }
+    public static function minNoticeMinutes(): int   { return setting_int('min_notice_minutes'); }
+    public static function maxUpcomingOnline(): int  { return setting_int('max_upcoming_online'); }
 
-    // ---------- Support needed at a visit (accessibility) ----------
-    // The same choices are used for online bookings, desk bookings and the
-    // patient folder, so staff can prepare before the patient arrives.
     public const SUPPORT_OPTIONS = [
         'Step-free (wheelchair) access',
         'Large print',
@@ -54,7 +45,6 @@ class AppointmentController
         return [$text !== '' ? $text : null, ''];
     }
 
-    /** The saved text split back into [ticked options, other text], to fill in the form again. */
     public static function supportToForm(?string $text): array
     {
         $ticked = [];
@@ -69,17 +59,15 @@ class AppointmentController
         return [$ticked, $other];
     }
 
-    /** The needs from the patient folder and from this booking, without repeats. */
     public static function combinedSupport(?string $folderNeeds, ?string $bookingNeeds): array
     {
         $all = array_merge(explode(';', (string) $folderNeeds), explode(';', (string) $bookingNeeds));
         return array_values(array_unique(array_filter(array_map('trim', $all))));
     }
 
-    // ---------- In person or online (video) ----------
+    // In person or online (video)
     public const VISIT_TYPES = ['In person', 'Online'];
 
-    /** Are online (video) consultations offered? (Business Settings) */
     public static function onlineOffered(): bool
     {
         return setting('online_consult_enabled') === '1';
@@ -100,10 +88,6 @@ class AppointmentController
         return [$type, ''];
     }
 
-    /**
-     * Can the "Join video call" button be shown now? From 15 minutes before
-     * the start until 30 minutes after the appointment should have ended.
-     */
     public static function canJoinNow(array $a): bool
     {
         if (($a['visit_type'] ?? '') !== 'Online' || empty($a['meeting_link'])
@@ -114,7 +98,6 @@ class AppointmentController
         return time() >= $start - 15 * 60 && time() <= $start + (self::slotMinutes() + 30) * 60;
     }
 
-    /** A WhatsApp link to the person's number, for staff to start the video call. */
     public static function whatsappCallLink(?string $phone): string
     {
         $digits = preg_replace('/\D/', '', (string) $phone);
@@ -129,7 +112,6 @@ class AppointmentController
 
     public const DESK_VIAS = ['Walk-in', 'Phone'];
 
-    // Which status can follow which. Completed, Cancelled and No-show are final.
     private const NEXT_STATUSES = [
         'Booked'    => ['Confirmed', 'Completed', 'Cancelled', 'No-show'],
         'Confirmed' => ['Completed', 'Cancelled', 'No-show'],
@@ -148,24 +130,19 @@ class AppointmentController
         $this->audit       = new AuditClass();
     }
 
-    // =================================================================
     // Dates and time slots
-    // =================================================================
 
-    /** Is this a real date written as YYYY-MM-DD? */
     public static function isValidDate(string $date): bool
     {
         $d = DateTime::createFromFormat('!Y-m-d', $date);
         return $d !== false && $d->format('Y-m-d') === $date;
     }
 
-    /** Is the clinic open on this date? */
     public static function isOpenDay(string $date): bool
     {
         return !in_array((int) date('w', strtotime($date)), self::closedDays(), true);
     }
 
-    /** Every slot of the day: ['08:00', '08:30', ... '16:30']. */
     public static function allSlots(): array
     {
         $slots = [];
@@ -194,7 +171,6 @@ class AppointmentController
 
         foreach (self::allSlots() as $slot) {
             $full = ($taken[$slot] ?? 0) >= self::perSlot();
-            // Staff can still book the slot that is happening right now (a walk-in)
             $startsAt = strtotime($date . ' ' . $slot) + ($online ? 0 : self::slotMinutes() * 60);
             if (!$full && $startsAt >= $earliest) {
                 $free[] = $slot;
@@ -212,8 +188,8 @@ class AppointmentController
     public static function openingHours(): array
     {
         $names  = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        $week   = [1, 2, 3, 4, 5, 6, 0];                       // the week from Monday
-        $closed = array_values(array_intersect($week, self::closedDays())); // closed days, Monday first
+        $week   = [1, 2, 3, 4, 5, 6, 0];
+        $closed = array_values(array_intersect($week, self::closedDays()));
         $open   = array_values(array_diff($week, $closed));
         $times  = date('g:i a', strtotime(self::openTime())) . ' to ' . date('g:i a', strtotime(self::closeTime()));
 
@@ -231,7 +207,6 @@ class AppointmentController
         return [$openText . ', ' . $times, $closedText];
     }
 
-    /** ["A", "B", "C"] → "A, B and C" */
     private static function listWords(array $words): string
     {
         if (count($words) <= 1) {
@@ -258,9 +233,7 @@ class AppointmentController
         return null;
     }
 
-    // =================================================================
     // Customer: book online, see and cancel their own
-    // =================================================================
 
     /**
      * A customer books online.
@@ -319,7 +292,6 @@ class AppointmentController
                     'message' => 'You already have an upcoming appointment. Please cancel it first if you need a different time.'];
         }
 
-        // If this account is already linked to a patient folder, link the booking too
         $folder = $this->patient->getPatientByCustomerId($customerId);
 
         $result = $this->appointment->bookAppointment([
@@ -344,7 +316,6 @@ class AppointmentController
             return ['success' => false, 'message' => "We couldn't save your booking. Please try again."];
         }
 
-        // Confirm by email and/or WhatsApp, as chosen (never stops the booking if sending fails)
         require_once __DIR__ . '/NotificationController.php';
         (new NotificationController())->appointmentBooked((int) $result);
 
@@ -361,7 +332,6 @@ class AppointmentController
         return $this->appointment->getCustomerAppointments($customerId);
     }
 
-    /** Can this appointment still be cancelled by the customer? */
     public static function customerCanCancel(array $a): bool
     {
         return in_array($a['appointment_status'], ['Booked', 'Confirmed'], true)
@@ -380,16 +350,13 @@ class AppointmentController
         return ['success' => true, 'message' => 'Your appointment has been cancelled.'];
     }
 
-    // =================================================================
     // Staff: day view, front-desk booking and updates
-    // =================================================================
 
     public function getOptometrists(): array
     {
         return $this->staff->getActiveStaffByRole('Optometrist');
     }
 
-    /** The appointments for one day, and a week of counts around it. */
     public function getDayView(string $date): array
     {
         $from = date('Y-m-d', strtotime($date . ' -3 days'));
@@ -401,13 +368,11 @@ class AppointmentController
         ];
     }
 
-    /** The statuses an appointment can move to next (empty when final). */
     public static function nextStatuses(string $current): array
     {
         return self::NEXT_STATUSES[$current] ?? [];
     }
 
-    /** Is this staff id an active Optometrist? */
     private function isOptometrist(int $staffId): bool
     {
         return in_array($staffId, array_map('intval', array_column($this->getOptometrists(), 'staff_id')), true);
@@ -488,8 +453,6 @@ class AppointmentController
             'Booked ' . $patient['folder_no'] . ' for ' . $date . ' ' . $data['appointment_time'] . ' (' . $data['booked_via'] . ')',
             'co_appointments', (int) $result);
 
-        // Confirm as chosen (email and/or WhatsApp), except for a walk-in seen
-        // today (they are standing at the desk)
         if (!($data['booked_via'] === 'Walk-in' && $date === date('Y-m-d'))) {
             require_once __DIR__ . '/NotificationController.php';
             (new NotificationController())->appointmentBooked((int) $result);
@@ -513,13 +476,11 @@ class AppointmentController
         }
         $fail = fn(string $message): array => ['success' => false, 'message' => $message, 'date' => $a['appointment_date']];
 
-        // The status may stay the same, or move to an allowed next status
         $status = $data['appointment_status'];
         if ($status !== $a['appointment_status'] && !in_array($status, self::nextStatuses($a['appointment_status']), true)) {
             return $fail('An appointment that is ' . $a['appointment_status'] . ' cannot be changed to ' . $status . '.');
         }
 
-        // Link (or change) the patient folder by folder number
         $patientId = $a['patient_id'] !== null ? (int) $a['patient_id'] : null;
         $folderNo  = strtoupper(trim($data['folder_no']));
         if ($folderNo !== '' && $folderNo !== $a['folder_no']) {
@@ -530,8 +491,6 @@ class AppointmentController
             $patientId = (int) $patient['patient_id'];
         }
 
-        // Business rule: the exam is recorded in a folder, so a completed
-        // appointment must belong to one
         if ($status === 'Completed' && $patientId === null) {
             return $fail('Link a patient folder before marking the appointment Completed.');
         }
@@ -550,7 +509,7 @@ class AppointmentController
             return $fail('The video link must be a full https:// address, e.g. a Google Meet link.');
         }
         if ($a['visit_type'] !== 'Online') {
-            $link = ''; // only online consultations have a video link
+            $link = '';
         }
 
         $ok = $this->appointment->updateAppointment($appointmentId, $status,

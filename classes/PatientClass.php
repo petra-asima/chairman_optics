@@ -1,9 +1,4 @@
 <?php
-// Model: all SQL for the co_patients table lives here, plus the
-// patient's visit timeline (appointments, eye exams, prescriptions and
-// orders, read from their own tables).
-// Patients are never deleted: they are medical records, and exams,
-// prescriptions and orders point to them.
 require_once __DIR__ . '/../core/db_class.php';
 
 class PatientClass extends Database
@@ -36,7 +31,6 @@ class PatientClass extends Database
         return $sql . ')';
     }
 
-    /** One page of patients, most recently registered first. */
     public function searchPatients(string $q, array $phoneForms, int $limit, int $offset): array
     {
         $types  = '';
@@ -62,7 +56,6 @@ class PatientClass extends Database
         return $rows;
     }
 
-    /** How many patients match a search (for the page numbers). */
     public function countPatients(string $q, array $phoneForms): int
     {
         $types  = '';
@@ -145,7 +138,6 @@ class PatientClass extends Database
         return $row ?: false;
     }
 
-    /** The online account (co_customer) with this email, if there is one. */
     public function findCustomerIdByEmail(string $email): ?int
     {
         $stmt = $this->conn->prepare('SELECT customer_id FROM co_customer WHERE customer_email = ?');
@@ -202,7 +194,6 @@ class PatientClass extends Database
         }
     }
 
-    /** Update a patient's details. The folder number never changes. */
     public function updatePatient(int $patientId, array $p): bool
     {
         try {
@@ -241,7 +232,6 @@ class PatientClass extends Database
      */
     public function getTimeline(int $patientId, ?int $customerId): array
     {
-        // 0 never matches a real customer, so "no linked account" finds nothing
         $customerId = $customerId ?? 0;
 
         $stmt = $this->conn->prepare(

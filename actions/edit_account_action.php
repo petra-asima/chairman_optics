@@ -1,5 +1,4 @@
 <?php
-// Handles the Edit Account form (views/account/edit_account.php).
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/CustomerController.php';
 
@@ -23,7 +22,7 @@ $result = $controller->updateAccount((int) $_SESSION['customer_id'], $data);
 
 if (!$result['success']) {
     $_SESSION['form_errors'] = $result['errors'];
-    unset($data['current_pass']); // never keep a password
+    unset($data['current_pass']);
     set_old([
         'customer_fname'   => $data['fname'],
         'customer_lname'   => $data['lname'],
@@ -34,7 +33,6 @@ if (!$result['success']) {
     redirect('views/account/edit_account.php');
 }
 
-// Keep the name in the header and the email for checkout up to date
 $_SESSION['customer_name']  = $result['fname'];
 $_SESSION['customer_email'] = $result['email'];
 
